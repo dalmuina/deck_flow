@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="stats_day_labels">
+        <item>Lu</item>
+        <item>Ma</item>
+        <item>Me</item>
+        <item>Je</item>
+        <item>Ve</item>
+        <item>Sa</item>
+        <item>Di</item>
+    </string-array>
+    <string name="stats_activity_label">Activité</string>
+    <string name="stats_previous_month">Mois précédent</string>
+    <string name="stats_next_month">Mois suivant</string>
+    <string name="stats_day_selected">Jour %1$d · %2$s</string>
+    <string name="stats_day_no_activity">Jour %1$d · Aucune activité</string>
+    <string name="stats_legend_min">Min</string>
+    <string name="stats_legend_max">Max</string>
+    <string name="stats_duration_hours_minutes">%1$dh %2$dmin</string>
+    <string name="stats_duration_hours">%1$dh</string>
+    <string name="stats_duration_minutes">%1$dmin</string>
+</resources>

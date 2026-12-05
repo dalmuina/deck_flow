@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_deck_created">Aucun deck sélectionné</string>
+    <string name="no_pending_tasks">"Toutes les cartes sont terminées 🎉"</string>
+    <string name="button_start">Démarrer</string>
+    <string name="button_stop">Arrêter</string>
+    <string name="completed_level">Terminée</string>
+    <string name="postponed_level">Reportée</string>
+    <string name="card_activity_label">Activité</string>
+    <string name="timer_notification_title">En cours : %1$s</string>
+    <string name="timer_notification_text">Temps restant : %1$s</string>
+    <string name="timer_notification_channel_name">Minuteur</string>
+    <string name="timer_action_play">Reprendre</string>
+    <string name="timer_action_pause">Pause</string>
+    <string name="timer_action_complete">Terminer</string>
+    <string name="completion_dialog_title">Combien de temps as-tu passé ?</string>
+    <string name="ok_button">OK</string>
+    <string name="cancel_button">Annuler</string>
+    <plurals name="streak_days">
+        <item quantity="one">%1$d jour d\'affilée</item>
+        <item quantity="many">%1$d jours d\'affilée</item>
+        <item quantity="other">%1$d jours d\'affilée</item>
+    </plurals>
+    <string name="streak_none">Aucune série</string>
+    <string name="card_description_show">Voir la description</string>
+    <string name="reminder_notification_title">Tâche en attente dans %1$s</string>
+    <string name="reminder_notification_text">%1$s t\'attend</string>
+    <string name="reminder_notification_channel_name">Rappels</string>
+    <string name="hint_swipe_title">Commence ta tâche</string>
+    <string name="hint_swipe_body">Appuie sur play pour lancer le minuteur. Quand tu as fini, glisse vers la droite pour la terminer, ou vers la gauche pour la reporter.</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_deck_created">Noch kein Deck erstellt</string>
+    <string name="deck_input_name_hint">z. B. Morgenroutine</string>
+    <string name="save_deck">Deck speichern</string>
+    <string name="energy_deck">Energie-Deck %1$s</string>
+    <plurals name="cards_count">
+        <item quantity="one">%1$d Karte</item>
+        <item quantity="other">%1$d Karten</item>
+    </plurals>
+    <string name="energy_low">Niedrig</string>
+    <string name="energy_medium">Mittel</string>
+    <string name="energy_high">Hoch</string>
+    <string name="create_card">Karte erstellen</string>
+    <string name="update_card">Karte aktualisieren</string>
+    <string name="update_deck">Deck aktualisieren</string>
+    <string name="card_input_name_hint">z. B. Lesen</string>
+    <string name="card_input_description_hint">Beschreibung (optional)</string>
+    <string name="no_card_created">Noch keine Karte erstellt</string>
+    <string name="default_deck_default">Neues Deck</string>
+    <string name="ok_button">OK</string>
+    <string name="cancel_button">Abbrechen</string>
+
+    <string name="delete_card_dialog_title">Karte löschen</string>
+    <string name="delete_deck_dialog_title">Deck löschen</string>
+    <string name="delete_dialog_message">Möchtest du %1$s wirklich löschen?</string>
+
+    <string name="hint_activate_deck_title">Deine Routinen</string>
+    <string name="hint_activate_deck_body">Hier werden deine Routinen gespeichert. Tippe auf die, die du machen möchtest, um sie zu aktivieren.</string>
+</resources>

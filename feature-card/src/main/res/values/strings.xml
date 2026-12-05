@@ -16,7 +16,10 @@
     <string name="completion_dialog_title">How long did you spend?</string>
     <string name="ok_button">OK</string>
     <string name="cancel_button">Cancel</string>
-    <string name="streak_days">%1$d days in a row</string>
+    <plurals name="streak_days">
+        <item quantity="one">%1$d day in a row</item>
+        <item quantity="other">%1$d days in a row</item>
+    </plurals>
     <string name="streak_none">No streak</string>
     <string name="card_description_show">Show description</string>
     <string name="reminder_notification_title">Pending task in %1$s</string>

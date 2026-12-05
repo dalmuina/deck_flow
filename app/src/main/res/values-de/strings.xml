@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Just 15 minutes</string>
+    <string name="home_page">Routine</string>
+    <string name="config_page">Decks</string>
+
+    <string name="create_deck_action">Deck erstellen</string>
+    <string name="create_card_action">Karte erstellen</string>
+    <string name="select_deck_action">Deck auswählen</string>
+
+    <string name="nav_title_cards">Karten</string>
+    <string name="nav_tab_routine">Routine</string>
+    <string name="nav_decks">Decks</string>
+    <string name="nav_stats">Statistiken</string>
+    <string name="nav_title_deck_create">Deck erstellen</string>
+    <string name="nav_title_deck_update">Deck aktualisieren</string>
+    <string name="nav_title_card_create">Karte erstellen</string>
+    <string name="nav_title_card_update">Karte aktualisieren</string>
+    <string name="onboarding_welcome_title">Willkommen bei Just 15 minutes</string>
+    <string name="onboarding_welcome_body">Mit dieser App erstellst du ein Deck mit deiner Routine aus Aktivitäten. Jede Aufgabe bekommt einen 15-Minuten-Timer, aber wie viel Einsatz du zeigst, liegt ganz bei dir. Schau dich doch mal um!</string>
+    <string name="onboarding_start">Zeig mir alles</string>
+    <string name="onboarding_skip">Überspringen</string>
+    <string name="hint_create_deck_title">Erstelle dein erstes Deck</string>
+    <string name="hint_create_deck_body">Fang hier an: Tippe auf Deck erstellen und gib deiner Routine einen Namen.</string>
+    <string name="hint_create_card_title">Füge deine Aktivitäten hinzu</string>
+    <string name="hint_create_card_body">Jede Karte ist eine Aktivität deiner Routine. Tippe auf Karte erstellen, um sie hinzuzufügen; das Deck wird automatisch gespeichert.</string>
+</resources>

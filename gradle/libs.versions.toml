@@ -26,6 +26,8 @@ firebase-bom = "34.18.0"
 google-services = "4.5.0"
 firebase-crashlytics-gradle = "3.0.8"
 ktlint = "14.2.0"
+robolectric = "4.18.1"
+androidxTestCore = "1.7.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -56,6 +58,10 @@ mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 kotest-assertions = { group = "io.kotest", name = "kotest-assertions-core-jvm", version.ref = "kotest" }
 # Turbine (Flow Testing)
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
+
+# Robolectric (JVM Android tests)
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+androidx-test-core = { group = "androidx.test", name = "core-ktx", version.ref = "androidxTestCore" }
 
 #Navigation3
 androidx-navigation3-runtime = {module = "androidx.navigation3:navigation3-runtime",version.ref = "navigation3"}

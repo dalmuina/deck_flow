@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Just 15 minutes</string>
+    <string name="home_page">Routine</string>
+    <string name="config_page">Decks</string>
+
+    <string name="create_deck_action">Créer un deck</string>
+    <string name="create_card_action">Créer une carte</string>
+    <string name="select_deck_action">Sélectionner un deck</string>
+
+    <string name="nav_title_cards">Cartes</string>
+    <string name="nav_tab_routine">Routine</string>
+    <string name="nav_decks">Decks</string>
+    <string name="nav_stats">Statistiques</string>
+    <string name="nav_title_deck_create">Créer un deck</string>
+    <string name="nav_title_deck_update">Mettre à jour le deck</string>
+    <string name="nav_title_card_create">Créer une carte</string>
+    <string name="nav_title_card_update">Mettre à jour la carte</string>
+    <string name="onboarding_welcome_title">Bienvenue dans Just 15 minutes</string>
+    <string name="onboarding_welcome_body">Cette application te permet de créer un deck avec ta routine d\'activités. Chaque tâche dispose d\'un minuteur de 15 minutes, mais l\'effort que tu y mets dépend de toi. Jetons un coup d\'œil !</string>
+    <string name="onboarding_start">Montre-moi</string>
+    <string name="onboarding_skip">Passer</string>
+    <string name="hint_create_deck_title">Crée ton premier deck</string>
+    <string name="hint_create_deck_body">Commence ici : appuie sur Créer un deck et donne un nom à ta routine.</string>
+    <string name="hint_create_card_title">Ajoute tes activités</string>
+    <string name="hint_create_card_body">Chaque carte est une activité de ta routine. Appuie sur Créer une carte pour l\'ajouter ; le deck s\'enregistre automatiquement.</string>
+</resources>

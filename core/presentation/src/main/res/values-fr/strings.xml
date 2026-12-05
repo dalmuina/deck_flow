@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_saving_card">Erreur lors de l\'enregistrement de la carte</string>
+    <string name="error_constraint">Une carte portant ce nom existe déjà</string>
+    <string name="error_unknown">Erreur inattendue</string>
+
+    <string name="error_disk_full">Espace de stockage insuffisant</string>
+    <string name="error_not_found">Les données demandées sont introuvables</string>
+    <string name="error_storage">Erreur d\'accès aux préférences locales</string>
+
+    <string name="error_bad_request">Requête non valide</string>
+    <string name="error_request_timeout">La requête a expiré</string>
+    <string name="error_unauthorized">Accès non autorisé</string>
+    <string name="error_forbidden">Accès refusé</string>
+    <string name="error_conflict">Conflit lors du traitement de la requête</string>
+    <string name="error_too_many_requests">Trop de requêtes, réessaie plus tard</string>
+    <string name="error_no_internet">Pas de connexion internet</string>
+    <string name="error_payload_too_large">Les données envoyées sont trop volumineuses</string>
+    <string name="error_server_error">Erreur du serveur</string>
+    <string name="error_service_unavailable">Service temporairement indisponible</string>
+    <string name="error_serialization">Erreur lors du traitement des données du serveur</string>
+</resources>

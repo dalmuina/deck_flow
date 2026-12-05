@@ -16,7 +16,11 @@
     <string name="completion_dialog_title">¿Cuánto has empleado?</string>
     <string name="ok_button">Aceptar</string>
     <string name="cancel_button">Cancelar</string>
-    <string name="streak_days">%1$d días seguidos</string>
+    <plurals name="streak_days">
+        <item quantity="one">%1$d día seguido</item>
+        <item quantity="many">%1$d días seguidos</item>
+        <item quantity="other">%1$d días seguidos</item>
+    </plurals>
     <string name="streak_none">Sin racha</string>
     <string name="card_description_show">Ver descripción</string>
     <string name="reminder_notification_title">Tarea pendiente en %1$s</string>

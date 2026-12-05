@@ -86,6 +86,15 @@ extensions.configure<ApplicationExtension> {
         includeInApk = false
         includeInBundle = false
     }
+
+    // Generates the LocaleConfig so the app shows up in per-app language settings.
+    androidResources {
+        generateLocaleConfig = true
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 tasks.withType<KotlinCompile>().configureEach {
@@ -135,4 +144,9 @@ dependencies {
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotest.assertions)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
 }
