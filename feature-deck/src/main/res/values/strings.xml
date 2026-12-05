@@ -1,5 +1,13 @@
 <resources>
-    <string name="no_deck_created">No Deck Created</string>
+    <string name="decks_overline">Your routines</string>
+    <string name="decks_title">Decks</string>
+    <string name="decks_empty_title">No decks yet</string>
+    <string name="decks_empty_body">A deck holds the activities of one routine, each with its own 15-minute timer.</string>
+    <string name="deck_active">Active</string>
+    <string name="deck_start">Start</string>
+    <string name="deck_start_for">Start %1$s</string>
+    <string name="deck_edit">Edit deck</string>
+    <string name="deck_meta">%1$s · %2$d min</string>
     <string name="deck_input_name_hint">e.g. Morning routine</string>
     <string name="save_deck">Save deck</string>
     <string name="energy_deck">%1$s Energy Deck</string>
@@ -25,5 +33,5 @@
     <string name="delete_dialog_message">Are you sure you want to delete %1$s?</string>
 
     <string name="hint_activate_deck_title">Your routines</string>
-    <string name="hint_activate_deck_body">Your routines are saved here. Tap the one you want to do to activate it.</string>
+    <string name="hint_activate_deck_body">Your routines are saved here. Tap Start on the one you want to do.</string>
 </resources>

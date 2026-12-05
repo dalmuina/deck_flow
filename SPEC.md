@@ -47,7 +47,18 @@ Timer state is persisted in DataStore to survive process death (`TimerForeground
 
 ### Deck selector — `Route.DeckSelector` → `DeckSelectorRoute`
 
-Lists all available decks. The user selects the active deck to use in the session. Allows deleting decks with confirmation (dialog) and navigates to `DeckCreator` for editing.
+Lists all available decks. The user chooses which deck is active in the study session, opens one to edit it, or deletes it by swiping (with a confirmation dialog).
+
+**Layout**
+
+1. **Header** (replaces the shared top bar on this route): "Your routines" overline and "Decks" title. It scrolls with the list.
+2. **Deck card**: name, "N cards · M min" (M is the sum of the card durations) and one chip per activity of the deck, in routine order. Chips wrap onto several lines.
+3. **Active deck**: highlighted card (tinted background, vivid border) with an **Active** pill with a check. Exactly one deck is active. Tapping the pill does nothing.
+4. **Other decks**: outlined card with a muted title and a **Start** button. Start makes that deck the active one and stays on this screen. There are no checkboxes.
+5. **Edit**: an "Edit deck" link on every card; tapping anywhere else on the card also opens the editor.
+6. **Delete**: swiping a card from start to end asks for confirmation.
+7. **Empty state**: deck icon, "No decks yet" and "A deck holds the activities of one routine, each with its own 15-minute timer."
+8. **New deck** button floating above the navigation bar. The list leaves room so the last card can scroll clear of it.
 
 **MVI**
 
@@ -104,9 +115,9 @@ A welcome dialog on the first launch, then one-time hints that appear on the scr
 
 1. **Welcome dialog** (`NavigationRoute`), first launch only. Title and body are centred. The text is encouraging, not technical: the app lets you build a deck with your routine of activities; each task gets a 15-minute timer, but how much effort you put in is up to you. Buttons: **Skip** and **Show me around**.
 2. **Hints** are persistent tooltips (`DFHintTooltip`, material3 `TooltipBox` + `RichTooltip`) with a title, a body, and **Skip** / **Got it** actions. Each is shown once, in this order of use:
-   1. **Create Deck** — on the Decks tab FAB, after the welcome dialog is dismissed with Show me around.
+   1. **Create Deck** — on the Decks tab "New deck" button, after the welcome dialog is dismissed with Show me around.
    2. **Create Card** — on the Deck creator FAB, the first time that screen is open.
-   3. **Activate deck** — on the first deck of the Decks list, the first time the list is not empty (i.e. after the first deck is saved): routines are saved here; tap the one you want to do to activate it. (The first deck is already auto-activated, so the hint does not say "activate your deck".)
+   3. **Activate deck** — on the first deck of the Decks list, the first time the list is not empty (i.e. after the first deck is saved): routines are saved here; tap Start on the one you want to do. (The first deck is already auto-activated, so the hint does not say "activate your deck".)
    4. **Swipe card** — on the top card of the Routine screen, the first time a deck's cards are visible: tap play to start the timer; when finished, swipe right to complete, or left to postpone.
 3. **Got it**, or tapping outside the tooltip, marks only that hint as seen. Tapping the anchored FAB also marks its hint as seen.
 4. **Skip** — on the welcome dialog or on any hint — marks every hint as seen; no more hints appear.

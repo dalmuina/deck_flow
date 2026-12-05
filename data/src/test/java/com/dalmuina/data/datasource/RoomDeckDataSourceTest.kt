@@ -5,9 +5,13 @@ import app.cash.turbine.test
 import com.dalmuina.core.test.helpers.FakeCrashlyticsLogger
 import com.dalmuina.core.test.rules.MainDispatcherRule
 import com.dalmuina.data.dao.DFDeckDao
+import com.dalmuina.data.entity.CardEntity
 import com.dalmuina.data.entity.CardInDeckEntity
+import com.dalmuina.data.entity.CardWithProgress
+import com.dalmuina.data.entity.DeckCardCrossEntity
 import com.dalmuina.data.entity.DeckEntity
 import com.dalmuina.data.entity.DeckWithCards
+import com.dalmuina.domain.model.CardDomain
 import com.dalmuina.domain.model.DFResult
 import com.dalmuina.domain.model.DataError
 import com.dalmuina.domain.model.DeckDomain
@@ -106,6 +110,7 @@ class RoomDeckDataSourceTest {
             val deckWithCards = DeckWithCards(deck = deckEntity, cards = emptyList())
             val expectedDomain = DeckDomain(id = 1, name = "Deck 1", cards = emptyList())
             every { dao.getAllDecksWithCards() } returns flowOf(listOf(deckWithCards))
+            every { dao.getAllCrossRefs() } returns flowOf(emptyList())
 
             datasource.getAllDecksWithCards().test {
                 awaitItem() shouldBe DFResult.Success(listOf(expectedDomain))
@@ -117,6 +122,7 @@ class RoomDeckDataSourceTest {
     fun `getAllDecksWithCards emits Success with empty list when no decks exist`() =
         runTest {
             every { dao.getAllDecksWithCards() } returns flowOf(emptyList())
+            every { dao.getAllCrossRefs() } returns flowOf(emptyList())
 
             datasource.getAllDecksWithCards().test {
                 awaitItem() shouldBe DFResult.Success(emptyList<DeckDomain>())
@@ -128,9 +134,71 @@ class RoomDeckDataSourceTest {
     fun `getAllDecksWithCards emits Unknown error when flow throws`() =
         runTest {
             every { dao.getAllDecksWithCards() } returns flow { throw RuntimeException("DB error") }
+            every { dao.getAllCrossRefs() } returns flowOf(emptyList())
 
             datasource.getAllDecksWithCards().test {
                 awaitItem().shouldBeInstanceOf<DFResult.Error<DataError.Local.Unknown>>()
+                awaitComplete()
+            }
+        }
+
+    @Test
+    fun `getAllDecksWithCards sorts each deck's cards by routine order and sets order`() =
+        runTest {
+            // The relation returns cards unordered; the cross refs hold each deck's own order.
+            val deck1 =
+                DeckWithCards(
+                    deck = DeckEntity(id = 1, name = "Deck 1"),
+                    cards =
+                        listOf(
+                            CardWithProgress(card = CardEntity(id = 2, name = "Second", duration = 15000L), progress = null),
+                            CardWithProgress(card = CardEntity(id = 1, name = "First", duration = 15000L), progress = null),
+                        ),
+                )
+            val deck2 =
+                DeckWithCards(
+                    deck = DeckEntity(id = 2, name = "Deck 2"),
+                    cards =
+                        listOf(
+                            CardWithProgress(card = CardEntity(id = 1, name = "First", duration = 15000L), progress = null),
+                            CardWithProgress(card = CardEntity(id = 2, name = "Second", duration = 15000L), progress = null),
+                        ),
+                )
+            every { dao.getAllDecksWithCards() } returns flowOf(listOf(deck1, deck2))
+            every { dao.getAllCrossRefs() } returns
+                flowOf(
+                    listOf(
+                        DeckCardCrossEntity(deckId = 1, cardId = 1, order = 0),
+                        DeckCardCrossEntity(deckId = 1, cardId = 2, order = 1),
+                        DeckCardCrossEntity(deckId = 2, cardId = 2, order = 0),
+                        DeckCardCrossEntity(deckId = 2, cardId = 1, order = 1),
+                    ),
+                )
+
+            datasource.getAllDecksWithCards().test {
+                awaitItem() shouldBe
+                    DFResult.Success(
+                        listOf(
+                            DeckDomain(
+                                id = 1,
+                                name = "Deck 1",
+                                cards =
+                                    listOf(
+                                        CardDomain(id = 1, name = "First", durationMillis = 15000L, order = 0),
+                                        CardDomain(id = 2, name = "Second", durationMillis = 15000L, order = 1),
+                                    ),
+                            ),
+                            DeckDomain(
+                                id = 2,
+                                name = "Deck 2",
+                                cards =
+                                    listOf(
+                                        CardDomain(id = 2, name = "Second", durationMillis = 15000L, order = 0),
+                                        CardDomain(id = 1, name = "First", durationMillis = 15000L, order = 1),
+                                    ),
+                            ),
+                        ),
+                    )
                 awaitComplete()
             }
         }

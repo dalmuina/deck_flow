@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="no_deck_created">Aucun deck créé</string>
+    <string name="decks_overline">Tes routines</string>
+    <string name="decks_title">Decks</string>
+    <string name="decks_empty_title">Pas encore de deck</string>
+    <string name="decks_empty_body">Un deck regroupe les activités d\'une routine, chacune avec son minuteur de 15 minutes.</string>
+    <string name="deck_active">Active</string>
+    <string name="deck_start">Démarrer</string>
+    <string name="deck_start_for">Démarrer %1$s</string>
+    <string name="deck_edit">Modifier le deck</string>
+    <string name="deck_meta">%1$s · %2$d min</string>
     <string name="deck_input_name_hint">Ex : Routine du matin</string>
     <string name="save_deck">Enregistrer le deck</string>
     <string name="energy_deck">Deck d\'énergie %1$s</string>
@@ -27,5 +35,5 @@
     <string name="delete_dialog_message">Es-tu sûr de vouloir supprimer %1$s ?</string>
 
     <string name="hint_activate_deck_title">Tes routines</string>
-    <string name="hint_activate_deck_body">Tes routines sont enregistrées ici. Appuie sur celle que tu veux faire pour l\'activer.</string>
+    <string name="hint_activate_deck_body">Tes routines sont enregistrées ici. Appuie sur Démarrer pour celle que tu veux faire.</string>
 </resources>

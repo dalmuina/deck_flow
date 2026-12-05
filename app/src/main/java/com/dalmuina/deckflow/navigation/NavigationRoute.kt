@@ -125,7 +125,7 @@ fun NavigationRoute(
         modifier = modifier,
         topBar = {
             val currentRoute = navigationState.currentRoute
-            if (currentRoute !is Route.Card) {
+            if (currentRoute !is Route.Card && currentRoute !is Route.DeckSelector) {
                 DFTopBar(
                     title = if (currentRoute != null) stringResource(currentRoute.titleRes()) else "",
                     showBack = currentRoute !in TOP_LEVEL_DESTINATIONS,
@@ -251,7 +251,7 @@ fun FabArea(
                         icon = {
                             Icon(
                                 imageVector = Icons.Default.Add,
-                                contentDescription = stringResource(R.string.create_deck_action),
+                                contentDescription = null,
                             )
                         },
                     ) {
@@ -279,7 +279,7 @@ fun FabArea(
                     icon = {
                         Icon(
                             imageVector = Icons.Default.Add,
-                            contentDescription = stringResource(R.string.select_deck_action),
+                            contentDescription = null,
                         )
                     },
                 ) {
@@ -293,7 +293,7 @@ fun FabArea(
                         icon = {
                             Icon(
                                 imageVector = Icons.Default.Add,
-                                contentDescription = stringResource(R.string.create_card_action),
+                                contentDescription = null,
                             )
                         },
                     ) {

@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="no_deck_created">No hay ningún mazo creado</string>
+    <string name="decks_overline">Tus rutinas</string>
+    <string name="decks_title">Mazos</string>
+    <string name="decks_empty_title">Aún no hay mazos</string>
+    <string name="decks_empty_body">Un mazo reúne las actividades de una rutina, cada una con su temporizador de 15 minutos.</string>
+    <string name="deck_active">Activa</string>
+    <string name="deck_start">Iniciar</string>
+    <string name="deck_start_for">Iniciar %1$s</string>
+    <string name="deck_edit">Editar mazo</string>
+    <string name="deck_meta">%1$s · %2$d min</string>
     <string name="deck_input_name_hint">Ej: Rutina matutina</string>
     <string name="save_deck">Guardar mazo</string>
     <string name="energy_deck">Mazo de energía %1$s</string>
@@ -26,5 +34,5 @@
     <string name="delete_deck_dialog_title">Eliminar mazo</string>
     <string name="delete_dialog_message">¿Seguro que quieres eliminar %1$s?</string>
     <string name="hint_activate_deck_title">Tus rutinas</string>
-    <string name="hint_activate_deck_body">Aquí se guardan tus rutinas. Toca la que quieras realizar para activarla.</string>
+    <string name="hint_activate_deck_body">Aquí se guardan tus rutinas. Toca Iniciar en la que quieras realizar.</string>
 </resources>
