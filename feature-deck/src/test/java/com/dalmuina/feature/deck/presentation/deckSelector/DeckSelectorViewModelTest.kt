@@ -9,10 +9,15 @@ import com.dalmuina.core.test.helpers.failure
 import com.dalmuina.core.test.helpers.success
 import com.dalmuina.core.test.rules.MainDispatcherRule
 import com.dalmuina.domain.model.DFResult
+import com.dalmuina.domain.model.DataError
+import com.dalmuina.domain.model.OnboardingHint
 import com.dalmuina.domain.usecase.DeleteDeckUseCase
 import com.dalmuina.domain.usecase.GetAllDecksUseCase
 import com.dalmuina.domain.usecase.GetSelectedDeckUseCase
+import com.dalmuina.domain.usecase.MarkHintSeenUseCase
+import com.dalmuina.domain.usecase.ObserveHintSeenUseCase
 import com.dalmuina.domain.usecase.SetSelectedDeckUseCase
+import com.dalmuina.domain.usecase.SkipOnboardingUseCase
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -34,6 +39,13 @@ class DeckSelectorViewModelRobot {
     val getSelectedDeckUseCase = mockk<GetSelectedDeckUseCase>(relaxed = true)
     val setSelectedDeckUseCase = mockk<SetSelectedDeckUseCase>(relaxed = true)
     val uiEventDispatcher = mockk<UiEventDispatcher>(relaxed = true)
+    val observeHintSeenUseCase = mockk<ObserveHintSeenUseCase>(relaxed = true)
+    val markHintSeenUseCase = mockk<MarkHintSeenUseCase>(relaxed = true)
+    val skipOnboardingUseCase = mockk<SkipOnboardingUseCase>(relaxed = true)
+
+    init {
+        every { observeHintSeenUseCase(any()) } returns flowOf(DFResult.Success(true))
+    }
 
     fun build() =
         DeckSelectorViewModel(
@@ -42,6 +54,9 @@ class DeckSelectorViewModelRobot {
             getSelectedDeckUseCase,
             setSelectedDeckUseCase,
             uiEventDispatcher,
+            observeHintSeenUseCase,
+            markHintSeenUseCase,
+            skipOnboardingUseCase,
         )
 }
 
@@ -173,5 +188,86 @@ class DeckSelectorViewModelTest {
 
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    @Test
+    fun `when activate deck hint not seen and decks exist then shows hint`() =
+        runTest {
+            val decks = DeckDomainTestData.decks(1, 2)
+
+            every { robot.getAllDecksUseCase() } returns flowOf(success(decks))
+            every { robot.getSelectedDeckUseCase() } returns flowOf(DFResult.Success(1))
+            every { robot.observeHintSeenUseCase(OnboardingHint.ActivateDeck) } returns flowOf(DFResult.Success(false))
+
+            viewModel = robot.build()
+
+            viewModel.uiState.test {
+                val state = awaitLoaded()
+
+                state.showActivateDeckHint shouldBe true
+
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `when no decks then activate deck hint is hidden`() =
+        runTest {
+            every { robot.getAllDecksUseCase() } returns flowOf(success(emptyList()))
+            every { robot.getSelectedDeckUseCase() } returns flowOf(DFResult.Success(null))
+            every { robot.observeHintSeenUseCase(OnboardingHint.ActivateDeck) } returns flowOf(DFResult.Success(false))
+
+            viewModel = robot.build()
+
+            viewModel.uiState.test {
+                val state = awaitLoaded()
+
+                state.showActivateDeckHint shouldBe false
+
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `when activate deck hint read fails then activate deck hint is hidden`() =
+        runTest {
+            val decks = DeckDomainTestData.decks(1, 2)
+
+            every { robot.getAllDecksUseCase() } returns flowOf(success(decks))
+            every { robot.getSelectedDeckUseCase() } returns flowOf(DFResult.Success(1))
+            every { robot.observeHintSeenUseCase(OnboardingHint.ActivateDeck) } returns
+                flowOf(DFResult.Error(DataError.Preferences.Unknown()))
+
+            viewModel = robot.build()
+
+            viewModel.uiState.test {
+                val state = awaitLoaded()
+
+                state.showActivateDeckHint shouldBe false
+
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `when DismissActivateDeckHint intent then marks activate deck hint as seen`() =
+        runTest {
+            viewModel = robot.build()
+            viewModel.process(DeckSelectorIntent.DismissActivateDeckHint)
+
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { robot.markHintSeenUseCase(OnboardingHint.ActivateDeck) }
+        }
+
+    @Test
+    fun `when SkipOnboarding intent then skips all hints`() =
+        runTest {
+            viewModel = robot.build()
+            viewModel.process(DeckSelectorIntent.SkipOnboarding)
+
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { robot.skipOnboardingUseCase() }
         }
 }

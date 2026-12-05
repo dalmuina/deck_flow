@@ -84,6 +84,33 @@ Shows a **monthly heatmap** (GitHub contribution graph style) with the activity 
 
 ---
 
+### First-run onboarding — contextual hints
+
+A welcome dialog on the first launch, then one-time hints that appear on the screen where each action happens. None of them is a route.
+
+1. **Welcome dialog** (`NavigationRoute`), first launch only. Title and body are centred. The text is encouraging, not technical: the app lets you build a deck with your routine of activities; each task gets a 15-minute timer, but how much effort you put in is up to you. Buttons: **Skip** and **Show me around**.
+2. **Hints** are persistent tooltips (`DFHintTooltip`, material3 `TooltipBox` + `RichTooltip`) with a title, a body, and **Skip** / **Got it** actions. Each is shown once, in this order of use:
+   1. **Create Deck** — on the Decks tab FAB, after the welcome dialog is dismissed with Show me around.
+   2. **Create Card** — on the Deck creator FAB, the first time that screen is open.
+   3. **Activate deck** — on the first deck of the Decks list, the first time the list is not empty (i.e. after the first deck is saved): routines are saved here; tap the one you want to do to activate it. (The first deck is already auto-activated, so the hint does not say "activate your deck".)
+   4. **Swipe card** — on the top card of the Routine screen, the first time a deck's cards are visible: tap play to start the timer; when finished, swipe right to complete, or left to postpone.
+3. **Got it**, or tapping outside the tooltip, marks only that hint as seen. Tapping the anchored FAB also marks its hint as seen.
+4. **Skip** — on the welcome dialog or on any hint — marks every hint as seen; no more hints appear.
+5. Seen flags are persisted per hint in DataStore, so a hint never reappears after rotation, process death, or relaunch.
+6. All texts exist in English (`values`) and Spanish (`values-es`). There is no replay entry.
+
+Related copy change: the deck and card name placeholders read "e.g. Morning routine" / "e.g. Reading" ("Ej: Rutina matutina" / "Ej: Lectura") and are drawn in a lighter colour so they read as not yet filled in.
+
+| | Class |
+|---|---|
+| Hint | `OnboardingHint` — `Welcome`, `CreateDeck`, `CreateCard`, `ActivateDeck`, `SwipeCard` |
+| Use cases | `ObserveHintSeenUseCase`, `MarkHintSeenUseCase`, `SkipOnboardingUseCase` |
+| DataSource | `OnboardingDataSource` (DataStore, one boolean key per hint) |
+| State | `DeckSelectorState.showActivateDeckHint`, `CardState.showSwipeHint` |
+| Intent | `DismissActivateDeckHint` / `DismissSwipeHint`, `SkipOnboarding` (both screens) |
+
+---
+
 ## Key domain models
 
 ```kotlin

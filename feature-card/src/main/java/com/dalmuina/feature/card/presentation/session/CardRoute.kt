@@ -59,6 +59,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dalmuina.core.design_system.component.badge.DFBadgeSwipe
 import com.dalmuina.core.design_system.component.infoState.DFLoadingCircular
 import com.dalmuina.core.design_system.component.infoState.EmptyState
+import com.dalmuina.core.design_system.component.tooltip.DFHintTooltip
 import com.dalmuina.core.design_system.preview.DFPreview
 import com.dalmuina.core.design_system.theme.DeckFlowTheme
 import com.dalmuina.core.design_system.theme.PostponeContainer
@@ -194,6 +195,9 @@ fun CardRoute(
                 onReset = {
                     currentCardId?.let { timerViewModel.process(TimerIntent.Reset(duration, it)) }
                 },
+                showSwipeHint = state.showSwipeHint,
+                onDismissSwipeHint = { cardViewModel.process(CardIntent.DismissSwipeHint) },
+                onSkipOnboarding = { cardViewModel.process(CardIntent.SkipOnboarding) },
             )
         }
     }
@@ -217,6 +221,9 @@ fun CardScreen(
     onSwiped: (SwipeDirection) -> Unit,
     onPlay: (Boolean) -> Unit,
     onReset: () -> Unit,
+    showSwipeHint: Boolean = false,
+    onDismissSwipeHint: () -> Unit = {},
+    onSkipOnboarding: () -> Unit = {},
 ) {
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
@@ -279,24 +286,39 @@ fun CardScreen(
             ) {
                 Spacer(modifier = Modifier.height(Dimen.m))
                 if (depth == 0) {
-                    SwipeCard(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .offset { IntOffset(x = 0, y = offset.roundToPx()) }
-                                .scale(scale),
-                        onSwiped = resolveTopCard,
-                        onDragProgress = { dragOffsetX = it },
-                    ) {
-                        SwipeCardContent(
-                            signedProgress = signedProgress,
-                            card = card,
-                            brush = brushForDepth(depth),
-                            timerState = timerState,
-                            onPlay = onPlay,
-                            onReset = onReset,
-                            onHintClick = resolveTopCard,
-                        )
+                    Box(modifier = Modifier.weight(1f)) {
+                        val topCard: @Composable () -> Unit = {
+                            SwipeCard(
+                                modifier =
+                                    Modifier
+                                        .offset { IntOffset(x = 0, y = offset.roundToPx()) }
+                                        .scale(scale),
+                                onSwiped = resolveTopCard,
+                                onDragProgress = { dragOffsetX = it },
+                            ) {
+                                SwipeCardContent(
+                                    signedProgress = signedProgress,
+                                    card = card,
+                                    brush = brushForDepth(depth),
+                                    timerState = timerState,
+                                    onPlay = onPlay,
+                                    onReset = onReset,
+                                    onHintClick = resolveTopCard,
+                                )
+                            }
+                        }
+                        if (showSwipeHint) {
+                            DFHintTooltip(
+                                title = stringResource(R.string.hint_swipe_title),
+                                body = stringResource(R.string.hint_swipe_body),
+                                onGotIt = onDismissSwipeHint,
+                                onSkip = onSkipOnboarding,
+                            ) {
+                                topCard()
+                            }
+                        } else {
+                            topCard()
+                        }
                     }
                 } else {
                     CardWithoutTimer(

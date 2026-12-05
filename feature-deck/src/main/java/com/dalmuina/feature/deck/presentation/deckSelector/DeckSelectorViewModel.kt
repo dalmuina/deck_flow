@@ -6,18 +6,23 @@ import com.dalmuina.core.presentation.events.UiEvent
 import com.dalmuina.core.presentation.events.UiEventDispatcher
 import com.dalmuina.core.presentation.mappers.toUiText
 import com.dalmuina.domain.model.DFResult
+import com.dalmuina.domain.model.OnboardingHint
 import com.dalmuina.domain.model.onFailure
 import com.dalmuina.domain.model.onSuccess
 import com.dalmuina.domain.usecase.DeleteDeckUseCase
 import com.dalmuina.domain.usecase.GetAllDecksUseCase
 import com.dalmuina.domain.usecase.GetSelectedDeckUseCase
+import com.dalmuina.domain.usecase.MarkHintSeenUseCase
+import com.dalmuina.domain.usecase.ObserveHintSeenUseCase
 import com.dalmuina.domain.usecase.SetSelectedDeckUseCase
+import com.dalmuina.domain.usecase.SkipOnboardingUseCase
 import com.dalmuina.feature.deck.model.DeckUi
 import com.dalmuina.feature.deck.model.toUi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -28,6 +33,9 @@ class DeckSelectorViewModel(
     getSelectedDeckUseCase: GetSelectedDeckUseCase,
     private val setSelectedDeckUseCase: SetSelectedDeckUseCase,
     private val uiEventDispatcher: UiEventDispatcher,
+    observeHintSeenUseCase: ObserveHintSeenUseCase,
+    private val markHintSeenUseCase: MarkHintSeenUseCase,
+    private val skipOnboardingUseCase: SkipOnboardingUseCase,
 ) : ViewModel() {
     companion object {
         private const val STOP_SUBSCRIPTION = 5_000L
@@ -40,7 +48,8 @@ class DeckSelectorViewModel(
             getAllDecksUseCase(),
             getSelectedDeckUseCase(),
             deckPendingDelete,
-        ) { decksResult, selectedIdResult, pendingDelete ->
+            observeHintSeenUseCase(OnboardingHint.ActivateDeck).map { (it as? DFResult.Success)?.data ?: true },
+        ) { decksResult, selectedIdResult, pendingDelete, activateDeckSeen ->
 
             when (decksResult) {
                 is DFResult.Error -> {
@@ -83,6 +92,7 @@ class DeckSelectorViewModel(
                                 deck.copy(isSelected = deck.id == finalSelected)
                             },
                         deckPendingDelete = pendingDelete,
+                        showActivateDeckHint = !activateDeckSeen && decks.isNotEmpty(),
                     )
                 }
             }
@@ -110,6 +120,12 @@ class DeckSelectorViewModel(
             is DeckSelectorIntent.RequestDeleteDeck -> requestDeleteDeck(intent.id)
             DeckSelectorIntent.ConfirmDeleteDeck -> confirmDeleteDeck()
             DeckSelectorIntent.DismissDeleteDialog -> deckPendingDelete.value = null
+            DeckSelectorIntent.DismissActivateDeckHint -> {
+                viewModelScope.launch { markHintSeenUseCase(OnboardingHint.ActivateDeck) }
+            }
+            DeckSelectorIntent.SkipOnboarding -> {
+                viewModelScope.launch { skipOnboardingUseCase() }
+            }
         }
     }
 

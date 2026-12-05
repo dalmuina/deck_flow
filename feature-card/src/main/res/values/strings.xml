@@ -22,4 +22,6 @@
     <string name="reminder_notification_title">Pending task in %1$s</string>
     <string name="reminder_notification_text">%1$s is waiting for you</string>
     <string name="reminder_notification_channel_name">Reminders</string>
+    <string name="hint_swipe_title">Start your task</string>
+    <string name="hint_swipe_body">Tap play to start the timer. When you finish, swipe right to complete it, or left to postpone it.</string>
 </resources>

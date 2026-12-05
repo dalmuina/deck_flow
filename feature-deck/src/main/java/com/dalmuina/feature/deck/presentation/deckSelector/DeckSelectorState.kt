@@ -8,4 +8,5 @@ data class DeckSelectorState(
     val loading: Boolean = false,
     val deckList: List<DeckUi> = emptyList(),
     val deckPendingDelete: DeckUi? = null,
+    val showActivateDeckHint: Boolean = false,
 )

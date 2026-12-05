@@ -6,4 +6,6 @@
     <string name="minutes_time_label">"Tiempo en minutos"</string>
     <string name="cancel_button">Cancelar</string>
     <string name="delete_button">Eliminar</string>
+    <string name="hint_skip">Omitir</string>
+    <string name="hint_got_it">Entendido</string>
 </resources>

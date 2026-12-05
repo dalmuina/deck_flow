@@ -12,4 +12,8 @@ sealed interface DeckSelectorIntent {
     data object ConfirmDeleteDeck : DeckSelectorIntent
 
     data object DismissDeleteDialog : DeckSelectorIntent
+
+    data object DismissActivateDeckHint : DeckSelectorIntent
+
+    data object SkipOnboarding : DeckSelectorIntent
 }
