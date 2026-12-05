@@ -4,7 +4,11 @@
     <string name="deck_input_name_hint">Ex : Routine du matin</string>
     <string name="save_deck">Enregistrer le deck</string>
     <string name="energy_deck">Deck d\'énergie %1$s</string>
-    <string name="cards_count">%1$d cartes</string>
+    <plurals name="cards_count">
+        <item quantity="one">%1$d carte</item>
+        <item quantity="many">%1$d cartes</item>
+        <item quantity="other">%1$d cartes</item>
+    </plurals>
     <string name="energy_low">Faible</string>
     <string name="energy_medium">Moyenne</string>
     <string name="energy_high">Élevée</string>

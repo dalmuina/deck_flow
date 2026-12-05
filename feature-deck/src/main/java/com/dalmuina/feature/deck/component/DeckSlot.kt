@@ -29,7 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dalmuina.core.design_system.component.checkbox.DFCheckBox
@@ -141,7 +141,7 @@ private fun HeroDeckSlot(
                 }
 
                 Text(
-                    text = stringResource(R.string.cards_count, deck.cardCount),
+                    text = pluralStringResource(R.plurals.cards_count, deck.cardCount, deck.cardCount),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.8f),
                 )
@@ -195,7 +195,7 @@ private fun RegularDeckSlot(
             }
 
             Text(
-                text = stringResource(R.string.cards_count, deck.cardCount),
+                text = pluralStringResource(R.plurals.cards_count, deck.cardCount, deck.cardCount),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

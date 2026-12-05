@@ -3,7 +3,10 @@
     <string name="deck_input_name_hint">e.g. Morning routine</string>
     <string name="save_deck">Save deck</string>
     <string name="energy_deck">%1$s Energy Deck</string>
-    <string name="cards_count">%1$d cards</string>
+    <plurals name="cards_count">
+        <item quantity="one">%1$d card</item>
+        <item quantity="other">%1$d cards</item>
+    </plurals>
     <string name="energy_low">Low</string>
     <string name="energy_medium">Medium</string>
     <string name="energy_high">High</string>

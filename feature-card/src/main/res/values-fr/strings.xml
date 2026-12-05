@@ -16,7 +16,11 @@
     <string name="completion_dialog_title">Combien de temps as-tu passé ?</string>
     <string name="ok_button">OK</string>
     <string name="cancel_button">Annuler</string>
-    <string name="streak_days">%1$d jours d\'affilée</string>
+    <plurals name="streak_days">
+        <item quantity="one">%1$d jour d\'affilée</item>
+        <item quantity="many">%1$d jours d\'affilée</item>
+        <item quantity="other">%1$d jours d\'affilée</item>
+    </plurals>
     <string name="streak_none">Aucune série</string>
     <string name="card_description_show">Voir la description</string>
     <string name="reminder_notification_title">Tâche en attente dans %1$s</string>

@@ -16,7 +16,10 @@
     <string name="completion_dialog_title">Wie lange hast du gebraucht?</string>
     <string name="ok_button">OK</string>
     <string name="cancel_button">Abbrechen</string>
-    <string name="streak_days">%1$d Tage in Folge</string>
+    <plurals name="streak_days">
+        <item quantity="one">%1$d Tag in Folge</item>
+        <item quantity="other">%1$d Tage in Folge</item>
+    </plurals>
     <string name="streak_none">Keine Serie</string>
     <string name="card_description_show">Beschreibung anzeigen</string>
     <string name="reminder_notification_title">Offene Aufgabe in %1$s</string>
