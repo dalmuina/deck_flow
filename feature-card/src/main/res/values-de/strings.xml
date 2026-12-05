@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_deck_created">Kein Deck ausgewählt</string>
+    <string name="no_pending_tasks">"Alle Karten erledigt 🎉"</string>
+    <string name="button_start">Starten</string>
+    <string name="button_stop">Stoppen</string>
+    <string name="completed_level">Erledigt</string>
+    <string name="postponed_level">Verschoben</string>
+    <string name="card_activity_label">Aktivität</string>
+    <string name="timer_notification_title">Läuft: %1$s</string>
+    <string name="timer_notification_text">Verbleibende Zeit: %1$s</string>
+    <string name="timer_notification_channel_name">Timer</string>
+    <string name="timer_action_play">Fortsetzen</string>
+    <string name="timer_action_pause">Pausieren</string>
+    <string name="timer_action_complete">Abschließen</string>
+    <string name="completion_dialog_title">Wie lange hast du gebraucht?</string>
+    <string name="ok_button">OK</string>
+    <string name="cancel_button">Abbrechen</string>
+    <string name="streak_days">%1$d Tage in Folge</string>
+    <string name="streak_none">Keine Serie</string>
+    <string name="card_description_show">Beschreibung anzeigen</string>
+    <string name="reminder_notification_title">Offene Aufgabe in %1$s</string>
+    <string name="reminder_notification_text">%1$s wartet auf dich</string>
+    <string name="reminder_notification_channel_name">Erinnerungen</string>
+    <string name="hint_swipe_title">Starte deine Aufgabe</string>
+    <string name="hint_swipe_body">Tippe auf Play, um den Timer zu starten. Wenn du fertig bist, wische nach rechts, um sie abzuschließen, oder nach links, um sie zu verschieben.</string>
+</resources>

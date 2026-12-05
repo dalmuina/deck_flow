@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_saving_card">Erreur lors de l\'enregistrement de la carte</string>
+    <string name="error_constraint">Une carte portant ce nom existe déjà</string>
+    <string name="error_unknown">Erreur inattendue</string>
+    <string name="minutes_time_label">"Durée en minutes"</string>
+    <string name="cancel_button">Annuler</string>
+    <string name="delete_button">Supprimer</string>
+    <string name="hint_skip">Passer</string>
+    <string name="hint_got_it">Compris</string>
+</resources>
