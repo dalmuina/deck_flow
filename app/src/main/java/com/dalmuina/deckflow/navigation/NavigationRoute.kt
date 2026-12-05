@@ -125,11 +125,13 @@ fun NavigationRoute(
         modifier = modifier,
         topBar = {
             val currentRoute = navigationState.currentRoute
-            DFTopBar(
-                title = if (currentRoute != null) stringResource(currentRoute.titleRes()) else "",
-                showBack = currentRoute !in TOP_LEVEL_DESTINATIONS,
-                onBack = navigator::goBack,
-            )
+            if (currentRoute !is Route.Card) {
+                DFTopBar(
+                    title = if (currentRoute != null) stringResource(currentRoute.titleRes()) else "",
+                    showBack = currentRoute !in TOP_LEVEL_DESTINATIONS,
+                    onBack = navigator::goBack,
+                )
+            }
         },
         snackbarHost = {
             SnackbarHost(snackBarHostState)
@@ -164,7 +166,9 @@ fun NavigationRoute(
                     entryProvider =
                         entryProvider {
                             entry<Route.Card> {
-                                CardRoute()
+                                CardRoute(
+                                    onSeeStats = { navigator.navigate(Route.Stats) },
+                                )
                             }
                             entry<Route.DeckSelector> {
                                 DeckSelectorRoute(

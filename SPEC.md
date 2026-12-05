@@ -15,19 +15,33 @@ The user creates card decks; each card has a name, a fixed 15-minute duration, a
 
 ### Study session — `Route.Card` → `CardRoute`
 
-The main daily-use screen. Shows the cards of the selected deck ordered by priority. Each card displays its name and a countdown timer (`TimerForegroundService`). The user swipes the card:
+The main daily-use screen. Shows the cards of the selected deck ordered by priority. The user swipes the top card:
 - **Right** → completes the card (`CompleteCardUseCase`)
 - **Left** → postpones the card (`PostponeCardUseCase`)
 
-Timer state is persisted in DataStore to survive process death.
+Timer state is persisted in DataStore to survive process death (`TimerForegroundService`).
+
+**Layout**
+
+1. **Header** (replaces the shared top bar on this route): localized date, "N of M done", deck name and a progress bar (`doneCount / totalCount`). Only cards completed today count; postponed cards do not.
+2. **Cards**: the top card plus, when there is another one, a card behind it labelled "Next · name".
+3. **Top card**: streak pill, description button (only when the card has a description), activity name, countdown text inside a **time ring**, play/pause and reset buttons, and **Later** / **Done** buttons that do the same as swiping left / right.
+4. **Time ring**: the arc is `remaining / total`. At `remaining == 0` the whole ring (track and arc) disappears. The timer text keeps its behaviour (overtime counts up).
+5. **Swipe feedback**: while dragging, the card border takes the action colour and a half circle appears behind the card on the screen edge opposite to the movement (Done, vivid green, on the left when dragging right; Later, warm orange, on the right when dragging left). Its opacity and scale follow the drag progress. No badges are drawn on the card.
+6. **Footer**: "Swipe right when done · left to do it later".
+7. **Description dialog**: "Activity" overline, name, description, Close.
+8. **Time spent dialog**: title, card name, minutes field with −/+ buttons, quick chips 5/10/15/30, Cancel / Save (disabled at 0).
+9. **All done** (deck has cards and none is pending): check icon, "All cards completed", number of activities and minutes spent today on the deck's cards, **See stats** button (navigates to the Stats tab).
+10. **Short screens**: when the available height is under 640dp and there is a card to show, the session scrolls vertically instead of shrinking the card, so the time ring and its text stay legible.
 
 **MVI**
 
 | | Class |
 |---|---|
-| State | `CardState` — `loading`, `name`, `cards: List<CardUi>`, `isDeckSelected` |
+| State | `CardState` — `loading`, `name`, `cards: List<CardUi>`, `isDeckSelected`, `doneCount`, `totalCount`, `todayMinutes` |
 | Intent | `SwipeTopCard(direction, total)` |
 | ViewModels | `CardViewModel`, `TimerViewModel` |
+| Use cases | `GetTodayDeckStatsUseCase` (today's history of the deck's cards) |
 
 ---
 

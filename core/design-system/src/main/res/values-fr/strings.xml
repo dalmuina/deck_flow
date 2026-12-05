@@ -4,6 +4,15 @@
     <string name="error_constraint">Une carte portant ce nom existe déjà</string>
     <string name="error_unknown">Erreur inattendue</string>
     <string name="minutes_time_label">"Durée en minutes"</string>
+    <string name="minutes_less_cd">Une minute de moins</string>
+    <string name="minutes_more_cd">Une minute de plus</string>
+    <string name="minutes_unit">min</string>
+    <string name="minutes_chip">%1$d min</string>
+    <plurals name="minutes_count">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="many">%1$d minutes</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
     <string name="cancel_button">Annuler</string>
     <string name="delete_button">Supprimer</string>
     <string name="hint_skip">Passer</string>

@@ -10,6 +10,7 @@ import com.dalmuina.domain.usecase.GetCardByIdUseCase
 import com.dalmuina.domain.usecase.GetCardStatsUseCase
 import com.dalmuina.domain.usecase.GetDeckByIdUseCase
 import com.dalmuina.domain.usecase.GetSelectedDeckUseCase
+import com.dalmuina.domain.usecase.GetTodayDeckStatsUseCase
 import com.dalmuina.domain.usecase.MarkHintSeenUseCase
 import com.dalmuina.domain.usecase.ObserveHintSeenUseCase
 import com.dalmuina.domain.usecase.ObserveTimerStateUseCase
@@ -150,6 +151,13 @@ val domainModule =
         factory {
             GetCardStatsUseCase(
                 repository = get(),
+            )
+        }
+
+        factory {
+            GetTodayDeckStatsUseCase(
+                repository = get(),
+                clock = get(),
             )
         }
 

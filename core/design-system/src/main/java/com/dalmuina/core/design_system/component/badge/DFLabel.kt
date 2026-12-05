@@ -32,7 +32,7 @@ fun DFLabel(
                     vertical = Spacing.xs,
                 ),
             color = MaterialTheme.colorScheme.onPrimaryContainer,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelMedium,
         )
     }
 }

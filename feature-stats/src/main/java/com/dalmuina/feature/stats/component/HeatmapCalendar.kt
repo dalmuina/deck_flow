@@ -173,7 +173,7 @@ private fun WeekDayHeaderRow() {
                 text = label,
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -302,7 +302,7 @@ private fun ColorLegend() {
     ) {
         Text(
             text = stringResource(R.string.stats_legend_min),
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         (0..4).forEach { level ->
@@ -316,7 +316,7 @@ private fun ColorLegend() {
         }
         Text(
             text = stringResource(R.string.stats_legend_max),
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

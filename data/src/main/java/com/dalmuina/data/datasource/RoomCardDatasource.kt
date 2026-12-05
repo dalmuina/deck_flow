@@ -98,4 +98,19 @@ class RoomCardDatasource(
                 if (e is CancellationException) throw e
                 emit(DFResult.Error(DataError.Local.Unknown(e)))
             }
+
+    override fun getDailyStatsForDeck(
+        deckId: Int,
+        fromDay: Long,
+        toDay: Long,
+    ): Flow<DFResult<List<DailyStatsDomain>, DataError>> =
+        dao
+            .getDailyStatsForDeck(deckId, fromDay, toDay)
+            .map { entities ->
+                DFResult.Success(entities.map { it.toDomain() })
+                    as DFResult<List<DailyStatsDomain>, DataError>
+            }.catch { e ->
+                if (e is CancellationException) throw e
+                emit(DFResult.Error(DataError.Local.Unknown(e)))
+            }
 }

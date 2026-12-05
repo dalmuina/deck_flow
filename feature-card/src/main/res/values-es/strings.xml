@@ -3,9 +3,6 @@
     <string name="no_deck_created">Ningún mazo seleccionado</string>
     <string name="no_pending_tasks">"Todas las tarjetas completadas 🎉"</string>
     <string name="button_start">Iniciar</string>
-    <string name="button_stop">Detener</string>
-    <string name="completed_level">Completada</string>
-    <string name="postponed_level">Pospuesta</string>
     <string name="card_activity_label">Actividad</string>
     <string name="timer_notification_title">En curso: %1$s</string>
     <string name="timer_notification_text">Tiempo restante: %1$s</string>
@@ -14,8 +11,9 @@
     <string name="timer_action_pause">Pausar</string>
     <string name="timer_action_complete">Completar</string>
     <string name="completion_dialog_title">¿Cuánto has empleado?</string>
-    <string name="ok_button">Aceptar</string>
     <string name="cancel_button">Cancelar</string>
+    <string name="save_button">Guardar</string>
+    <string name="close_button">Cerrar</string>
     <plurals name="streak_days">
         <item quantity="one">%1$d día seguido</item>
         <item quantity="many">%1$d días seguidos</item>
@@ -28,4 +26,30 @@
     <string name="reminder_notification_channel_name">Recordatorios</string>
     <string name="hint_swipe_title">Empieza tu tarea</string>
     <string name="hint_swipe_body">Pulsa play para iniciar el temporizador. Cuando termines, desliza a la derecha para completarla, o a la izquierda para posponerla.</string>
+    <string name="done_label">Hecho</string>
+    <string name="later_label">Luego</string>
+    <string name="card_next_label">Siguiente · %1$s</string>
+    <plurals name="session_progress">
+        <item quantity="one">%1$d de %2$d hecha</item>
+        <item quantity="many">%1$d de %2$d hechas</item>
+        <item quantity="other">%1$d de %2$d hechas</item>
+    </plurals>
+    <string name="swipe_footer_hint">Desliza a la derecha al terminar · a la izquierda para hacerla luego</string>
+    <string name="timer_of_minutes">de %1$d min</string>
+    <string name="timer_play_cd">Iniciar temporizador</string>
+    <string name="timer_pause_cd">Pausar temporizador</string>
+    <string name="timer_reset_cd">Reiniciar temporizador</string>
+    <string name="all_done_title">Todas las tarjetas completadas</string>
+    <plurals name="all_done_activities">
+        <item quantity="one">%1$d actividad</item>
+        <item quantity="many">%1$d actividades</item>
+        <item quantity="other">%1$d actividades</item>
+    </plurals>
+    <plurals name="all_done_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="many">%1$d minutos</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <string name="all_done_summary">%1$s · %2$s hoy</string>
+    <string name="see_stats_button">Ver estadísticas</string>
 </resources>
