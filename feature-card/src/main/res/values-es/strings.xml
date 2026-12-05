@@ -22,4 +22,6 @@
     <string name="reminder_notification_title">Tarea pendiente en %1$s</string>
     <string name="reminder_notification_text">%1$s te está esperando</string>
     <string name="reminder_notification_channel_name">Recordatorios</string>
+    <string name="hint_swipe_title">Empieza tu tarea</string>
+    <string name="hint_swipe_body">Pulsa play para iniciar el temporizador. Cuando termines, desliza a la derecha para completarla, o a la izquierda para posponerla.</string>
 </resources>

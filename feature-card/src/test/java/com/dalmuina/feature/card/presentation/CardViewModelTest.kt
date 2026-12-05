@@ -7,17 +7,24 @@ import com.dalmuina.core.test.helpers.awaitLoaded
 import com.dalmuina.core.test.helpers.success
 import com.dalmuina.core.test.rules.MainDispatcherRule
 import com.dalmuina.domain.model.DFResult
+import com.dalmuina.domain.model.DataError
+import com.dalmuina.domain.model.OnboardingHint
 import com.dalmuina.domain.usecase.CompleteCardUseCase
 import com.dalmuina.domain.usecase.GetDeckByIdUseCase
 import com.dalmuina.domain.usecase.GetSelectedDeckUseCase
+import com.dalmuina.domain.usecase.MarkHintSeenUseCase
+import com.dalmuina.domain.usecase.ObserveHintSeenUseCase
 import com.dalmuina.domain.usecase.PostponeCardUseCase
+import com.dalmuina.domain.usecase.SkipOnboardingUseCase
 import com.dalmuina.feature.card.presentation.session.CardIntent
 import com.dalmuina.feature.card.presentation.session.CardViewModel
 import io.kotest.matchers.shouldBe
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Rule
@@ -31,12 +38,23 @@ class CardViewModelRobot {
 
     val postponeCardUseCase = mockk<PostponeCardUseCase>(relaxed = true)
 
+    val observeHintSeenUseCase = mockk<ObserveHintSeenUseCase>(relaxed = true)
+    val markHintSeenUseCase = mockk<MarkHintSeenUseCase>(relaxed = true)
+    val skipOnboardingUseCase = mockk<SkipOnboardingUseCase>(relaxed = true)
+
+    init {
+        every { observeHintSeenUseCase(any()) } returns flowOf(DFResult.Success(true))
+    }
+
     fun build() =
         CardViewModel(
             getSelectedDeckUseCase,
             getDeckByIdUseCase,
             completeCardUseCase,
             postponeCardUseCase,
+            observeHintSeenUseCase,
+            markHintSeenUseCase,
+            skipOnboardingUseCase,
         )
 }
 
@@ -222,5 +240,104 @@ class CardViewModelTest {
 
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    @Test
+    fun `when swipe hint not seen and cards pending then shows swipe hint`() =
+        runTest {
+            val deck =
+                DeckDomainTestData.deck(
+                    id = 1,
+                    cards = listOf(CardDomainTestData.card(1)),
+                )
+
+            every { robot.getSelectedDeckUseCase() } returns flowOf(DFResult.Success(1))
+            every { robot.getDeckByIdUseCase(1) } returns flowOf(success(deck))
+            every { robot.observeHintSeenUseCase(OnboardingHint.SwipeCard) } returns flowOf(DFResult.Success(false))
+
+            viewModel = robot.build()
+
+            viewModel.uiState.test {
+                val state = awaitLoaded()
+
+                state.showSwipeHint shouldBe true
+
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `when swipe hint read fails then swipe hint is hidden`() =
+        runTest {
+            val deck =
+                DeckDomainTestData.deck(
+                    id = 1,
+                    cards = listOf(CardDomainTestData.card(1)),
+                )
+
+            every { robot.getSelectedDeckUseCase() } returns flowOf(DFResult.Success(1))
+            every { robot.getDeckByIdUseCase(1) } returns flowOf(success(deck))
+            every { robot.observeHintSeenUseCase(OnboardingHint.SwipeCard) } returns
+                flowOf(DFResult.Error(DataError.Preferences.Unknown()))
+
+            viewModel = robot.build()
+
+            viewModel.uiState.test {
+                val state = awaitLoaded()
+
+                state.showSwipeHint shouldBe false
+
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `when no cards pending then swipe hint is hidden`() =
+        runTest {
+            val deck =
+                DeckDomainTestData.deck(
+                    id = 1,
+                    cards = emptyList(),
+                )
+
+            every { robot.getSelectedDeckUseCase() } returns flowOf(DFResult.Success(1))
+            every { robot.getDeckByIdUseCase(1) } returns flowOf(success(deck))
+            every { robot.observeHintSeenUseCase(OnboardingHint.SwipeCard) } returns flowOf(DFResult.Success(false))
+
+            viewModel = robot.build()
+
+            viewModel.uiState.test {
+                val state = awaitLoaded()
+
+                state.showSwipeHint shouldBe false
+
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `when DismissSwipeHint intent then marks swipe hint as seen`() =
+        runTest {
+            every { robot.getSelectedDeckUseCase() } returns flowOf(DFResult.Success(null))
+
+            viewModel = robot.build()
+            viewModel.process(CardIntent.DismissSwipeHint)
+
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { robot.markHintSeenUseCase(OnboardingHint.SwipeCard) }
+        }
+
+    @Test
+    fun `when SkipOnboarding intent then skips all hints`() =
+        runTest {
+            every { robot.getSelectedDeckUseCase() } returns flowOf(DFResult.Success(null))
+
+            viewModel = robot.build()
+            viewModel.process(CardIntent.SkipOnboarding)
+
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { robot.skipOnboardingUseCase() }
         }
 }

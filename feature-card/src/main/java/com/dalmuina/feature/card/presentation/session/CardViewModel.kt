@@ -3,10 +3,14 @@ package com.dalmuina.feature.card.presentation.session
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dalmuina.domain.model.DFResult
+import com.dalmuina.domain.model.OnboardingHint
 import com.dalmuina.domain.usecase.CompleteCardUseCase
 import com.dalmuina.domain.usecase.GetDeckByIdUseCase
 import com.dalmuina.domain.usecase.GetSelectedDeckUseCase
+import com.dalmuina.domain.usecase.MarkHintSeenUseCase
+import com.dalmuina.domain.usecase.ObserveHintSeenUseCase
 import com.dalmuina.domain.usecase.PostponeCardUseCase
+import com.dalmuina.domain.usecase.SkipOnboardingUseCase
 import com.dalmuina.feature.card.model.CardCompletionPending
 import com.dalmuina.feature.card.model.CardUi
 import com.dalmuina.feature.card.model.SwipeDirection
@@ -19,6 +23,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -32,6 +37,9 @@ class CardViewModel(
     private val getDeckByIdUseCase: GetDeckByIdUseCase,
     private val completeCardUseCase: CompleteCardUseCase,
     private val postponeCardUseCase: PostponeCardUseCase,
+    observeHintSeenUseCase: ObserveHintSeenUseCase,
+    private val markHintSeenUseCase: MarkHintSeenUseCase,
+    private val skipOnboardingUseCase: SkipOnboardingUseCase,
 ) : ViewModel() {
     private val _sessionCards = MutableStateFlow<List<CardUi>>(emptyList())
     private val _completionPending = MutableStateFlow<CardCompletionPending?>(null)
@@ -84,7 +92,12 @@ class CardViewModel(
     }
 
     val uiState: StateFlow<CardState> =
-        combine(deckFlow, _sessionCards, _completionPending) { result, session, pending ->
+        combine(
+            deckFlow,
+            _sessionCards,
+            _completionPending,
+            observeHintSeenUseCase(OnboardingHint.SwipeCard).map { (it as? DFResult.Success)?.data ?: true },
+        ) { result, session, pending, swipeSeen ->
             when (result) {
                 is DFResult.Success -> {
                     CardState(
@@ -93,6 +106,7 @@ class CardViewModel(
                         cards = session.filter { !it.isCompleted },
                         isDeckSelected = true,
                         completionPending = pending,
+                        showSwipeHint = !swipeSeen && session.any { !it.isCompleted },
                     )
                 }
                 else -> {
@@ -114,6 +128,8 @@ class CardViewModel(
     fun process(intent: CardIntent) {
         when (intent) {
             is CardIntent.SwipeTopCard -> swipeTopCard(intent.direction)
+            CardIntent.DismissSwipeHint -> viewModelScope.launch { markHintSeenUseCase(OnboardingHint.SwipeCard) }
+            CardIntent.SkipOnboarding -> viewModelScope.launch { skipOnboardingUseCase() }
             is CardIntent.RequestCompleteCard -> requestCompleteCard(intent.totalMillis)
             is CardIntent.ChangeCompletionTime ->
                 _completionPending.update {

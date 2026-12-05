@@ -15,23 +15,31 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.dalmuina.core.design_system.animation.DFAnimations
 import com.dalmuina.core.design_system.component.button.DFButtonFloating
 import com.dalmuina.core.design_system.component.infoState.DFLoadingCircular
+import com.dalmuina.core.design_system.component.tooltip.DFHintTooltip
 import com.dalmuina.core.design_system.component.topbar.DFTopBar
 import com.dalmuina.core.presentation.events.UiEvent
 import com.dalmuina.core.presentation.events.UiEventDispatcher
 import com.dalmuina.deckflow.R
 import com.dalmuina.deckflow.navigation.component.DFNavigationBar
+import com.dalmuina.deckflow.onboarding.WelcomeDialog
 import com.dalmuina.domain.model.DFResult
+import com.dalmuina.domain.model.OnboardingHint
 import com.dalmuina.domain.usecase.GetSelectedDeckUseCase
+import com.dalmuina.domain.usecase.MarkHintSeenUseCase
+import com.dalmuina.domain.usecase.ObserveHintSeenUseCase
+import com.dalmuina.domain.usecase.SkipOnboardingUseCase
 import com.dalmuina.feature.card.presentation.session.CardRoute
 import com.dalmuina.feature.deck.presentation.cardCreator.CardCreatorDialogNavRoute
 import com.dalmuina.feature.deck.presentation.cardCreator.CardCreatorMode
@@ -40,6 +48,8 @@ import com.dalmuina.feature.deck.presentation.deckCreator.DeckCreatorRoute
 import com.dalmuina.feature.deck.presentation.deckSelector.DeckSelectorRoute
 import com.dalmuina.feature.stats.presentation.StatsRoute
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 @Composable
@@ -47,6 +57,9 @@ fun NavigationRoute(
     modifier: Modifier = Modifier,
     uiEventDispatcher: UiEventDispatcher = koinInject(),
     getSelectedDeckUseCase: GetSelectedDeckUseCase = koinInject(),
+    observeHintSeenUseCase: ObserveHintSeenUseCase = koinInject(),
+    markHintSeenUseCase: MarkHintSeenUseCase = koinInject(),
+    skipOnboardingUseCase: SkipOnboardingUseCase = koinInject(),
 ) {
     var startRoute by remember { mutableStateOf<Route?>(null) }
 
@@ -54,6 +67,18 @@ fun NavigationRoute(
         val hasSelectedDeck = (getSelectedDeckUseCase().first() as? DFResult.Success)?.data != null
         startRoute = if (hasSelectedDeck) Route.Card else Route.DeckSelector
     }
+
+    // Initial value true so no dialog or hint flashes before the stored flag is read.
+    val welcomeSeen by remember {
+        observeHintSeenUseCase(OnboardingHint.Welcome).map { (it as? DFResult.Success)?.data ?: true }
+    }.collectAsStateWithLifecycle(initialValue = true)
+    val createDeckSeen by remember {
+        observeHintSeenUseCase(OnboardingHint.CreateDeck).map { (it as? DFResult.Success)?.data ?: true }
+    }.collectAsStateWithLifecycle(initialValue = true)
+    val createCardSeen by remember {
+        observeHintSeenUseCase(OnboardingHint.CreateCard).map { (it as? DFResult.Success)?.data ?: true }
+    }.collectAsStateWithLifecycle(initialValue = true)
+    val scope = rememberCoroutineScope()
 
     val resolvedStartRoute = startRoute
     if (resolvedStartRoute == null) {
@@ -118,9 +143,14 @@ fun NavigationRoute(
             )
         },
         floatingActionButton = {
-            FabArea(navigationState) { route ->
-                navigator.navigate(route)
-            }
+            FabArea(
+                state = navigationState,
+                navigate = { route -> navigator.navigate(route) },
+                showCreateDeckHint = welcomeSeen && !createDeckSeen,
+                showCreateCardHint = !createCardSeen,
+                onHintSeen = { hint -> scope.launch { markHintSeenUseCase(hint) } },
+                onSkipHints = { scope.launch { skipOnboardingUseCase() } },
+            )
         },
     ) { innerPadding ->
         NavDisplay(
@@ -178,12 +208,23 @@ fun NavigationRoute(
                 ),
         )
     }
+
+    if (!welcomeSeen) {
+        WelcomeDialog(
+            onStart = { scope.launch { markHintSeenUseCase(OnboardingHint.Welcome) } },
+            onSkip = { scope.launch { skipOnboardingUseCase() } },
+        )
+    }
 }
 
 @Composable
 fun FabArea(
     state: NavigationState,
     navigate: (Route) -> Unit,
+    showCreateDeckHint: Boolean = false,
+    showCreateCardHint: Boolean = false,
+    onHintSeen: (OnboardingHint) -> Unit = {},
+    onSkipHints: () -> Unit = {},
 ) {
     val showFab =
         when (state.currentRoute) {
@@ -200,16 +241,31 @@ fun FabArea(
     ) {
         when (state.currentRoute) {
             Route.DeckSelector -> {
-                DFButtonFloating(
-                    label = stringResource(R.string.create_deck_action),
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = stringResource(R.string.create_deck_action),
-                        )
-                    },
-                ) {
-                    navigate(Route.DeckCreator(DeckCreatorMode.Create))
+                val createDeckButton: @Composable () -> Unit = {
+                    DFButtonFloating(
+                        label = stringResource(R.string.create_deck_action),
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = stringResource(R.string.create_deck_action),
+                            )
+                        },
+                    ) {
+                        if (showCreateDeckHint) onHintSeen(OnboardingHint.CreateDeck)
+                        navigate(Route.DeckCreator(DeckCreatorMode.Create))
+                    }
+                }
+                if (showCreateDeckHint) {
+                    DFHintTooltip(
+                        title = stringResource(R.string.hint_create_deck_title),
+                        body = stringResource(R.string.hint_create_deck_body),
+                        onGotIt = { onHintSeen(OnboardingHint.CreateDeck) },
+                        onSkip = onSkipHints,
+                    ) {
+                        createDeckButton()
+                    }
+                } else {
+                    createDeckButton()
                 }
             }
 
@@ -227,20 +283,35 @@ fun FabArea(
             }
 
             is Route.DeckCreator -> {
-                DFButtonFloating(
-                    label = stringResource(R.string.create_card_action),
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = stringResource(R.string.create_card_action),
+                val createCardButton: @Composable () -> Unit = {
+                    DFButtonFloating(
+                        label = stringResource(R.string.create_card_action),
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = stringResource(R.string.create_card_action),
+                            )
+                        },
+                    ) {
+                        if (showCreateCardHint) onHintSeen(OnboardingHint.CreateCard)
+                        navigate(
+                            Route.CardCreator(
+                                CardCreatorMode.Create,
+                            ),
                         )
-                    },
-                ) {
-                    navigate(
-                        Route.CardCreator(
-                            CardCreatorMode.Create,
-                        ),
-                    )
+                    }
+                }
+                if (showCreateCardHint) {
+                    DFHintTooltip(
+                        title = stringResource(R.string.hint_create_card_title),
+                        body = stringResource(R.string.hint_create_card_body),
+                        onGotIt = { onHintSeen(OnboardingHint.CreateCard) },
+                        onSkip = onSkipHints,
+                    ) {
+                        createCardButton()
+                    }
+                } else {
+                    createCardButton()
                 }
             }
 

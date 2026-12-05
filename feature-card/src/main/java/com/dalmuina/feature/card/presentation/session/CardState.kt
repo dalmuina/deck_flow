@@ -11,4 +11,5 @@ data class CardState(
     val cards: List<CardUi> = emptyList(),
     val isDeckSelected: Boolean = false,
     val completionPending: CardCompletionPending? = null,
+    val showSwipeHint: Boolean = false,
 )

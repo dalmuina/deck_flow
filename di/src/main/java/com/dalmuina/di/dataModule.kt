@@ -10,11 +10,13 @@ import com.dalmuina.core.data.helpers.FirebaseCrashlyticsLogger
 import com.dalmuina.data.database.AppDatabase
 import com.dalmuina.data.database.MIGRATION_1_2
 import com.dalmuina.data.datasource.DataStoreDeckDataSource
+import com.dalmuina.data.datasource.DataStoreOnboardingDataSource
 import com.dalmuina.data.datasource.DataStoreTimerDataSource
 import com.dalmuina.data.datasource.RoomCardDatasource
 import com.dalmuina.data.datasource.RoomDeckDataSource
 import com.dalmuina.domain.CardLocalDataSource
 import com.dalmuina.domain.DeckLocalDataSource
+import com.dalmuina.domain.OnboardingDataSource
 import com.dalmuina.domain.SelectedDeckDataSource
 import com.dalmuina.domain.TimerDataSource
 import org.koin.android.ext.koin.androidContext
@@ -49,5 +51,6 @@ val dataModule =
         }
 
         single<SelectedDeckDataSource> { DataStoreDeckDataSource(get(), get()) }
+        single<OnboardingDataSource> { DataStoreOnboardingDataSource(get(), get()) }
         single<TimerDataSource> { DataStoreTimerDataSource(get(), get()) }
     }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="no_deck_created">No hay ningún mazo creado</string>
-    <string name="deck_input_name_hint">Rutina matutina</string>
+    <string name="deck_input_name_hint">Ej: Rutina matutina</string>
     <string name="save_deck">Guardar mazo</string>
     <string name="energy_deck">Mazo de energía %1$s</string>
     <string name="cards_count">%1$d tarjetas</string>
@@ -11,7 +11,7 @@
     <string name="create_card">Crear tarjeta</string>
     <string name="update_card">Actualizar tarjeta</string>
     <string name="update_deck">Actualizar mazo</string>
-    <string name="card_input_name_hint">Lectura</string>
+    <string name="card_input_name_hint">Ej: Lectura</string>
     <string name="card_input_description_hint">Descripción (opcional)</string>
     <string name="no_card_created">No hay ninguna tarjeta creada</string>
     <string name="default_deck_default">Nuevo mazo</string>
@@ -21,4 +21,6 @@
     <string name="delete_card_dialog_title">Eliminar tarjeta</string>
     <string name="delete_deck_dialog_title">Eliminar mazo</string>
     <string name="delete_dialog_message">¿Seguro que quieres eliminar %1$s?</string>
+    <string name="hint_activate_deck_title">Tus rutinas</string>
+    <string name="hint_activate_deck_body">Aquí se guardan tus rutinas. Toca la que quieras realizar para activarla.</string>
 </resources>
