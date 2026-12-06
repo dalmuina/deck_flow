@@ -217,10 +217,14 @@ fun NavigationRoute(
                             ) { backStackEntry ->
                                 CardCreatorDialogNavRoute(
                                     mode = backStackEntry.mode,
+                                    // The outside tap and system back pop this entry through the scene strategy.
+                                    // Ignore a late CloseScreen so it cannot pop the editor underneath too.
                                     onCardSaved = { cardId ->
-                                        createdCardId = cardId
+                                        if (navigationState.currentRoute == backStackEntry) createdCardId = cardId
                                     },
-                                    onDismiss = { navigator.goBack() },
+                                    onDismiss = {
+                                        if (navigationState.currentRoute == backStackEntry) navigator.goBack()
+                                    },
                                 )
                             }
                             entry<Route.Stats> {

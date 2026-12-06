@@ -49,8 +49,8 @@ class CardCreatorViewModel(
         when (intent) {
             is CardCreatorIntent.NameChanged -> changeName(intent.value)
             is CardCreatorIntent.DescriptionChanged -> changeDescription(intent.value)
-            is CardCreatorIntent.SaveActivity -> saveCard()
-            CardCreatorIntent.Cancel -> cancel()
+            is CardCreatorIntent.SaveActivity -> if (!_uiState.value.processing) saveCard()
+            CardCreatorIntent.Cancel -> if (!_uiState.value.processing) cancel()
         }
     }
 
@@ -100,8 +100,9 @@ class CardCreatorViewModel(
     }
 
     private fun saveCard() {
+        // Set before launching so a second tap cannot slip in before the coroutine starts.
+        reduce { copy(processing = true) }
         viewModelScope.launch {
-            reduce { copy(processing = true) }
             val card = buildCard()
             val result =
                 when (mode) {
@@ -134,8 +135,8 @@ class CardCreatorViewModel(
     }
 
     private fun cancel() {
+        reduce { copy(processing = true) }
         viewModelScope.launch {
-            reduce { copy(processing = true) }
             _events.emit(CardCreatorEvent.CloseScreen(null))
         }
     }

@@ -204,6 +204,8 @@ class DeckCreatorViewModel(
 
     private fun onCardCreated(cardId: Int) {
         selectedCards.update { current ->
+            if (current.any { it.id == cardId }) return@update current
+
             val newList =
                 current +
                     SelectedCard(
