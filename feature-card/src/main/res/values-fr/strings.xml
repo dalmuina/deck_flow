@@ -3,9 +3,6 @@
     <string name="no_deck_created">Aucun deck sélectionné</string>
     <string name="no_pending_tasks">"Toutes les cartes sont terminées 🎉"</string>
     <string name="button_start">Démarrer</string>
-    <string name="button_stop">Arrêter</string>
-    <string name="completed_level">Terminée</string>
-    <string name="postponed_level">Reportée</string>
     <string name="card_activity_label">Activité</string>
     <string name="timer_notification_title">En cours : %1$s</string>
     <string name="timer_notification_text">Temps restant : %1$s</string>
@@ -14,8 +11,9 @@
     <string name="timer_action_pause">Pause</string>
     <string name="timer_action_complete">Terminer</string>
     <string name="completion_dialog_title">Combien de temps as-tu passé ?</string>
-    <string name="ok_button">OK</string>
     <string name="cancel_button">Annuler</string>
+    <string name="save_button">Enregistrer</string>
+    <string name="close_button">Fermer</string>
     <plurals name="streak_days">
         <item quantity="one">%1$d jour d\'affilée</item>
         <item quantity="many">%1$d jours d\'affilée</item>
@@ -28,4 +26,30 @@
     <string name="reminder_notification_channel_name">Rappels</string>
     <string name="hint_swipe_title">Commence ta tâche</string>
     <string name="hint_swipe_body">Appuie sur play pour lancer le minuteur. Quand tu as fini, glisse vers la droite pour la terminer, ou vers la gauche pour la reporter.</string>
+    <string name="done_label">Fait</string>
+    <string name="later_label">Plus tard</string>
+    <string name="card_next_label">Suivant · %1$s</string>
+    <plurals name="session_progress">
+        <item quantity="one">%1$d sur %2$d faite</item>
+        <item quantity="many">%1$d sur %2$d faites</item>
+        <item quantity="other">%1$d sur %2$d faites</item>
+    </plurals>
+    <string name="swipe_footer_hint">Glisse à droite quand c\'est fait · à gauche pour plus tard</string>
+    <string name="timer_of_minutes">sur %1$d min</string>
+    <string name="timer_play_cd">Lancer le minuteur</string>
+    <string name="timer_pause_cd">Mettre le minuteur en pause</string>
+    <string name="timer_reset_cd">Réinitialiser le minuteur</string>
+    <string name="all_done_title">Toutes les cartes sont terminées</string>
+    <plurals name="all_done_activities">
+        <item quantity="one">%1$d activité</item>
+        <item quantity="many">%1$d activités</item>
+        <item quantity="other">%1$d activités</item>
+    </plurals>
+    <plurals name="all_done_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="many">%1$d minutes</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <string name="all_done_summary">%1$s · %2$s aujourd\'hui</string>
+    <string name="see_stats_button">Voir les statistiques</string>
 </resources>

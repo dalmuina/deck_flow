@@ -15,25 +15,50 @@ The user creates card decks; each card has a name, a fixed 15-minute duration, a
 
 ### Study session — `Route.Card` → `CardRoute`
 
-The main daily-use screen. Shows the cards of the selected deck ordered by priority. Each card displays its name and a countdown timer (`TimerForegroundService`). The user swipes the card:
+The main daily-use screen. Shows the cards of the selected deck ordered by priority. The user swipes the top card:
 - **Right** → completes the card (`CompleteCardUseCase`)
 - **Left** → postpones the card (`PostponeCardUseCase`)
 
-Timer state is persisted in DataStore to survive process death.
+Timer state is persisted in DataStore to survive process death (`TimerForegroundService`).
+
+**Layout**
+
+1. **Header** (replaces the shared top bar on this route): localized date, "N of M done", deck name and a progress bar (`doneCount / totalCount`). Only cards completed today count; postponed cards do not.
+2. **Cards**: the top card plus, when there is another one, a card behind it labelled "Next · name".
+3. **Top card**: streak pill, description button (only when the card has a description), activity name, countdown text inside a **time ring**, play/pause and reset buttons, and **Later** / **Done** buttons that do the same as swiping left / right.
+4. **Time ring**: the arc is `remaining / total`. At `remaining == 0` the whole ring (track and arc) disappears. The timer text keeps its behaviour (overtime counts up).
+5. **Swipe feedback**: while dragging, the card border takes the action colour and a half circle appears behind the card on the screen edge opposite to the movement (Done, vivid green, on the left when dragging right; Later, warm orange, on the right when dragging left). Its opacity and scale follow the drag progress. No badges are drawn on the card.
+6. **Footer**: "Swipe right when done · left to do it later".
+7. **Description dialog**: "Activity" overline, name, description, Close.
+8. **Time spent dialog**: title, card name, minutes field with −/+ buttons, quick chips 5/10/15/30, Cancel / Save (disabled at 0).
+9. **All done** (deck has cards and none is pending): check icon, "All cards completed", number of activities and minutes spent today on the deck's cards, **See stats** button (navigates to the Stats tab).
+10. **Short screens**: when the available height is under 640dp and there is a card to show, the session scrolls vertically instead of shrinking the card, so the time ring and its text stay legible.
 
 **MVI**
 
 | | Class |
 |---|---|
-| State | `CardState` — `loading`, `name`, `cards: List<CardUi>`, `isDeckSelected` |
+| State | `CardState` — `loading`, `name`, `cards: List<CardUi>`, `isDeckSelected`, `doneCount`, `totalCount`, `todayMinutes` |
 | Intent | `SwipeTopCard(direction, total)` |
 | ViewModels | `CardViewModel`, `TimerViewModel` |
+| Use cases | `GetTodayDeckStatsUseCase` (today's history of the deck's cards) |
 
 ---
 
 ### Deck selector — `Route.DeckSelector` → `DeckSelectorRoute`
 
-Lists all available decks. The user selects the active deck to use in the session. Allows deleting decks with confirmation (dialog) and navigates to `DeckCreator` for editing.
+Lists all available decks. The user chooses which deck is active in the study session, opens one to edit it, or deletes it by swiping (with a confirmation dialog).
+
+**Layout**
+
+1. **Header** (replaces the shared top bar on this route): "Your routines" overline and "Decks" title. It scrolls with the list.
+2. **Deck card**: name, "N cards · M min" (M is the sum of the card durations) and one chip per activity of the deck, in routine order. Chips wrap onto several lines.
+3. **Active deck**: highlighted card (tinted background, vivid border) with an **Active** pill with a check. Exactly one deck is active. Tapping the pill does nothing.
+4. **Other decks**: outlined card with a muted title and a **Start** button. Start makes that deck the active one and stays on this screen. There are no checkboxes.
+5. **Edit**: an "Edit deck" link on every card; tapping anywhere else on the card also opens the editor.
+6. **Delete**: swiping a card from start to end asks for confirmation.
+7. **Empty state**: deck icon, "No decks yet" and "A deck holds the activities of one routine, each with its own 15-minute timer."
+8. **New deck** button floating above the navigation bar. The list leaves room so the last card can scroll clear of it.
 
 **MVI**
 
@@ -46,7 +71,16 @@ Lists all available decks. The user selects the active deck to use in the sessio
 
 ### Deck creator / editor — `Route.DeckCreator(mode)` → `DeckCreatorRoute`
 
-Form to create or edit a deck. The user enters the name and manages the associated card list (add, delete, reorder with drag-and-drop). `DeckCreatorMode` is `Create` or `Edit(deckId)`. There is no explicit save action: the deck is created in the background as soon as the first card is added, and every subsequent change (name, card selection, reorder) auto-persists — the same behavior in both modes.
+Form to create or edit a deck. The user enters the name and manages the associated card list (add, delete, reorder with drag-and-drop). `DeckCreatorMode` is `Create` or `Edit(deckId)`. The deck is created in the background as soon as the first card is added, and every subsequent change (name, card selection, reorder) auto-persists — the same behavior in both modes. In `Create` mode there is also a **Save deck** button, so the user has a clear way to finish: it is enabled once the deck has a name and at least one card, saves the name and closes the editor.
+
+**Layout**
+
+1. **Header** (replaces the shared top bar on this route): back button and "Create deck" / "Update deck".
+2. **Name field** with a visible "Deck name" label.
+3. **Cards section**: a "Cards" overline with "Drag to reorder", then one row per card. Cards in the routine come first, in routine order. Each row shows its position in the list (starting at 1), the card name, "15 min" (the card duration) or "Not in today's routine", and a check that adds or removes it from the routine.
+4. **Rows**: a card in the routine is highlighted (tinted background, vivid border) and has a drag handle; the others have a plain background and cannot be dragged. Tapping a row edits the card; swiping it from start to end asks to delete it.
+5. **Empty state** (no cards exist): "No cards yet" with an icon.
+6. **New card** button floating above the navigation bar, with **Save deck** above it in `Create` mode. The list leaves room so the last row can scroll clear of both.
 
 **MVI**
 
@@ -59,7 +93,15 @@ Form to create or edit a deck. The user enters the name and manages the associat
 
 ### Card creator / editor — `Route.CardCreator(mode)` → `CardCreatorDialogNavRoute`
 
-Modal dialog to create or edit an individual card. The user enters the name and an optional description. `CardCreatorMode` is `Create` or `Edit(cardId)`.
+Modal dialog to create or edit an individual card, shown over the deck editor. The user enters the name and an optional description. `CardCreatorMode` is `Create` or `Edit(cardId)`.
+
+**Layout**
+
+1. Title "New card" / "Edit card".
+2. "Activity" field and "Description (optional)" field, each with a visible label.
+3. Note: "Every card gets a 15-minute timer."
+4. **Cancel**, and **Add card** (`Create`) or **Save** (`Edit`), disabled while the name is empty.
+5. The content scrolls if it does not fit (small screens, keyboard open).
 
 **MVI**
 
@@ -90,9 +132,9 @@ A welcome dialog on the first launch, then one-time hints that appear on the scr
 
 1. **Welcome dialog** (`NavigationRoute`), first launch only. Title and body are centred. The text is encouraging, not technical: the app lets you build a deck with your routine of activities; each task gets a 15-minute timer, but how much effort you put in is up to you. Buttons: **Skip** and **Show me around**.
 2. **Hints** are persistent tooltips (`DFHintTooltip`, material3 `TooltipBox` + `RichTooltip`) with a title, a body, and **Skip** / **Got it** actions. Each is shown once, in this order of use:
-   1. **Create Deck** — on the Decks tab FAB, after the welcome dialog is dismissed with Show me around.
+   1. **Create Deck** — on the Decks tab "New deck" button, after the welcome dialog is dismissed with Show me around.
    2. **Create Card** — on the Deck creator FAB, the first time that screen is open.
-   3. **Activate deck** — on the first deck of the Decks list, the first time the list is not empty (i.e. after the first deck is saved): routines are saved here; tap the one you want to do to activate it. (The first deck is already auto-activated, so the hint does not say "activate your deck".)
+   3. **Activate deck** — on the first deck of the Decks list, the first time the list is not empty (i.e. after the first deck is saved): routines are saved here; tap Start on the one you want to do. (The first deck is already auto-activated, so the hint does not say "activate your deck".)
    4. **Swipe card** — on the top card of the Routine screen, the first time a deck's cards are visible: tap play to start the timer; when finished, swipe right to complete, or left to postpone.
 3. **Got it**, or tapping outside the tooltip, marks only that hint as seen. Tapping the anchored FAB also marks its hint as seen.
 4. **Skip** — on the welcome dialog or on any hint — marks every hint as seen; no more hints appear.

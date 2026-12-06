@@ -7,6 +7,7 @@ import com.dalmuina.domain.model.OnboardingHint
 import com.dalmuina.domain.usecase.CompleteCardUseCase
 import com.dalmuina.domain.usecase.GetDeckByIdUseCase
 import com.dalmuina.domain.usecase.GetSelectedDeckUseCase
+import com.dalmuina.domain.usecase.GetTodayDeckStatsUseCase
 import com.dalmuina.domain.usecase.MarkHintSeenUseCase
 import com.dalmuina.domain.usecase.ObserveHintSeenUseCase
 import com.dalmuina.domain.usecase.PostponeCardUseCase
@@ -16,11 +17,13 @@ import com.dalmuina.feature.card.model.CardUi
 import com.dalmuina.feature.card.model.SwipeDirection
 import com.dalmuina.feature.card.model.toUi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -35,6 +38,7 @@ import kotlin.time.Duration.Companion.minutes
 class CardViewModel(
     getSelectedDeckUseCase: GetSelectedDeckUseCase,
     private val getDeckByIdUseCase: GetDeckByIdUseCase,
+    private val getTodayDeckStatsUseCase: GetTodayDeckStatsUseCase,
     private val completeCardUseCase: CompleteCardUseCase,
     private val postponeCardUseCase: PostponeCardUseCase,
     observeHintSeenUseCase: ObserveHintSeenUseCase,
@@ -59,6 +63,23 @@ class CardViewModel(
                             getDeckByIdUseCase(deckId)
                         }
                     }
+                }
+            }
+
+    // Emits 0 right away so the stats never hold back the combined UI state.
+    private val todayMinutesFlow: Flow<Int> =
+        deckFlow
+            .map { (it as? DFResult.Success)?.data?.id }
+            .distinctUntilChanged()
+            .flatMapLatest { deckId ->
+                if (deckId == null) {
+                    flowOf(0)
+                } else {
+                    getTodayDeckStatsUseCase(deckId)
+                        .map { result ->
+                            val totalMillis = (result as? DFResult.Success)?.data?.sumOf { it.totalSpentMillis } ?: 0L
+                            totalMillis.milliseconds.inWholeMinutes.toInt()
+                        }.onStart { emit(0) }
                 }
             }
 
@@ -97,7 +118,8 @@ class CardViewModel(
             _sessionCards,
             _completionPending,
             observeHintSeenUseCase(OnboardingHint.SwipeCard).map { (it as? DFResult.Success)?.data ?: true },
-        ) { result, session, pending, swipeSeen ->
+            todayMinutesFlow,
+        ) { result, session, pending, swipeSeen, todayMinutes ->
             when (result) {
                 is DFResult.Success -> {
                     CardState(
@@ -107,6 +129,9 @@ class CardViewModel(
                         isDeckSelected = true,
                         completionPending = pending,
                         showSwipeHint = !swipeSeen && session.any { !it.isCompleted },
+                        doneCount = result.data.cards.count { it.completedAt != null },
+                        totalCount = result.data.cards.size,
+                        todayMinutes = todayMinutes,
                     )
                 }
                 else -> {

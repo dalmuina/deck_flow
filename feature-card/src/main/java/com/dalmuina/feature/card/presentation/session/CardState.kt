@@ -12,4 +12,7 @@ data class CardState(
     val isDeckSelected: Boolean = false,
     val completionPending: CardCompletionPending? = null,
     val showSwipeHint: Boolean = false,
+    val doneCount: Int = 0,
+    val totalCount: Int = 0,
+    val todayMinutes: Int = 0,
 )

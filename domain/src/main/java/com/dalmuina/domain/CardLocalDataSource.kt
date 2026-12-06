@@ -30,4 +30,10 @@ interface CardLocalDataSource {
         fromDay: Long,
         toDay: Long,
     ): Flow<DFResult<List<DailyStatsDomain>, DataError>>
+
+    fun getDailyStatsForDeck(
+        deckId: Int,
+        fromDay: Long,
+        toDay: Long,
+    ): Flow<DFResult<List<DailyStatsDomain>, DataError>>
 }

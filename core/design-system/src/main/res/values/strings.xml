@@ -4,6 +4,14 @@
     <string name="error_constraint">A card with this name already exists</string>
     <string name="error_unknown">Unexpected error</string>
     <string name="minutes_time_label">"Time in minutes"</string>
+    <string name="minutes_less_cd">One minute less</string>
+    <string name="minutes_more_cd">One minute more</string>
+    <string name="minutes_unit">min</string>
+    <string name="minutes_chip">%1$d min</string>
+    <plurals name="minutes_count">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
     <string name="cancel_button">Cancel</string>
     <string name="delete_button">Delete</string>
     <string name="hint_skip">Skip</string>

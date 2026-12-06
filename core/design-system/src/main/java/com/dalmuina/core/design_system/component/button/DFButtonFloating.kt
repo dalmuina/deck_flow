@@ -1,17 +1,28 @@
 package com.dalmuina.core.design_system.component.button
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.dalmuina.core.design_system.component.badge.DFLabel
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dalmuina.core.design_system.preview.DFPreview
 import com.dalmuina.core.design_system.theme.DeckFlowTheme
 import com.dalmuina.core.design_system.tokens.Elevation
@@ -24,22 +35,28 @@ fun DFButtonFloating(
     icon: @Composable () -> Unit,
     onClick: () -> Unit,
 ) {
+    val shape = RoundedCornerShape(28.dp)
     Row(
-        modifier = modifier,
+        modifier =
+            modifier
+                .height(56.dp)
+                .shadow(elevation = Elevation.m, shape = shape)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.primary)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        DFLabel(
-            text = label,
-        )
-        Spacer(modifier = Modifier.width(Spacing.m))
-        FloatingActionButton(
-            elevation =
-                FloatingActionButtonDefaults.elevation(
-                    defaultElevation = Elevation.m,
-                ),
-            onClick = onClick,
-        ) {
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onPrimary) {
             icon()
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp),
+                color = MaterialTheme.colorScheme.onPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -49,11 +66,11 @@ fun DFButtonFloating(
 fun DFButtonFloatingPreview() {
     DeckFlowTheme {
         DFButtonFloating(
-            label = "Create Card",
+            label = "New card",
             icon = {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Add Deck",
+                    contentDescription = null,
                 )
             },
             onClick = {},

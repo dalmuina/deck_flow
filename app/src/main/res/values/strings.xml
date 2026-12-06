@@ -3,8 +3,8 @@
     <string name="home_page">Routine</string>
     <string name="config_page">Decks</string>
 
-    <string name="create_deck_action">Create Deck</string>
-    <string name="create_card_action">Create Card</string>
+    <string name="create_deck_action">New deck</string>
+    <string name="create_card_action">New card</string>
     <string name="select_deck_action">Select Deck</string>
 
     <string name="nav_title_cards">Cards</string>
@@ -20,7 +20,7 @@
     <string name="onboarding_start">Show me around</string>
     <string name="onboarding_skip">Skip</string>
     <string name="hint_create_deck_title">Create your first deck</string>
-    <string name="hint_create_deck_body">Start here: tap Create Deck and give your routine a name.</string>
+    <string name="hint_create_deck_body">Start here: tap New deck and give your routine a name.</string>
     <string name="hint_create_card_title">Add your activities</string>
-    <string name="hint_create_card_body">Each card is one activity of your routine. Tap Create Card to add it; the deck saves automatically.</string>
+    <string name="hint_create_card_body">Each card is one activity of your routine. Tap New card to add it; the deck saves automatically.</string>
 </resources>

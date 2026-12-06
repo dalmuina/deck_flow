@@ -21,8 +21,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.scene.DialogSceneStrategy
+import androidx.navigation3.scene.SceneStrategy
+import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import com.dalmuina.core.design_system.animation.DFAnimations
 import com.dalmuina.core.design_system.component.button.DFButtonFloating
@@ -96,6 +101,11 @@ fun NavigationRoute(
             Navigator(navigationState)
         }
 
+    // Dialog entries (the card editor) render in a Dialog over the entry below them.
+    val sceneStrategies =
+        remember {
+            listOf<SceneStrategy<NavKey>>(DialogSceneStrategy(), SinglePaneSceneStrategy())
+        }
     val snackBarHostState = remember { SnackbarHostState() }
     val context by rememberUpdatedState(LocalContext.current)
     var createdCardId by remember { mutableStateOf<Int?>(null) }
@@ -125,11 +135,17 @@ fun NavigationRoute(
         modifier = modifier,
         topBar = {
             val currentRoute = navigationState.currentRoute
-            DFTopBar(
-                title = if (currentRoute != null) stringResource(currentRoute.titleRes()) else "",
-                showBack = currentRoute !in TOP_LEVEL_DESTINATIONS,
-                onBack = navigator::goBack,
-            )
+            if (currentRoute !is Route.Card &&
+                currentRoute !is Route.DeckSelector &&
+                currentRoute !is Route.DeckCreator &&
+                currentRoute !is Route.CardCreator
+            ) {
+                DFTopBar(
+                    title = if (currentRoute != null) stringResource(currentRoute.titleRes()) else "",
+                    showBack = currentRoute !in TOP_LEVEL_DESTINATIONS,
+                    onBack = navigator::goBack,
+                )
+            }
         },
         snackbarHost = {
             SnackbarHost(snackBarHostState)
@@ -159,12 +175,15 @@ fun NavigationRoute(
                     .fillMaxSize()
                     .padding(innerPadding),
             onBack = navigator::goBack,
+            sceneStrategies = sceneStrategies,
             entries =
                 navigationState.toEntries(
                     entryProvider =
                         entryProvider {
                             entry<Route.Card> {
-                                CardRoute()
+                                CardRoute(
+                                    onSeeStats = { navigator.navigate(Route.Stats) },
+                                )
                             }
                             entry<Route.DeckSelector> {
                                 DeckSelectorRoute(
@@ -180,6 +199,7 @@ fun NavigationRoute(
                             entry<Route.DeckCreator> { backStackEntry ->
                                 DeckCreatorRoute(
                                     mode = backStackEntry.mode,
+                                    onBack = navigator::goBack,
                                     onEditCard = { cardId ->
                                         navigator.navigate(
                                             Route.CardCreator(
@@ -192,7 +212,9 @@ fun NavigationRoute(
                                     onDeckSaved = navigator::goBack,
                                 )
                             }
-                            entry<Route.CardCreator> { backStackEntry ->
+                            entry<Route.CardCreator>(
+                                metadata = DialogSceneStrategy.dialog(DialogProperties(decorFitsSystemWindows = false)),
+                            ) { backStackEntry ->
                                 CardCreatorDialogNavRoute(
                                     mode = backStackEntry.mode,
                                     onCardSaved = { cardId ->
@@ -247,7 +269,7 @@ fun FabArea(
                         icon = {
                             Icon(
                                 imageVector = Icons.Default.Add,
-                                contentDescription = stringResource(R.string.create_deck_action),
+                                contentDescription = null,
                             )
                         },
                     ) {
@@ -275,7 +297,7 @@ fun FabArea(
                     icon = {
                         Icon(
                             imageVector = Icons.Default.Add,
-                            contentDescription = stringResource(R.string.select_deck_action),
+                            contentDescription = null,
                         )
                     },
                 ) {
@@ -289,7 +311,7 @@ fun FabArea(
                         icon = {
                             Icon(
                                 imageVector = Icons.Default.Add,
-                                contentDescription = stringResource(R.string.create_card_action),
+                                contentDescription = null,
                             )
                         },
                     ) {

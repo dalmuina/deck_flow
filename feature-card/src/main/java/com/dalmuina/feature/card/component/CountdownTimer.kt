@@ -1,14 +1,17 @@
 package com.dalmuina.feature.card.component
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -18,30 +21,39 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.dalmuina.core.design_system.component.button.DFButtonIconPrimary
-import com.dalmuina.core.design_system.component.button.DFButtonIconSecondary
 import com.dalmuina.core.design_system.preview.DFPreview
 import com.dalmuina.core.design_system.theme.DeckFlowTheme
 import com.dalmuina.core.design_system.tokens.IconSize
-import com.dalmuina.core.design_system.tokens.Spacing
+import com.dalmuina.feature.card.R
 import com.dalmuina.feature.card.presentation.timer.TimerState
 import com.dalmuina.feature.card.presentation.timer.toTimerText
 
+private val RingMaxSize = 208.dp
+private val RingStroke = 8.dp
+private val PlayButtonSize = 60.dp
+private val ResetButtonSize = 46.dp
+private val ControlsSpacing = 16.dp
+private val RingToControls = 14.dp
+private const val MILLIS_PER_MINUTE = 60_000L
+
+/**
+ * Time ring with the remaining time and the play/pause and reset controls.
+ * Must be placed inside a [ColumnScope]: the ring shrinks to fit the space left by its siblings.
+ */
 @Composable
-fun CountdownTimer(
+fun ColumnScope.CountdownTimer(
     state: TimerState,
-    onGradient: Boolean = false,
     onPlay: (Boolean) -> Unit,
     onReset: () -> Unit,
 ) {
@@ -51,91 +63,98 @@ fun CountdownTimer(
             state.isRunning || state.remainingMillis < state.totalMillis -> state.remainingMillis
             else -> state.totalMillis
         }
-
+    val fraction = state.ringFraction()
     val isPlaying = state.isRunning
-    val timerTextColor = if (onGradient) Color.White else MaterialTheme.colorScheme.onSurface
+    val colors = DeckFlowTheme.colors
+    val surface = MaterialTheme.colorScheme.surface
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+    BoxWithConstraints(
+        modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
+        contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = displayMillis.toTimerText(),
-            style = MaterialTheme.typography.displayLarge,
-            color = timerTextColor,
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (onGradient) {
-                FrostedTimerButton(
-                    size = 64.dp,
-                    icon = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = "",
-                    onClick = { if (isPlaying) onPlay(true) else onPlay(false) },
-                )
-                Spacer(modifier = Modifier.width(Spacing.l))
-                FrostedTimerButton(
-                    size = 48.dp,
-                    icon = Icons.Default.Replay,
-                    contentDescription = "",
-                    onClick = {
-                        onPlay(false)
-                        onReset()
-                    },
-                )
-            } else {
-                DFButtonIconPrimary(
-                    icon = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = "",
-                ) {
-                    if (isPlaying) {
-                        onPlay(true)
-                    } else {
-                        onPlay(false)
-                    }
+        val side = minOf(maxWidth, maxHeight, RingMaxSize)
+        Box(modifier = Modifier.size(side), contentAlignment = Alignment.Center) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                if (fraction > 0f) {
+                    val strokePx = RingStroke.toPx()
+                    val inset = strokePx / 2f
+                    val arcSize = Size(size.width - strokePx, size.height - strokePx)
+                    drawArc(
+                        color = surface,
+                        startAngle = 0f,
+                        sweepAngle = 360f,
+                        useCenter = false,
+                        topLeft = Offset(inset, inset),
+                        size = arcSize,
+                        style = Stroke(width = strokePx),
+                    )
+                    drawArc(
+                        color = colors.vivid,
+                        startAngle = -90f,
+                        sweepAngle = 360f * fraction,
+                        useCenter = false,
+                        topLeft = Offset(inset, inset),
+                        size = arcSize,
+                        style = Stroke(width = strokePx, cap = StrokeCap.Round),
+                    )
                 }
-                Spacer(modifier = Modifier.width(Spacing.l))
-                DFButtonIconSecondary(
-                    icon = Icons.Default.Replay,
-                    contentDescription = "",
-                ) {
-                    onPlay(false)
-                    onReset()
-                }
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = displayMillis.toTimerText(),
+                    style = MaterialTheme.typography.displayMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.timer_of_minutes, (state.totalMillis / MILLIS_PER_MINUTE).toInt()),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
-}
-
-@Composable
-private fun FrostedTimerButton(
-    size: Dp,
-    icon: ImageVector,
-    contentDescription: String,
-    onClick: () -> Unit,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier =
-            Modifier
-                .size(size)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.22f))
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = ripple(color = Color.White.copy(alpha = 0.3f)),
-                    onClick = onClick,
-                ),
+    Spacer(modifier = Modifier.height(RingToControls))
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ControlsSpacing),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = Color.White,
-            modifier = Modifier.size(IconSize.m),
-        )
+        Surface(
+            onClick = { onPlay(isPlaying) },
+            modifier = Modifier.size(PlayButtonSize),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+        ) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                Icon(
+                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    contentDescription =
+                        stringResource(
+                            if (isPlaying) R.string.timer_pause_cd else R.string.timer_play_cd,
+                        ),
+                    modifier = Modifier.size(IconSize.m),
+                )
+            }
+        }
+        Surface(
+            onClick = {
+                onPlay(false)
+                onReset()
+            },
+            modifier = Modifier.size(ResetButtonSize),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            border = BorderStroke(1.dp, colors.cardBorder),
+        ) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                Icon(
+                    imageVector = Icons.Default.Replay,
+                    contentDescription = stringResource(R.string.timer_reset_cd),
+                    modifier = Modifier.size(IconSize.m),
+                )
+            }
+        }
     }
 }
 
@@ -143,15 +162,20 @@ private fun FrostedTimerButton(
 @Composable
 fun CountdownTimerPreview() {
     DeckFlowTheme {
-        CountdownTimer(
-            state =
-                TimerState(
-                    totalMillis = 15000L,
-                    remainingMillis = 0L,
-                    isRunning = false,
-                ),
-            onPlay = {},
-            onReset = {},
-        )
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            CountdownTimer(
+                state =
+                    TimerState(
+                        totalMillis = 15 * MILLIS_PER_MINUTE,
+                        remainingMillis = 10 * MILLIS_PER_MINUTE,
+                        isRunning = false,
+                    ),
+                onPlay = {},
+                onReset = {},
+            )
+        }
     }
 }

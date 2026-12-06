@@ -3,9 +3,6 @@
     <string name="no_deck_created">Kein Deck ausgewählt</string>
     <string name="no_pending_tasks">"Alle Karten erledigt 🎉"</string>
     <string name="button_start">Starten</string>
-    <string name="button_stop">Stoppen</string>
-    <string name="completed_level">Erledigt</string>
-    <string name="postponed_level">Verschoben</string>
     <string name="card_activity_label">Aktivität</string>
     <string name="timer_notification_title">Läuft: %1$s</string>
     <string name="timer_notification_text">Verbleibende Zeit: %1$s</string>
@@ -14,8 +11,9 @@
     <string name="timer_action_pause">Pausieren</string>
     <string name="timer_action_complete">Abschließen</string>
     <string name="completion_dialog_title">Wie lange hast du gebraucht?</string>
-    <string name="ok_button">OK</string>
     <string name="cancel_button">Abbrechen</string>
+    <string name="save_button">Speichern</string>
+    <string name="close_button">Schließen</string>
     <plurals name="streak_days">
         <item quantity="one">%1$d Tag in Folge</item>
         <item quantity="other">%1$d Tage in Folge</item>
@@ -27,4 +25,27 @@
     <string name="reminder_notification_channel_name">Erinnerungen</string>
     <string name="hint_swipe_title">Starte deine Aufgabe</string>
     <string name="hint_swipe_body">Tippe auf Play, um den Timer zu starten. Wenn du fertig bist, wische nach rechts, um sie abzuschließen, oder nach links, um sie zu verschieben.</string>
+    <string name="done_label">Erledigt</string>
+    <string name="later_label">Später</string>
+    <string name="card_next_label">Nächste · %1$s</string>
+    <plurals name="session_progress">
+        <item quantity="one">%1$d von %2$d erledigt</item>
+        <item quantity="other">%1$d von %2$d erledigt</item>
+    </plurals>
+    <string name="swipe_footer_hint">Nach rechts wischen, wenn erledigt · nach links für später</string>
+    <string name="timer_of_minutes">von %1$d Min.</string>
+    <string name="timer_play_cd">Timer starten</string>
+    <string name="timer_pause_cd">Timer pausieren</string>
+    <string name="timer_reset_cd">Timer zurücksetzen</string>
+    <string name="all_done_title">Alle Karten erledigt</string>
+    <plurals name="all_done_activities">
+        <item quantity="one">%1$d Aktivität</item>
+        <item quantity="other">%1$d Aktivitäten</item>
+    </plurals>
+    <plurals name="all_done_minutes">
+        <item quantity="one">%1$d Minute</item>
+        <item quantity="other">%1$d Minuten</item>
+    </plurals>
+    <string name="all_done_summary">%1$s · %2$s heute</string>
+    <string name="see_stats_button">Statistiken anzeigen</string>
 </resources>

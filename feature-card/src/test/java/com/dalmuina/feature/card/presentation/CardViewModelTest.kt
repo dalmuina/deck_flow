@@ -7,11 +7,13 @@ import com.dalmuina.core.test.helpers.awaitLoaded
 import com.dalmuina.core.test.helpers.success
 import com.dalmuina.core.test.rules.MainDispatcherRule
 import com.dalmuina.domain.model.DFResult
+import com.dalmuina.domain.model.DailyStatsDomain
 import com.dalmuina.domain.model.DataError
 import com.dalmuina.domain.model.OnboardingHint
 import com.dalmuina.domain.usecase.CompleteCardUseCase
 import com.dalmuina.domain.usecase.GetDeckByIdUseCase
 import com.dalmuina.domain.usecase.GetSelectedDeckUseCase
+import com.dalmuina.domain.usecase.GetTodayDeckStatsUseCase
 import com.dalmuina.domain.usecase.MarkHintSeenUseCase
 import com.dalmuina.domain.usecase.ObserveHintSeenUseCase
 import com.dalmuina.domain.usecase.PostponeCardUseCase
@@ -33,6 +35,7 @@ import org.junit.Test
 class CardViewModelRobot {
     val getSelectedDeckUseCase = mockk<GetSelectedDeckUseCase>(relaxed = true)
     val getDeckByIdUseCase = mockk<GetDeckByIdUseCase>(relaxed = true)
+    val getTodayDeckStatsUseCase = mockk<GetTodayDeckStatsUseCase>(relaxed = true)
 
     val completeCardUseCase = mockk<CompleteCardUseCase>(relaxed = true)
 
@@ -44,12 +47,14 @@ class CardViewModelRobot {
 
     init {
         every { observeHintSeenUseCase(any()) } returns flowOf(DFResult.Success(true))
+        every { getTodayDeckStatsUseCase(any()) } returns flowOf(DFResult.Success(emptyList()))
     }
 
     fun build() =
         CardViewModel(
             getSelectedDeckUseCase,
             getDeckByIdUseCase,
+            getTodayDeckStatsUseCase,
             completeCardUseCase,
             postponeCardUseCase,
             observeHintSeenUseCase,
@@ -339,5 +344,120 @@ class CardViewModelTest {
             advanceUntilIdle()
 
             coVerify(exactly = 1) { robot.skipOnboardingUseCase() }
+        }
+
+    @Test
+    fun `when deck has completed cards then counts done and total cards`() =
+        runTest {
+            val deck =
+                DeckDomainTestData.deck(
+                    id = 1,
+                    cards =
+                        listOf(
+                            CardDomainTestData.card(1, completedAt = 1000L),
+                            CardDomainTestData.card(2, completedAt = 2000L),
+                            CardDomainTestData.card(3),
+                        ),
+                )
+
+            every { robot.getSelectedDeckUseCase() } returns flowOf(DFResult.Success(1))
+            every { robot.getDeckByIdUseCase(1) } returns flowOf(success(deck))
+
+            viewModel = robot.build()
+
+            viewModel.uiState.test {
+                advanceUntilIdle()
+                val state = expectMostRecentItem()
+
+                state.doneCount shouldBe 2
+                state.totalCount shouldBe 3
+
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `when card is postponed then it is not counted as done`() =
+        runTest {
+            val deck =
+                DeckDomainTestData.deck(
+                    id = 1,
+                    cards =
+                        listOf(
+                            CardDomainTestData.card(1, postponedAt = 1000L),
+                            CardDomainTestData.card(2),
+                        ),
+                )
+
+            every { robot.getSelectedDeckUseCase() } returns flowOf(DFResult.Success(1))
+            every { robot.getDeckByIdUseCase(1) } returns flowOf(success(deck))
+
+            viewModel = robot.build()
+
+            viewModel.uiState.test {
+                advanceUntilIdle()
+                val state = expectMostRecentItem()
+
+                state.doneCount shouldBe 0
+                state.totalCount shouldBe 2
+
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `when today stats exist then sums them into whole minutes`() =
+        runTest {
+            val deck =
+                DeckDomainTestData.deck(
+                    id = 1,
+                    cards = listOf(CardDomainTestData.card(1)),
+                )
+            val stats =
+                listOf(
+                    DailyStatsDomain(dayStart = 0L, totalSpentMillis = 600_000L, completedCount = 1),
+                    DailyStatsDomain(dayStart = 0L, totalSpentMillis = 1_200_000L, completedCount = 2),
+                )
+
+            every { robot.getSelectedDeckUseCase() } returns flowOf(DFResult.Success(1))
+            every { robot.getDeckByIdUseCase(1) } returns flowOf(success(deck))
+            every { robot.getTodayDeckStatsUseCase(1) } returns flowOf(DFResult.Success(stats))
+
+            viewModel = robot.build()
+
+            viewModel.uiState.test {
+                advanceUntilIdle()
+                val state = expectMostRecentItem()
+
+                state.todayMinutes shouldBe 30
+
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `when today stats fail then today minutes is zero`() =
+        runTest {
+            val deck =
+                DeckDomainTestData.deck(
+                    id = 1,
+                    cards = listOf(CardDomainTestData.card(1)),
+                )
+
+            every { robot.getSelectedDeckUseCase() } returns flowOf(DFResult.Success(1))
+            every { robot.getDeckByIdUseCase(1) } returns flowOf(success(deck))
+            every { robot.getTodayDeckStatsUseCase(1) } returns
+                flowOf(DFResult.Error(DataError.Local.Unknown(RuntimeException())))
+
+            viewModel = robot.build()
+
+            viewModel.uiState.test {
+                advanceUntilIdle()
+                val state = expectMostRecentItem()
+
+                state.todayMinutes shouldBe 0
+
+                cancelAndIgnoreRemainingEvents()
+            }
         }
 }

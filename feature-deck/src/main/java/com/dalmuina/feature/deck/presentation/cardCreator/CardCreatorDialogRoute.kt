@@ -8,12 +8,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,23 +28,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dalmuina.core.design_system.component.button.DFButton
 import com.dalmuina.core.design_system.component.infoState.DFLoadingCircular
 import com.dalmuina.core.design_system.component.input.DFTextFieldOutlined
 import com.dalmuina.core.design_system.preview.DFPreview
 import com.dalmuina.core.design_system.theme.DeckFlowTheme
-import com.dalmuina.core.design_system.tokens.Corner
 import com.dalmuina.core.design_system.tokens.Spacing
 import com.dalmuina.domain.model.MAX_CARD_DESCRIPTION_LENGTH
 import com.dalmuina.feature.deck.R
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
+private val ContentTopPadding = 26.dp
+private val ContentHorizontalPadding = 24.dp
+private val ContentBottomPadding = 20.dp
+private val ButtonMinHeight = 46.dp
+
+/**
+ * Content of the card dialog. The window itself comes from `DialogSceneStrategy` in `:app`, so this composable
+ * must not open its own `Dialog`. Closing paths: outside tap and system back pop the entry through the
+ * navigator; Cancel and a successful save go through the ViewModel and then pop once.
+ */
 @Composable
 fun CardCreatorDialogNavRoute(
     mode: CardCreatorMode,
@@ -78,7 +89,7 @@ fun CardCreatorDialogNavRoute(
                 viewModel.process(CardCreatorIntent.SaveActivity)
             }
         },
-        onDismiss = {
+        onCancel = {
             if (!closing) {
                 viewModel.process(CardCreatorIntent.Cancel)
             }
@@ -96,40 +107,34 @@ fun CardCreatorDialog(
     onNameChanged: (String) -> Unit,
     onDescriptionChanged: (String) -> Unit,
     onSaved: () -> Unit,
-    onDismiss: () -> Unit,
+    onCancel: () -> Unit,
 ) {
-    Dialog(
-        onDismissRequest = onDismiss,
+    // imePadding keeps the fields and buttons above the keyboard; the content scrolls when it does not fit.
+    Surface(
+        modifier = Modifier.fillMaxWidth().imePadding(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
     ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(Corner.m),
-        ) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 180.dp)
-                        .padding(Spacing.l),
-                contentAlignment = Alignment.Center,
-            ) {
-                AnimatedContent(targetState = loading) { loading ->
-                    if (loading) {
-                        DFLoadingCircular()
-                    } else {
-                        CardCreatorContent(
-                            processing = processing,
-                            isEdit = isEdit,
-                            activity = activity,
-                            description = description,
-                            onNameChanged = onNameChanged,
-                            onDescriptionChanged = onDescriptionChanged,
-                            onSaved = onSaved,
-                            onCancel = onDismiss,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
+        AnimatedContent(targetState = loading) { loading ->
+            if (loading) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    DFLoadingCircular()
                 }
+            } else {
+                CardCreatorContent(
+                    processing = processing,
+                    isEdit = isEdit,
+                    activity = activity,
+                    description = description,
+                    onNameChanged = onNameChanged,
+                    onDescriptionChanged = onDescriptionChanged,
+                    onSaved = onSaved,
+                    onCancel = onCancel,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
@@ -151,40 +156,61 @@ fun CardCreatorContent(
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
     Column(
-        modifier = modifier,
+        modifier =
+            modifier
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    start = ContentHorizontalPadding,
+                    top = ContentTopPadding,
+                    end = ContentHorizontalPadding,
+                    bottom = ContentBottomPadding,
+                ),
         verticalArrangement = Arrangement.spacedBy(Spacing.l),
     ) {
         Text(
             text = stringResource(if (isEdit) R.string.update_card else R.string.create_card),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         DFTextFieldOutlined(
             name = activity,
             onNameChanged = onNameChanged,
             focusRequester = focusRequester,
-            placeholder = { Text(text = stringResource(R.string.card_input_name_hint)) },
+            label = stringResource(R.string.card_input_name_label),
+            placeholder = stringResource(R.string.card_input_name_hint),
+            containerColor = MaterialTheme.colorScheme.background,
         )
         DFTextFieldOutlined(
             name = description,
             onNameChanged = onDescriptionChanged,
-            placeholder = { Text(text = stringResource(R.string.card_input_description_hint)) },
+            label = stringResource(R.string.card_input_description_label),
+            placeholder = stringResource(R.string.card_input_description_hint),
+            containerColor = MaterialTheme.colorScheme.background,
             maxLength = MAX_CARD_DESCRIPTION_LENGTH,
             maxLines = 4,
+        )
+        Text(
+            text = stringResource(R.string.card_timer_note),
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            DFButton(
-                text = { Text(text = stringResource(R.string.cancel_button)) },
+            TextButton(
                 onClick = onCancel,
-            )
-            Spacer(modifier = Modifier.width(Spacing.l))
+                modifier = Modifier.heightIn(min = ButtonMinHeight),
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+            ) {
+                Text(text = stringResource(R.string.cancel_button))
+            }
+            Spacer(modifier = Modifier.width(Spacing.s))
             DFButton(
+                modifier = Modifier.heightIn(min = ButtonMinHeight),
                 isLoading = processing,
-                text = { Text(text = stringResource(R.string.ok_button)) },
+                text = { Text(text = stringResource(if (isEdit) R.string.save_card else R.string.add_card)) },
                 isEnable = activity.isNotEmpty(),
                 onClick = onSaved,
             )
@@ -232,6 +258,23 @@ fun CardCreatorNoTitlePreview() {
             processing = false,
             activity = "",
             description = "Some description",
+            onNameChanged = {},
+            onDescriptionChanged = {},
+            onCancel = {},
+            onSaved = {},
+        )
+    }
+}
+
+@DFPreview
+@Composable
+fun CardCreatorEditPreview() {
+    DeckFlowTheme {
+        CardCreatorContent(
+            processing = false,
+            isEdit = true,
+            activity = "Reading",
+            description = "20 pages of a book",
             onNameChanged = {},
             onDescriptionChanged = {},
             onCancel = {},

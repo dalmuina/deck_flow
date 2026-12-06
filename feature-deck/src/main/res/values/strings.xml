@@ -1,6 +1,15 @@
 <resources>
-    <string name="no_deck_created">No Deck Created</string>
+    <string name="decks_overline">Your routines</string>
+    <string name="decks_title">Decks</string>
+    <string name="decks_empty_title">No decks yet</string>
+    <string name="decks_empty_body">A deck holds the activities of one routine, each with its own 15-minute timer.</string>
+    <string name="deck_active">Active</string>
+    <string name="deck_start">Start</string>
+    <string name="deck_start_for">Start %1$s</string>
+    <string name="deck_edit">Edit deck</string>
+    <string name="deck_meta">%1$s · %2$d min</string>
     <string name="deck_input_name_hint">e.g. Morning routine</string>
+    <string name="deck_name_label">Deck name</string>
     <string name="save_deck">Save deck</string>
     <string name="energy_deck">%1$s Energy Deck</string>
     <plurals name="cards_count">
@@ -10,14 +19,25 @@
     <string name="energy_low">Low</string>
     <string name="energy_medium">Medium</string>
     <string name="energy_high">High</string>
-    <string name="create_card">Create Card</string>
-    <string name="update_card">Update Card</string>
-    <string name="update_deck">Update Deck</string>
+    <string name="back_to_decks">Back to decks</string>
+    <string name="create_deck">Create deck</string>
+    <string name="update_deck">Update deck</string>
+    <string name="cards_section">Cards</string>
+    <string name="drag_to_reorder">Drag to reorder</string>
+    <string name="card_duration_minutes">%1$d min</string>
+    <string name="not_in_routine">Not in today\'s routine</string>
+    <string name="include_card_in_routine">Include %1$s in routine</string>
+    <string name="no_cards_yet">No cards yet</string>
+    <string name="create_card">New card</string>
+    <string name="update_card">Edit card</string>
+    <string name="card_input_name_label">Activity</string>
     <string name="card_input_name_hint">e.g. Reading</string>
-    <string name="card_input_description_hint">Description (optional)</string>
-    <string name="no_card_created">No Card Created</string>
+    <string name="card_input_description_label">Description (optional)</string>
+    <string name="card_input_description_hint">e.g. 20 pages of a book</string>
+    <string name="card_timer_note">Every card gets a 15-minute timer.</string>
+    <string name="add_card">Add card</string>
+    <string name="save_card">Save</string>
     <string name="default_deck_default">New Deck</string>
-    <string name="ok_button">OK</string>
     <string name="cancel_button">Cancel</string>
 
     <string name="delete_card_dialog_title">Delete Card</string>
@@ -25,5 +45,5 @@
     <string name="delete_dialog_message">Are you sure you want to delete %1$s?</string>
 
     <string name="hint_activate_deck_title">Your routines</string>
-    <string name="hint_activate_deck_body">Your routines are saved here. Tap the one you want to do to activate it.</string>
+    <string name="hint_activate_deck_body">Your routines are saved here. Tap Start on the one you want to do.</string>
 </resources>
