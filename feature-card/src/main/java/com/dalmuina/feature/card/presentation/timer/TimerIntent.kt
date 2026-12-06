@@ -16,4 +16,7 @@ sealed interface TimerIntent {
     ) : TimerIntent
 
     data object Sync : TimerIntent
+
+    /** Stops the timer and detaches it from any card (no card left to time). */
+    data object Clear : TimerIntent
 }
