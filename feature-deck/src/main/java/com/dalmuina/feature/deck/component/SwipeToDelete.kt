@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import com.dalmuina.core.design_system.tokens.Stroke
 
@@ -24,6 +25,7 @@ import com.dalmuina.core.design_system.tokens.Stroke
 fun SwipeToDelete(
     id: Int,
     onDelete: (Int) -> Unit,
+    shape: Shape = MaterialTheme.shapes.large,
     content: @Composable () -> Unit,
 ) {
     val dismissState =
@@ -49,7 +51,7 @@ fun SwipeToDelete(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .clip(MaterialTheme.shapes.large)
+                            .clip(shape)
                             .background(MaterialTheme.colorScheme.errorContainer)
                             .padding(start = 24.dp - Stroke.m),
                     contentAlignment = Alignment.CenterStart,

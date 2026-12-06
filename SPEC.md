@@ -71,7 +71,16 @@ Lists all available decks. The user chooses which deck is active in the study se
 
 ### Deck creator / editor — `Route.DeckCreator(mode)` → `DeckCreatorRoute`
 
-Form to create or edit a deck. The user enters the name and manages the associated card list (add, delete, reorder with drag-and-drop). `DeckCreatorMode` is `Create` or `Edit(deckId)`. There is no explicit save action: the deck is created in the background as soon as the first card is added, and every subsequent change (name, card selection, reorder) auto-persists — the same behavior in both modes.
+Form to create or edit a deck. The user enters the name and manages the associated card list (add, delete, reorder with drag-and-drop). `DeckCreatorMode` is `Create` or `Edit(deckId)`. The deck is created in the background as soon as the first card is added, and every subsequent change (name, card selection, reorder) auto-persists — the same behavior in both modes. In `Create` mode there is also a **Save deck** button, so the user has a clear way to finish: it is enabled once the deck has a name and at least one card, saves the name and closes the editor.
+
+**Layout**
+
+1. **Header** (replaces the shared top bar on this route): back button and "Create deck" / "Update deck".
+2. **Name field** with a visible "Deck name" label.
+3. **Cards section**: a "Cards" overline with "Drag to reorder", then one row per card. Cards in the routine come first, in routine order. Each row shows its position in the list (starting at 1), the card name, "15 min" (the card duration) or "Not in today's routine", and a check that adds or removes it from the routine.
+4. **Rows**: a card in the routine is highlighted (tinted background, vivid border) and has a drag handle; the others have a plain background and cannot be dragged. Tapping a row edits the card; swiping it from start to end asks to delete it.
+5. **Empty state** (no cards exist): "No cards yet" with an icon.
+6. **New card** button floating above the navigation bar, with **Save deck** above it in `Create` mode. The list leaves room so the last row can scroll clear of both.
 
 **MVI**
 
@@ -84,7 +93,15 @@ Form to create or edit a deck. The user enters the name and manages the associat
 
 ### Card creator / editor — `Route.CardCreator(mode)` → `CardCreatorDialogNavRoute`
 
-Modal dialog to create or edit an individual card. The user enters the name and an optional description. `CardCreatorMode` is `Create` or `Edit(cardId)`.
+Modal dialog to create or edit an individual card, shown over the deck editor. The user enters the name and an optional description. `CardCreatorMode` is `Create` or `Edit(cardId)`.
+
+**Layout**
+
+1. Title "New card" / "Edit card".
+2. "Activity" field and "Description (optional)" field, each with a visible label.
+3. Note: "Every card gets a 15-minute timer."
+4. **Cancel**, and **Add card** (`Create`) or **Save** (`Edit`), disabled while the name is empty.
+5. The content scrolls if it does not fit (small screens, keyboard open).
 
 **MVI**
 
