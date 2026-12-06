@@ -1,0 +1,10 @@
+root = true
+
+[*.{kt,kts}]
+# Compose composables are PascalCase, design-system packages use underscores,
+# and helper files are named after their top-level function: keep these out of ktlint.
+ktlint_standard_function-naming = disabled
+ktlint_standard_package-name = disabled
+ktlint_standard_filename = disabled
+ktlint_standard_property-naming = disabled
+ktlint_standard_backing-property-naming = disabled
