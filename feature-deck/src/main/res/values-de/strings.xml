@@ -7,22 +7,18 @@
     <string name="deck_active">Aktiv</string>
     <string name="deck_start">Starten</string>
     <string name="deck_start_for">%1$s starten</string>
-    <string name="deck_edit">Deck bearbeiten</string>
+    <string name="deck_edit">Deck aktualisieren</string>
     <string name="deck_meta">%1$s · %2$d min</string>
     <string name="deck_input_name_hint">z. B. Morgenroutine</string>
     <string name="deck_name_label">Name des Decks</string>
     <string name="save_deck">Deck speichern</string>
-    <string name="energy_deck">Energie-Deck %1$s</string>
     <plurals name="cards_count">
         <item quantity="one">%1$d Karte</item>
         <item quantity="other">%1$d Karten</item>
     </plurals>
-    <string name="energy_low">Niedrig</string>
-    <string name="energy_medium">Mittel</string>
-    <string name="energy_high">Hoch</string>
     <string name="back_to_decks">Zurück zu den Decks</string>
     <string name="create_deck">Deck erstellen</string>
-    <string name="update_deck">Deck bearbeiten</string>
+    <string name="update_deck">Deck aktualisieren</string>
     <string name="cards_section">Karten</string>
     <string name="drag_to_reorder">Zum Sortieren ziehen</string>
     <string name="move_card_up">Nach oben</string>
@@ -40,7 +36,6 @@
     <string name="card_timer_note">Jede Karte hat einen 15-Minuten-Timer.</string>
     <string name="add_card">Karte hinzufügen</string>
     <string name="save_card">Speichern</string>
-    <string name="default_deck_default">Neues Deck</string>
     <string name="cancel_button">Abbrechen</string>
 
     <string name="delete_card_dialog_title">Karte löschen</string>

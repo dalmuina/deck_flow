@@ -7,23 +7,19 @@
     <string name="deck_active">Active</string>
     <string name="deck_start">Démarrer</string>
     <string name="deck_start_for">Démarrer %1$s</string>
-    <string name="deck_edit">Modifier le deck</string>
+    <string name="deck_edit">Mettre à jour le deck</string>
     <string name="deck_meta">%1$s · %2$d min</string>
     <string name="deck_input_name_hint">Ex : Routine du matin</string>
     <string name="deck_name_label">Nom du deck</string>
     <string name="save_deck">Enregistrer le deck</string>
-    <string name="energy_deck">Deck d\'énergie %1$s</string>
     <plurals name="cards_count">
         <item quantity="one">%1$d carte</item>
         <item quantity="many">%1$d cartes</item>
         <item quantity="other">%1$d cartes</item>
     </plurals>
-    <string name="energy_low">Faible</string>
-    <string name="energy_medium">Moyenne</string>
-    <string name="energy_high">Élevée</string>
     <string name="back_to_decks">Retour aux decks</string>
     <string name="create_deck">Créer un deck</string>
-    <string name="update_deck">Modifier le deck</string>
+    <string name="update_deck">Mettre à jour le deck</string>
     <string name="cards_section">Cartes</string>
     <string name="drag_to_reorder">Glisser pour réorganiser</string>
     <string name="move_card_up">Monter</string>
@@ -36,12 +32,11 @@
     <string name="update_card">Modifier la carte</string>
     <string name="card_input_name_label">Activité</string>
     <string name="card_input_name_hint">Ex : Lecture</string>
-    <string name="card_input_description_label">Description (facultatif)</string>
-    <string name="card_input_description_hint">ex. 20 pages d\'un livre</string>
+    <string name="card_input_description_label">Description (facultative)</string>
+    <string name="card_input_description_hint">Ex : 20 pages d\'un livre</string>
     <string name="card_timer_note">Chaque carte a un minuteur de 15 minutes.</string>
     <string name="add_card">Ajouter la carte</string>
     <string name="save_card">Enregistrer</string>
-    <string name="default_deck_default">Nouveau deck</string>
     <string name="cancel_button">Annuler</string>
 
     <string name="delete_card_dialog_title">Supprimer la carte</string>

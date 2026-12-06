@@ -7,23 +7,19 @@
     <string name="deck_active">Activa</string>
     <string name="deck_start">Iniciar</string>
     <string name="deck_start_for">Iniciar %1$s</string>
-    <string name="deck_edit">Editar mazo</string>
+    <string name="deck_edit">Actualizar mazo</string>
     <string name="deck_meta">%1$s · %2$d min</string>
     <string name="deck_input_name_hint">Ej: Rutina matutina</string>
     <string name="deck_name_label">Nombre del mazo</string>
     <string name="save_deck">Guardar mazo</string>
-    <string name="energy_deck">Mazo de energía %1$s</string>
     <plurals name="cards_count">
         <item quantity="one">%1$d tarjeta</item>
         <item quantity="many">%1$d tarjetas</item>
         <item quantity="other">%1$d tarjetas</item>
     </plurals>
-    <string name="energy_low">Baja</string>
-    <string name="energy_medium">Media</string>
-    <string name="energy_high">Alta</string>
     <string name="back_to_decks">Volver a mazos</string>
     <string name="create_deck">Crear mazo</string>
-    <string name="update_deck">Editar mazo</string>
+    <string name="update_deck">Actualizar mazo</string>
     <string name="cards_section">Tarjetas</string>
     <string name="drag_to_reorder">Arrastra para ordenar</string>
     <string name="move_card_up">Subir</string>
@@ -41,7 +37,6 @@
     <string name="card_timer_note">Cada tarjeta tiene un temporizador de 15 minutos.</string>
     <string name="add_card">Añadir tarjeta</string>
     <string name="save_card">Guardar</string>
-    <string name="default_deck_default">Nuevo mazo</string>
     <string name="cancel_button">Cancelar</string>
 
     <string name="delete_card_dialog_title">Eliminar tarjeta</string>
