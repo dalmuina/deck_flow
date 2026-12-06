@@ -26,6 +26,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -126,13 +129,20 @@ fun DeckSelectorScreen(
                         placementSpec = tween(350),
                     ),
             ) {
+                val deleteLabel = stringResource(R.string.delete_deck_dialog_title)
+                val deleteAction =
+                    CustomAccessibilityAction(deleteLabel) {
+                        onDelete(deck.id)
+                        true
+                    }
                 SwipeToDelete(
                     id = deck.id,
                     onDelete = onDelete,
                 ) {
                     val slot: @Composable () -> Unit = {
                         DeckSlot(
-                            deck,
+                            modifier = Modifier.semantics { customActions = listOf(deleteAction) },
+                            deck = deck,
                             onEdit = {
                                 onEditDeck(deck.id)
                             },

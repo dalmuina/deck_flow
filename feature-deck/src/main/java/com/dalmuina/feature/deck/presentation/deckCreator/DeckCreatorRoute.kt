@@ -39,6 +39,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -199,7 +204,16 @@ fun DeckCreatorScreen(
                                     onDelete = onDelete,
                                     shape = MaterialTheme.shapes.medium,
                                 ) {
+                                    val actions =
+                                        cardAccessibilityActions(
+                                            card = card,
+                                            index = index,
+                                            selectedCount = selectedCount,
+                                            onDelete = onDelete,
+                                            onReorder = onReorder,
+                                        )
                                     CardSlot(
+                                        modifier = Modifier.semantics { customActions = actions },
                                         card = card,
                                         position = index + 1,
                                         dragHandleModifier = if (card.isSelected) Modifier.draggableHandle() else Modifier,
@@ -315,6 +329,47 @@ private fun NoCardsYet(modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * TalkBack alternatives to the swipe-to-delete and drag-to-reorder gestures. Only cards in the routine
+ * (the first [selectedCount] rows) can move, and only within that range.
+ */
+@Composable
+private fun cardAccessibilityActions(
+    card: CardUi,
+    index: Int,
+    selectedCount: Int,
+    onDelete: (Int) -> Unit,
+    onReorder: (from: Int, to: Int) -> Unit,
+): List<CustomAccessibilityAction> {
+    val deleteLabel = stringResource(R.string.delete_card_dialog_title)
+    val moveUpLabel = stringResource(R.string.move_card_up)
+    val moveDownLabel = stringResource(R.string.move_card_down)
+    return buildList {
+        if (card.isSelected && index > 0) {
+            add(
+                CustomAccessibilityAction(moveUpLabel) {
+                    onReorder(index, index - 1)
+                    true
+                },
+            )
+        }
+        if (card.isSelected && index < selectedCount - 1) {
+            add(
+                CustomAccessibilityAction(moveDownLabel) {
+                    onReorder(index, index + 1)
+                    true
+                },
+            )
+        }
+        add(
+            CustomAccessibilityAction(deleteLabel) {
+                onDelete(card.id)
+                true
+            },
+        )
+    }
+}
+
 @Composable
 private fun SaveDeckPill(
     modifier: Modifier = Modifier,
@@ -325,7 +380,7 @@ private fun SaveDeckPill(
     Surface(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.heightIn(min = SavePillHeight),
+        modifier = modifier.heightIn(min = SavePillHeight).semantics { role = Role.Button },
         shape = SavePillShape,
         color = scheme.surface,
         border =

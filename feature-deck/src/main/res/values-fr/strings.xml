@@ -26,6 +26,8 @@
     <string name="update_deck">Modifier le deck</string>
     <string name="cards_section">Cartes</string>
     <string name="drag_to_reorder">Glisser pour réorganiser</string>
+    <string name="move_card_up">Monter</string>
+    <string name="move_card_down">Descendre</string>
     <string name="card_duration_minutes">%1$d min</string>
     <string name="not_in_routine">Hors de la routine du jour</string>
     <string name="include_card_in_routine">Inclure %1$s dans la routine</string>

@@ -28,8 +28,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -45,8 +43,8 @@ private val FieldShape = RoundedCornerShape(16.dp)
 private val FieldMinHeight = 54.dp
 
 /**
- * Outlined text field with a visible [label] above it. The label is also set as the field's content
- * description so TalkBack announces it. Heights are minimums: multi-line fields grow with their text.
+ * Outlined text field with a visible [label] above it. The label is drawn inside the field's decoration
+ * box, so TalkBack reads it together with the typed text. Heights are minimums: multi-line fields grow with their text.
  */
 @Composable
 fun DFTextFieldOutlined(
@@ -83,62 +81,60 @@ fun DFTextFieldOutlined(
     val focused by interactionSource.collectIsFocusedAsState()
     val colorScheme = MaterialTheme.colorScheme
 
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(Spacing.s),
-    ) {
-        if (label != null) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
-                color = colorScheme.onSurfaceVariant,
-            )
-        }
-        BasicTextField(
-            value = textFieldValue,
-            onValueChange = {
-                if (maxLength == null || it.text.length <= maxLength) {
-                    textFieldValue = it
-                    onNameChanged(it.text)
+    BasicTextField(
+        value = textFieldValue,
+        onValueChange = {
+            if (maxLength == null || it.text.length <= maxLength) {
+                textFieldValue = it
+                onNameChanged(it.text)
+            }
+        },
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .then(
+                    if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier,
+                ),
+        textStyle =
+            MaterialTheme.typography.bodyLarge.copy(
+                fontSize = 17.sp,
+                color = colorScheme.onSurface,
+            ),
+        cursorBrush = SolidColor(colorScheme.primary),
+        keyboardOptions =
+            KeyboardOptions(
+                keyboardType = KeyboardType.Text,
+                imeAction = ImeAction.Done,
+                capitalization = KeyboardCapitalization.Sentences,
+            ),
+        maxLines = maxLines,
+        interactionSource = interactionSource,
+        decorationBox = { innerTextField ->
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s),
+            ) {
+                if (label != null) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
+                        color = colorScheme.onSurfaceVariant,
+                    )
                 }
-            },
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .then(
-                        if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier,
-                    ).then(
-                        if (label != null) Modifier.semantics { contentDescription = label } else Modifier,
-                    ).heightIn(min = FieldMinHeight)
-                    .background(containerColor, FieldShape)
-                    .border(
-                        width = 1.5.dp,
-                        color = if (focused) colorScheme.primary else colorScheme.outline,
-                        shape = FieldShape,
-                    ).padding(horizontal = Spacing.l),
-            textStyle =
-                MaterialTheme.typography.bodyLarge.copy(
-                    fontSize = 17.sp,
-                    color = colorScheme.onSurface,
-                ),
-            cursorBrush = SolidColor(colorScheme.primary),
-            keyboardOptions =
-                KeyboardOptions(
-                    keyboardType = KeyboardType.Text,
-                    imeAction = ImeAction.Done,
-                    capitalization = KeyboardCapitalization.Sentences,
-                ),
-            maxLines = maxLines,
-            interactionSource = interactionSource,
-            decorationBox = { innerTextField ->
-                // 26dp min + 14dp vertical padding = 54dp min. Single-line text centres in that box; a
-                // multi-line field grows with its text, so the centring has no effect there.
+                // The box carries the background, border, minimum height and padding, so the whole field
+                // (including the side strips) is part of the text field and tappable. Single-line text
+                // centres in the box; a multi-line field grows with its text.
                 Box(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .heightIn(min = FieldMinHeight - 28.dp)
-                            .padding(vertical = 14.dp),
+                            .heightIn(min = FieldMinHeight)
+                            .background(containerColor, FieldShape)
+                            .border(
+                                width = 1.5.dp,
+                                color = if (focused) colorScheme.primary else colorScheme.outline,
+                                shape = FieldShape,
+                            ).padding(horizontal = Spacing.l, vertical = 14.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     if (textFieldValue.text.isEmpty() && placeholder != null) {
@@ -150,9 +146,9 @@ fun DFTextFieldOutlined(
                     }
                     innerTextField()
                 }
-            },
-        )
-    }
+            }
+        },
+    )
 }
 
 @DFPreview

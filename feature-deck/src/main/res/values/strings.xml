@@ -24,6 +24,8 @@
     <string name="update_deck">Update deck</string>
     <string name="cards_section">Cards</string>
     <string name="drag_to_reorder">Drag to reorder</string>
+    <string name="move_card_up">Move up</string>
+    <string name="move_card_down">Move down</string>
     <string name="card_duration_minutes">%1$d min</string>
     <string name="not_in_routine">Not in today\'s routine</string>
     <string name="include_card_in_routine">Include %1$s in routine</string>
