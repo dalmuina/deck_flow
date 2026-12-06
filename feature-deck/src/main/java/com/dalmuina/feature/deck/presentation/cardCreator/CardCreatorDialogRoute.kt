@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -110,9 +110,9 @@ fun CardCreatorDialog(
     onSaved: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    // imePadding keeps the fields and buttons above the keyboard; the content scrolls when it does not fit.
+    // safeDrawingPadding keeps the dialog clear of the keyboard, system bars and cutouts; the content scrolls when it does not fit.
     Surface(
-        modifier = Modifier.fillMaxWidth().imePadding(),
+        modifier = Modifier.fillMaxWidth().safeDrawingPadding(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surface,
     ) {

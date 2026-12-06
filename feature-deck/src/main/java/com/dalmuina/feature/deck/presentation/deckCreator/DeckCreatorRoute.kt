@@ -137,6 +137,10 @@ fun DeckCreatorRoute(
     }
 }
 
+/** Items above the cards in the list: header, name field and section header. */
+private const val LEADING_ITEMS = 3
+private const val EMPTY_STATE_HEIGHT_FRACTION = 0.6f
+
 @Composable
 fun DeckCreatorScreen(
     items: List<CardUi>,
@@ -154,73 +158,75 @@ fun DeckCreatorScreen(
     Box(
         modifier = Modifier.fillMaxSize(),
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            DeckCreatorHeader(isCreateMode = isCreateMode, onBack = onBack)
-            DFTextFieldOutlined(
-                modifier = Modifier.padding(start = ScreenHorizontalPadding, top = 18.dp, end = ScreenHorizontalPadding),
-                name = name,
-                label = stringResource(R.string.deck_name_label),
-                placeholder = stringResource(R.string.deck_input_name_hint),
-                onNameChanged = onNameChanged,
-            )
-            if (items.isEmpty()) {
-                NoCardsYet(modifier = Modifier.weight(1f))
-            } else {
-                CardsSectionHeader()
-                val selectedCount = items.count { it.isSelected }
-                val lazyListState = rememberLazyListState()
-                val reorderState =
-                    rememberReorderableLazyListState(lazyListState) { from, to ->
-                        val clampedTo = to.index.coerceIn(0, selectedCount - 1)
-                        onReorder(from.index, clampedTo)
-                    }
+        val selectedCount = items.count { it.isSelected }
+        val lazyListState = rememberLazyListState()
+        val reorderState =
+            rememberReorderableLazyListState(lazyListState) { from, to ->
+                val clampedTo = (to.index - LEADING_ITEMS).coerceIn(0, selectedCount - 1)
+                onReorder(from.index - LEADING_ITEMS, clampedTo)
+            }
 
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    state = lazyListState,
-                    verticalArrangement = Arrangement.spacedBy(ListSpacing),
-                    contentPadding =
-                        PaddingValues(
-                            start = ScreenHorizontalPadding,
-                            end = ScreenHorizontalPadding,
-                            bottom = if (isCreateMode) ListBottomPaddingCreate else ListBottomPaddingEdit,
-                        ),
-                ) {
-                    itemsIndexed(
-                        items = items,
-                        key = { _, card -> card.id },
-                    ) { index, card ->
-                        ReorderableItem(reorderState, key = card.id) {
-                            Box(
-                                modifier =
-                                    Modifier.animateItem(
-                                        placementSpec = tween(350),
-                                    ),
+        // Header, name field and section header scroll with the list so a long name or a short screen
+        // never squeezes the cards or clips the empty state.
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = lazyListState,
+            verticalArrangement = Arrangement.spacedBy(ListSpacing),
+            contentPadding =
+                PaddingValues(
+                    bottom = if (isCreateMode) ListBottomPaddingCreate else ListBottomPaddingEdit,
+                ),
+        ) {
+            item(key = "header") {
+                DeckCreatorHeader(isCreateMode = isCreateMode, onBack = onBack)
+            }
+            item(key = "name") {
+                DFTextFieldOutlined(
+                    modifier = Modifier.padding(start = ScreenHorizontalPadding, top = 18.dp, end = ScreenHorizontalPadding),
+                    name = name,
+                    label = stringResource(R.string.deck_name_label),
+                    placeholder = stringResource(R.string.deck_input_name_hint),
+                    onNameChanged = onNameChanged,
+                )
+            }
+            if (items.isEmpty()) {
+                item(key = "empty") {
+                    NoCardsYet(modifier = Modifier.fillParentMaxHeight(EMPTY_STATE_HEIGHT_FRACTION))
+                }
+            } else {
+                item(key = "section") { CardsSectionHeader() }
+                itemsIndexed(
+                    items = items,
+                    key = { _, card -> card.id },
+                ) { index, card ->
+                    ReorderableItem(reorderState, key = card.id) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .padding(horizontal = ScreenHorizontalPadding)
+                                    .animateItem(placementSpec = tween(350)),
+                        ) {
+                            SwipeToDelete(
+                                id = card.id,
+                                onDelete = onDelete,
+                                shape = MaterialTheme.shapes.medium,
                             ) {
-                                SwipeToDelete(
-                                    id = card.id,
-                                    onDelete = onDelete,
-                                    shape = MaterialTheme.shapes.medium,
-                                ) {
-                                    val actions =
-                                        cardAccessibilityActions(
-                                            card = card,
-                                            index = index,
-                                            selectedCount = selectedCount,
-                                            onDelete = onDelete,
-                                            onReorder = onReorder,
-                                        )
-                                    CardSlot(
-                                        modifier = Modifier.semantics { customActions = actions },
+                                val actions =
+                                    cardAccessibilityActions(
                                         card = card,
-                                        position = index + 1,
-                                        dragHandleModifier = if (card.isSelected) Modifier.draggableHandle() else Modifier,
-                                        onEditCard = onEditCard,
-                                        onCheckedChanged = { id -> onSelectedCard(id) },
+                                        index = index,
+                                        selectedCount = selectedCount,
+                                        onDelete = onDelete,
+                                        onReorder = onReorder,
                                     )
-                                }
+                                CardSlot(
+                                    modifier = Modifier.semantics { customActions = actions },
+                                    card = card,
+                                    position = index + 1,
+                                    dragHandleModifier = if (card.isSelected) Modifier.draggableHandle() else Modifier,
+                                    onEditCard = onEditCard,
+                                    onCheckedChanged = { id -> onSelectedCard(id) },
+                                )
                             }
                         }
                     }

@@ -38,6 +38,7 @@ import com.dalmuina.core.design_system.tokens.IconSize
 import com.dalmuina.feature.card.R
 import com.dalmuina.feature.card.presentation.timer.TimerState
 import com.dalmuina.feature.card.presentation.timer.toTimerText
+import com.dalmuina.core.design_system.tokens.Stroke as StrokeWidth
 
 private val RingMaxSize = 208.dp
 private val RingStroke = 8.dp
@@ -145,7 +146,7 @@ fun ColumnScope.CountdownTimer(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            border = BorderStroke(1.dp, colors.cardBorder),
+            border = BorderStroke(StrokeWidth.s, colors.cardBorder),
         ) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                 Icon(
