@@ -56,6 +56,7 @@ private val StatusPillShape = RoundedCornerShape(18.dp)
 
 @Composable
 fun DeckSlot(
+    modifier: Modifier = Modifier,
     deck: DeckUi,
     onEdit: () -> Unit,
     onDeckSelected: (Int) -> Unit,
@@ -65,7 +66,7 @@ fun DeckSlot(
 
     Column(
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .then(
                     if (deck.isSelected) {

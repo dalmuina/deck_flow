@@ -26,6 +26,8 @@
     <string name="update_deck">Editar mazo</string>
     <string name="cards_section">Tarjetas</string>
     <string name="drag_to_reorder">Arrastra para ordenar</string>
+    <string name="move_card_up">Subir</string>
+    <string name="move_card_down">Bajar</string>
     <string name="card_duration_minutes">%1$d min</string>
     <string name="not_in_routine">Fuera de la rutina de hoy</string>
     <string name="include_card_in_routine">Incluir %1$s en la rutina</string>

@@ -9,7 +9,7 @@ Redesign source: mock "DeckFlow redesign" (artifact `bc98e5ce-777e-4bc7-85b0-7f3
 | Phase | Scope | State |
 |---|---|---|
 | A | Card editor data/navigation bugs | **Done** — commit `1c96117` on branch `1.0.0/fix-card-editor-bugs` (not pushed). Reviewer PASS |
-| B | Accessibility | Todo |
+| B | Accessibility | **Done** — commits `20f9b67` (items 1–3) and the §2.10 commit on branch `1.0.0/accessibility-fixes` (not pushed). Minutes-field label not restored (`stateDescription` already announces the value). TalkBack not verified on a device |
 | C | Gestures and layout | Todo |
 | D | Texts and unused strings | Todo |
 | E | Routine behaviour (needs a product decision) | Todo |
