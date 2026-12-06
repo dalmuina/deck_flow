@@ -11,7 +11,7 @@ Redesign source: mock "DeckFlow redesign" (artifact `bc98e5ce-777e-4bc7-85b0-7f3
 | A | Card editor data/navigation bugs | **Done** — commit `1c96117` on branch `1.0.0/fix-card-editor-bugs` (not pushed). Reviewer PASS |
 | B | Accessibility | **Done** — commits `20f9b67` (items 1–3) and the §2.10 commit on branch `1.0.0/accessibility-fixes` (not pushed). Minutes-field label not restored (`stateDescription` already announces the value). TalkBack not verified on a device |
 | C | Gestures and layout | **Done** — branch `1.0.0/gestures-layout`, PR open. Not verified on a device (short phone scroll, landscape + keyboard, font scale 2.0). Item 6 only covered borders (`Stroke.s`) and card corner (`Corner.m`); other private dp constants left as named values |
-| D | Texts and unused strings | Todo |
+| D | Texts and unused strings | **Done** — branch `1.0.0/texts-cleanup`, PR open. `update_deck` is now "Actualizar mazo" / "Mettre à jour le deck" / "Deck aktualisieren". Item 4 (Activa/Active gender) left as is |
 | E | Routine behaviour (needs a product decision) | Todo |
 | F | Device verification and housekeeping | Todo |
 | — | Redesign block 3 (Stats, welcome/hints, `DFTopBar`) | Out of scope here, needs its own SPEC |
