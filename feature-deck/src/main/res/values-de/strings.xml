@@ -8,7 +8,6 @@
     <string name="deck_start">Starten</string>
     <string name="deck_start_for">%1$s starten</string>
     <string name="deck_edit">Deck aktualisieren</string>
-    <string name="deck_meta">%1$s · %2$d min</string>
     <string name="deck_input_name_hint">z. B. Morgenroutine</string>
     <string name="deck_name_label">Name des Decks</string>
     <string name="save_deck">Deck speichern</string>
@@ -23,7 +22,6 @@
     <string name="drag_to_reorder">Zum Sortieren ziehen</string>
     <string name="move_card_up">Nach oben</string>
     <string name="move_card_down">Nach unten</string>
-    <string name="card_duration_minutes">%1$d min</string>
     <string name="not_in_routine">Nicht in der heutigen Routine</string>
     <string name="include_card_in_routine">%1$s in die Routine aufnehmen</string>
     <string name="no_cards_yet">Noch keine Karten</string>

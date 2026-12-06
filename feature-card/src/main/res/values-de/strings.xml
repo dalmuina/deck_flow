@@ -33,7 +33,7 @@
         <item quantity="other">%1$d von %2$d erledigt</item>
     </plurals>
     <string name="swipe_footer_hint">Nach rechts wischen, wenn erledigt · nach links für später</string>
-    <string name="timer_of_minutes">von %1$d Min.</string>
+    <string name="timer_overtime">Überzeit</string>
     <string name="timer_play_cd">Timer starten</string>
     <string name="timer_pause_cd">Timer pausieren</string>
     <string name="timer_reset_cd">Timer zurücksetzen</string>

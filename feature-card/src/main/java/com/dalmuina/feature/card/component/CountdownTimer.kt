@@ -106,11 +106,13 @@ fun ColumnScope.CountdownTimer(
                     style = MaterialTheme.typography.displayMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Text(
-                    text = stringResource(R.string.timer_of_minutes, (state.totalMillis / MILLIS_PER_MINUTE).toInt()),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (state.isOvertime) {
+                    Text(
+                        text = stringResource(R.string.timer_overtime),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }

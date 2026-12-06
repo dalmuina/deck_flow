@@ -7,7 +7,7 @@ import org.junit.Test
 
 class DeckUiTest {
     @Test
-    fun `toUi keeps activity names in routine order and sums card durations in minutes`() {
+    fun `toUi keeps activity names in routine order`() {
         val deck =
             DeckDomainTestData.deck(
                 id = 3,
@@ -27,12 +27,11 @@ class DeckUiTest {
                 cardCount = 3,
                 isSelected = false,
                 activityNames = listOf("Stretch", "Read", "Journal"),
-                totalMinutes = 60,
             )
     }
 
     @Test
-    fun `toUi maps a deck without cards to zero cards and zero minutes`() {
+    fun `toUi maps a deck without cards to zero cards`() {
         DeckDomainTestData.deck(id = 1, name = "Empty").toUi() shouldBe
             DeckUi(
                 id = 1,
@@ -40,7 +39,6 @@ class DeckUiTest {
                 cardCount = 0,
                 isSelected = false,
                 activityNames = emptyList(),
-                totalMinutes = 0,
             )
     }
 }

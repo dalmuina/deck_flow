@@ -33,7 +33,7 @@
         <item quantity="other">%1$d of %2$d done</item>
     </plurals>
     <string name="swipe_footer_hint">Swipe right when done · left to do it later</string>
-    <string name="timer_of_minutes">of %1$d min</string>
+    <string name="timer_overtime">Overtime</string>
     <string name="timer_play_cd">Play timer</string>
     <string name="timer_pause_cd">Pause timer</string>
     <string name="timer_reset_cd">Reset timer</string>
