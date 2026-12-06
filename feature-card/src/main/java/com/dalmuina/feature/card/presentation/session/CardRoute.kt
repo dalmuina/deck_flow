@@ -182,7 +182,9 @@ fun CardRoute(
                 timerState = timerState,
                 doneCount = state.doneCount,
                 totalCount = state.totalCount,
+                today = state.today,
                 todayMinutes = state.todayMinutes,
+                streakDays = state.streakDays,
                 onSwiped = { direction ->
                     when (direction) {
                         SwipeDirection.RIGHT -> {
@@ -229,7 +231,9 @@ fun CardScreen(
     timerState: TimerState,
     doneCount: Int,
     totalCount: Int,
+    today: LocalDate,
     todayMinutes: Int,
+    streakDays: Int,
     onSwiped: (SwipeDirection) -> Unit,
     onPlay: (Boolean) -> Unit,
     onReset: () -> Unit,
@@ -255,6 +259,7 @@ fun CardScreen(
                     .height(maxOf(maxHeight, if (cards.isEmpty()) MinAllDoneHeight else MinSessionHeight)),
         ) {
             SessionHeader(
+                today = today,
                 deckName = deckName,
                 doneCount = doneCount,
                 totalCount = totalCount,
@@ -316,6 +321,7 @@ fun CardScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 card = cards.first(),
                                 timerState = timerState,
+                                streakDays = streakDays,
                                 dragOffset = { dragOffsetX },
                                 onPlay = onPlay,
                                 onReset = onReset,
@@ -353,15 +359,16 @@ fun CardScreen(
 
 @Composable
 private fun SessionHeader(
+    today: LocalDate,
     deckName: String,
     doneCount: Int,
     totalCount: Int,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val dateText =
-        remember(locale) {
+        remember(locale, today) {
             val pattern = DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM")
-            LocalDate.now().format(DateTimeFormatter.ofPattern(pattern, locale))
+            today.format(DateTimeFormatter.ofPattern(pattern, locale))
         }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val progress by animateFloatAsState(
@@ -458,7 +465,9 @@ fun CardScreenPreview() {
                 ),
             doneCount = 1,
             totalCount = 4,
+            today = LocalDate.of(2026, 12, 6),
             todayMinutes = 22,
+            streakDays = 7,
             onSwiped = {},
             onPlay = {},
             onReset = {},
@@ -476,7 +485,9 @@ fun CardScreenAllDonePreview() {
             timerState = TimerState(),
             doneCount = 4,
             totalCount = 4,
+            today = LocalDate.of(2026, 12, 6),
             todayMinutes = 62,
+            streakDays = 0,
             onSwiped = {},
             onPlay = {},
             onReset = {},

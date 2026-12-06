@@ -11,10 +11,12 @@ import com.dalmuina.domain.model.DailyStatsDomain
 import com.dalmuina.domain.model.DataError
 import com.dalmuina.domain.model.OnboardingHint
 import com.dalmuina.domain.usecase.CompleteCardUseCase
+import com.dalmuina.domain.usecase.GetCardStreakUseCase
 import com.dalmuina.domain.usecase.GetDeckByIdUseCase
 import com.dalmuina.domain.usecase.GetSelectedDeckUseCase
 import com.dalmuina.domain.usecase.GetTodayDeckStatsUseCase
 import com.dalmuina.domain.usecase.MarkHintSeenUseCase
+import com.dalmuina.domain.usecase.ObserveCurrentDayUseCase
 import com.dalmuina.domain.usecase.ObserveHintSeenUseCase
 import com.dalmuina.domain.usecase.PostponeCardUseCase
 import com.dalmuina.domain.usecase.SkipOnboardingUseCase
@@ -31,11 +33,14 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.time.LocalDate
 
 class CardViewModelRobot {
     val getSelectedDeckUseCase = mockk<GetSelectedDeckUseCase>(relaxed = true)
     val getDeckByIdUseCase = mockk<GetDeckByIdUseCase>(relaxed = true)
     val getTodayDeckStatsUseCase = mockk<GetTodayDeckStatsUseCase>(relaxed = true)
+
+    val getCardStreakUseCase = mockk<GetCardStreakUseCase>(relaxed = true)
 
     val completeCardUseCase = mockk<CompleteCardUseCase>(relaxed = true)
 
@@ -44,9 +49,12 @@ class CardViewModelRobot {
     val observeHintSeenUseCase = mockk<ObserveHintSeenUseCase>(relaxed = true)
     val markHintSeenUseCase = mockk<MarkHintSeenUseCase>(relaxed = true)
     val skipOnboardingUseCase = mockk<SkipOnboardingUseCase>(relaxed = true)
+    val observeCurrentDayUseCase = mockk<ObserveCurrentDayUseCase>(relaxed = true)
 
     init {
         every { observeHintSeenUseCase(any()) } returns flowOf(DFResult.Success(true))
+        every { observeCurrentDayUseCase() } returns flowOf(LocalDate.of(2026, 12, 6))
+        every { getCardStreakUseCase(any()) } returns flowOf(DFResult.Success(0))
         every { getTodayDeckStatsUseCase(any()) } returns flowOf(DFResult.Success(emptyList()))
     }
 
@@ -55,11 +63,13 @@ class CardViewModelRobot {
             getSelectedDeckUseCase,
             getDeckByIdUseCase,
             getTodayDeckStatsUseCase,
+            getCardStreakUseCase,
             completeCardUseCase,
             postponeCardUseCase,
             observeHintSeenUseCase,
             markHintSeenUseCase,
             skipOnboardingUseCase,
+            observeCurrentDayUseCase,
         )
 }
 
@@ -371,6 +381,30 @@ class CardViewModelTest {
 
                 state.doneCount shouldBe 2
                 state.totalCount shouldBe 3
+
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `when deck has pending cards then streak is the one of the top card`() =
+        runTest {
+            val deck =
+                DeckDomainTestData.deck(
+                    id = 1,
+                    cards = listOf(CardDomainTestData.card(1), CardDomainTestData.card(2)),
+                )
+            every { robot.getSelectedDeckUseCase() } returns flowOf(DFResult.Success(1))
+            every { robot.getDeckByIdUseCase(1) } returns flowOf(success(deck))
+            every { robot.getCardStreakUseCase(1) } returns flowOf(DFResult.Success(4))
+
+            viewModel = robot.build()
+
+            viewModel.uiState.test {
+                advanceUntilIdle()
+                val state = expectMostRecentItem()
+
+                state.streakDays shouldBe 4
 
                 cancelAndIgnoreRemainingEvents()
             }
