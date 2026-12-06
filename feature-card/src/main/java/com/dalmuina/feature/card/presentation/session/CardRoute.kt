@@ -182,6 +182,7 @@ fun CardRoute(
                 timerState = timerState,
                 doneCount = state.doneCount,
                 totalCount = state.totalCount,
+                today = state.today,
                 todayMinutes = state.todayMinutes,
                 onSwiped = { direction ->
                     when (direction) {
@@ -229,6 +230,7 @@ fun CardScreen(
     timerState: TimerState,
     doneCount: Int,
     totalCount: Int,
+    today: LocalDate,
     todayMinutes: Int,
     onSwiped: (SwipeDirection) -> Unit,
     onPlay: (Boolean) -> Unit,
@@ -255,6 +257,7 @@ fun CardScreen(
                     .height(maxOf(maxHeight, if (cards.isEmpty()) MinAllDoneHeight else MinSessionHeight)),
         ) {
             SessionHeader(
+                today = today,
                 deckName = deckName,
                 doneCount = doneCount,
                 totalCount = totalCount,
@@ -353,15 +356,16 @@ fun CardScreen(
 
 @Composable
 private fun SessionHeader(
+    today: LocalDate,
     deckName: String,
     doneCount: Int,
     totalCount: Int,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val dateText =
-        remember(locale) {
+        remember(locale, today) {
             val pattern = DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM")
-            LocalDate.now().format(DateTimeFormatter.ofPattern(pattern, locale))
+            today.format(DateTimeFormatter.ofPattern(pattern, locale))
         }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val progress by animateFloatAsState(
@@ -458,6 +462,7 @@ fun CardScreenPreview() {
                 ),
             doneCount = 1,
             totalCount = 4,
+            today = LocalDate.of(2026, 12, 6),
             todayMinutes = 22,
             onSwiped = {},
             onPlay = {},
@@ -476,6 +481,7 @@ fun CardScreenAllDonePreview() {
             timerState = TimerState(),
             doneCount = 4,
             totalCount = 4,
+            today = LocalDate.of(2026, 12, 6),
             todayMinutes = 62,
             onSwiped = {},
             onPlay = {},

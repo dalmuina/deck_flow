@@ -15,6 +15,7 @@ import com.dalmuina.domain.usecase.GetDeckByIdUseCase
 import com.dalmuina.domain.usecase.GetSelectedDeckUseCase
 import com.dalmuina.domain.usecase.GetTodayDeckStatsUseCase
 import com.dalmuina.domain.usecase.MarkHintSeenUseCase
+import com.dalmuina.domain.usecase.ObserveCurrentDayUseCase
 import com.dalmuina.domain.usecase.ObserveHintSeenUseCase
 import com.dalmuina.domain.usecase.PostponeCardUseCase
 import com.dalmuina.domain.usecase.SkipOnboardingUseCase
@@ -31,6 +32,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.time.LocalDate
 
 class CardViewModelRobot {
     val getSelectedDeckUseCase = mockk<GetSelectedDeckUseCase>(relaxed = true)
@@ -44,9 +46,11 @@ class CardViewModelRobot {
     val observeHintSeenUseCase = mockk<ObserveHintSeenUseCase>(relaxed = true)
     val markHintSeenUseCase = mockk<MarkHintSeenUseCase>(relaxed = true)
     val skipOnboardingUseCase = mockk<SkipOnboardingUseCase>(relaxed = true)
+    val observeCurrentDayUseCase = mockk<ObserveCurrentDayUseCase>(relaxed = true)
 
     init {
         every { observeHintSeenUseCase(any()) } returns flowOf(DFResult.Success(true))
+        every { observeCurrentDayUseCase() } returns flowOf(LocalDate.of(2026, 12, 6))
         every { getTodayDeckStatsUseCase(any()) } returns flowOf(DFResult.Success(emptyList()))
     }
 
@@ -60,6 +64,7 @@ class CardViewModelRobot {
             observeHintSeenUseCase,
             markHintSeenUseCase,
             skipOnboardingUseCase,
+            observeCurrentDayUseCase,
         )
 }
 

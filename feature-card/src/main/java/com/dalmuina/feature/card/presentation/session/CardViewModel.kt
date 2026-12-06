@@ -9,6 +9,7 @@ import com.dalmuina.domain.usecase.GetDeckByIdUseCase
 import com.dalmuina.domain.usecase.GetSelectedDeckUseCase
 import com.dalmuina.domain.usecase.GetTodayDeckStatsUseCase
 import com.dalmuina.domain.usecase.MarkHintSeenUseCase
+import com.dalmuina.domain.usecase.ObserveCurrentDayUseCase
 import com.dalmuina.domain.usecase.ObserveHintSeenUseCase
 import com.dalmuina.domain.usecase.PostponeCardUseCase
 import com.dalmuina.domain.usecase.SkipOnboardingUseCase
@@ -31,6 +32,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -44,6 +46,7 @@ class CardViewModel(
     observeHintSeenUseCase: ObserveHintSeenUseCase,
     private val markHintSeenUseCase: MarkHintSeenUseCase,
     private val skipOnboardingUseCase: SkipOnboardingUseCase,
+    private val observeCurrentDayUseCase: ObserveCurrentDayUseCase,
 ) : ViewModel() {
     private val _sessionCards = MutableStateFlow<List<CardUi>>(emptyList())
     private val _completionPending = MutableStateFlow<CardCompletionPending?>(null)
@@ -51,35 +54,39 @@ class CardViewModel(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val deckFlow =
-        getSelectedDeckUseCase()
-            .flatMapLatest { result ->
-                when (result) {
-                    is DFResult.Error -> flowOf(null)
-                    is DFResult.Success -> {
-                        val deckId = result.data
-                        if (deckId == null) {
-                            flowOf(null)
-                        } else {
-                            getDeckByIdUseCase(deckId)
+        // Re-subscribing at midnight makes the deck normalization drop yesterday's completed and postponed cards.
+        observeCurrentDayUseCase().flatMapLatest {
+            getSelectedDeckUseCase()
+                .flatMapLatest { result ->
+                    when (result) {
+                        is DFResult.Error -> flowOf(null)
+                        is DFResult.Success -> {
+                            val deckId = result.data
+                            if (deckId == null) {
+                                flowOf(null)
+                            } else {
+                                getDeckByIdUseCase(deckId)
+                            }
                         }
                     }
                 }
-            }
+        }
 
     // Emits 0 right away so the stats never hold back the combined UI state.
-    private val todayMinutesFlow: Flow<Int> =
-        deckFlow
-            .map { (it as? DFResult.Success)?.data?.id }
-            .distinctUntilChanged()
-            .flatMapLatest { deckId ->
+    private val todayFlow: Flow<TodaySummary> =
+        combine(
+            deckFlow.map { (it as? DFResult.Success)?.data?.id }.distinctUntilChanged(),
+            observeCurrentDayUseCase(),
+        ) { deckId, day -> deckId to day }
+            .flatMapLatest { (deckId, day) ->
                 if (deckId == null) {
-                    flowOf(0)
+                    flowOf(TodaySummary(day, 0))
                 } else {
                     getTodayDeckStatsUseCase(deckId)
                         .map { result ->
                             val totalMillis = (result as? DFResult.Success)?.data?.sumOf { it.totalSpentMillis } ?: 0L
-                            totalMillis.milliseconds.inWholeMinutes.toInt()
-                        }.onStart { emit(0) }
+                            TodaySummary(day, totalMillis.milliseconds.inWholeMinutes.toInt())
+                        }.onStart { emit(TodaySummary(day, 0)) }
                 }
             }
 
@@ -118,8 +125,8 @@ class CardViewModel(
             _sessionCards,
             _completionPending,
             observeHintSeenUseCase(OnboardingHint.SwipeCard).map { (it as? DFResult.Success)?.data ?: true },
-            todayMinutesFlow,
-        ) { result, session, pending, swipeSeen, todayMinutes ->
+            todayFlow,
+        ) { result, session, pending, swipeSeen, today ->
             when (result) {
                 is DFResult.Success -> {
                     CardState(
@@ -131,7 +138,8 @@ class CardViewModel(
                         showSwipeHint = !swipeSeen && session.any { !it.isCompleted },
                         doneCount = result.data.cards.count { it.completedAt != null },
                         totalCount = result.data.cards.size,
-                        todayMinutes = todayMinutes,
+                        today = today.date,
+                        todayMinutes = today.minutes,
                     )
                 }
                 else -> {
@@ -198,3 +206,8 @@ class CardViewModel(
         _sessionCards.update { it.drop(1) }
     }
 }
+
+private data class TodaySummary(
+    val date: LocalDate,
+    val minutes: Int,
+)

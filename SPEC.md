@@ -21,6 +21,8 @@ The main daily-use screen. Shows the cards of the selected deck ordered by prior
 
 Timer state is persisted in DataStore to survive process death (`TimerForegroundService`).
 
+The screen follows the clock: at midnight the header date, today's done cards and today's minutes refresh without leaving the screen (`ObserveCurrentDayUseCase`).
+
 **Layout**
 
 1. **Header** (replaces the shared top bar on this route): localized date, "N of M done", deck name and a progress bar (`doneCount / totalCount`). Only cards completed today count; postponed cards do not.
@@ -41,7 +43,7 @@ Timer state is persisted in DataStore to survive process death (`TimerForeground
 | State | `CardState` — `loading`, `name`, `cards: List<CardUi>`, `isDeckSelected`, `doneCount`, `totalCount`, `todayMinutes` |
 | Intent | `SwipeTopCard(direction, total)` |
 | ViewModels | `CardViewModel`, `TimerViewModel` |
-| Use cases | `GetTodayDeckStatsUseCase` (today's history of the deck's cards) |
+| Use cases | `GetTodayDeckStatsUseCase` (today's history of the deck's cards), `ObserveCurrentDayUseCase` (today's date, re-emitted at midnight) |
 
 ---
 
