@@ -104,6 +104,7 @@ Modal dialog to create or edit an individual card, shown over the deck editor. T
 3. Note: "Every card gets a 15-minute timer."
 4. **Cancel**, and **Add card** (`Create`) or **Save** (`Edit`), disabled while the name is empty.
 5. The content scrolls if it does not fit (small screens, keyboard open).
+6. Typed text survives process death (`SavedStateHandle`); in `Edit` mode restored text is kept instead of reloading the card.
 
 **MVI**
 

@@ -1,5 +1,6 @@
 package com.dalmuina.feature.deck.presentation.cardCreator
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dalmuina.core.presentation.events.UiEvent
@@ -27,11 +28,19 @@ class CardCreatorViewModel(
     private val updateCardUseCase: UpdateCardUseCase,
     private val getCardByIdUseCase: GetCardByIdUseCase,
     private val uiEventDispatcher: UiEventDispatcher,
+    private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
+    // Present only when the user typed before the process was killed.
+    private val restoredName: String? = savedStateHandle[KEY_NAME]
+    private val restoredDescription: String? = savedStateHandle[KEY_DESCRIPTION]
+    private val hasRestoredInput = restoredName != null
+
     private val _uiState =
         MutableStateFlow(
             CardCreatorState(
-                loading = mode is CardCreatorMode.Edit,
+                loading = mode is CardCreatorMode.Edit && !hasRestoredInput,
+                name = restoredName.orEmpty(),
+                description = restoredDescription.orEmpty(),
             ),
         )
     val uiState: StateFlow<CardCreatorState> = _uiState.asStateFlow()
@@ -40,8 +49,10 @@ class CardCreatorViewModel(
     val events = _events.asSharedFlow()
 
     init {
-        mode.cardId?.let {
-            loadCard(it)
+        if (!hasRestoredInput) {
+            mode.cardId?.let {
+                loadCard(it)
+            }
         }
     }
 
@@ -89,6 +100,7 @@ class CardCreatorViewModel(
                 name = value,
             )
         }
+        persistInput()
     }
 
     private fun changeDescription(value: String) {
@@ -97,6 +109,14 @@ class CardCreatorViewModel(
                 description = value.take(MAX_CARD_DESCRIPTION_LENGTH),
             )
         }
+        persistInput()
+    }
+
+    // Both fields are saved together so an edited name cannot restore next to a blank description.
+    private fun persistInput() {
+        val state = _uiState.value
+        savedStateHandle[KEY_NAME] = state.name
+        savedStateHandle[KEY_DESCRIPTION] = state.description
     }
 
     private fun saveCard() {
@@ -147,3 +167,6 @@ class CardCreatorViewModel(
         }
     }
 }
+
+private const val KEY_NAME = "card_creator_name"
+private const val KEY_DESCRIPTION = "card_creator_description"

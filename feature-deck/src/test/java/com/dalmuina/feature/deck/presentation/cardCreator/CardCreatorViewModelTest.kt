@@ -1,5 +1,6 @@
 package com.dalmuina.feature.deck.presentation.cardCreator
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.dalmuina.core.presentation.events.UiEventDispatcher
 import com.dalmuina.core.test.data.CardDomainTestData
@@ -32,13 +33,17 @@ class CardCreatorViewModelRobot {
     val getCardByIdUseCase = mockk<GetCardByIdUseCase>(relaxed = true)
     val uiEventDispatcher = mockk<UiEventDispatcher>(relaxed = true)
 
-    fun build(mode: CardCreatorMode) =
+    fun build(
+        mode: CardCreatorMode,
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
+    ) =
         CardCreatorViewModel(
             mode = mode,
             saveCardUseCase = saveCardUseCase,
             updateCardUseCase = updateCardUseCase,
             getCardByIdUseCase = getCardByIdUseCase,
             uiEventDispatcher = uiEventDispatcher,
+            savedStateHandle = savedStateHandle,
         )
 }
 
@@ -85,6 +90,35 @@ class CardCreatorViewModelTest {
 
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    @Test
+    fun `when typed text is saved then a new viewModel restores it after process death`() =
+        runTest {
+            val handle = SavedStateHandle()
+            robot.build(CardCreatorMode.Create, handle).apply {
+                process(CardCreatorIntent.NameChanged("Reading"))
+                process(CardCreatorIntent.DescriptionChanged("Chapter 3"))
+            }
+
+            val restored = robot.build(CardCreatorMode.Create, handle)
+
+            restored.uiState.value.name shouldBe "Reading"
+            restored.uiState.value.description shouldBe "Chapter 3"
+        }
+
+    @Test
+    fun `when edit mode has restored text then the card is not reloaded over it`() =
+        runTest {
+            val handle = SavedStateHandle()
+            robot.build(CardCreatorMode.Edit(5), handle).process(CardCreatorIntent.NameChanged("Edited"))
+
+            val restored = robot.build(CardCreatorMode.Edit(5), handle)
+            advanceUntilIdle()
+
+            restored.uiState.value.name shouldBe "Edited"
+            restored.uiState.value.loading shouldBe false
+            coVerify(exactly = 1) { robot.getCardByIdUseCase(5) }
         }
 
     @Test
