@@ -43,10 +43,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dalmuina.core.design_system.preview.DFPreview
 import com.dalmuina.core.design_system.theme.DeckFlowTheme
+import com.dalmuina.core.design_system.tokens.Corner
 import com.dalmuina.core.design_system.tokens.Elevation
 import com.dalmuina.core.design_system.tokens.IconSize
 import com.dalmuina.core.design_system.tokens.Spacing
@@ -56,9 +58,9 @@ import com.dalmuina.feature.card.presentation.timer.TimerState
 import kotlin.math.abs
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import com.dalmuina.core.design_system.tokens.Stroke as StrokeWidth
 
 private val CardPadding = 22.dp
-private val CardCorner = 28.dp
 private val CardInfoSpacing = 14.dp
 private val PillHeight = 52.dp
 private val PillHorizontalPadding = 22.dp
@@ -83,12 +85,14 @@ fun UpcomingCard(
                     scaleY = UPCOMING_SCALE
                     translationY = UpcomingOffset.toPx()
                 }.background(MaterialTheme.colorScheme.surfaceVariant, shape)
-                .border(1.dp, MaterialTheme.colorScheme.outline, shape),
+                .border(StrokeWidth.s, MaterialTheme.colorScheme.outline, shape),
         contentAlignment = Alignment.BottomCenter,
     ) {
         Text(
             text = stringResource(R.string.card_next_label, name).uppercase(),
-            modifier = Modifier.padding(bottom = UpcomingLabelBottom),
+            modifier = Modifier.padding(start = Spacing.l, end = Spacing.l, bottom = UpcomingLabelBottom),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -121,7 +125,7 @@ fun ActivityCard(
             modifier
                 .shadow(elevation = Elevation.m, shape = shape)
                 .background(colors.card, shape)
-                .border(1.dp, colors.cardBorder, shape)
+                .border(StrokeWidth.s, colors.cardBorder, shape)
                 .clip(shape)
                 .drawWithContent {
                     drawContent()
@@ -172,6 +176,8 @@ fun ActivityCard(
             Spacer(modifier = Modifier.height(Spacing.s))
             Text(
                 text = card.name,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.headlineMedium.copy(fontSize = 36.sp),
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
@@ -203,7 +209,7 @@ private fun LaterPill(onClick: () -> Unit) {
         shape = RoundedCornerShape(percent = 50),
         color = MaterialTheme.colorScheme.surface,
         contentColor = warm,
-        border = BorderStroke(1.dp, DeckFlowTheme.colors.cardBorder),
+        border = BorderStroke(StrokeWidth.s, DeckFlowTheme.colors.cardBorder),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = PillHorizontalPadding),
@@ -271,7 +277,7 @@ private fun DrawScope.drawSwipeFeedback(
         color = color,
         topLeft = Offset(inset, inset),
         size = Size(size.width - borderWidth, size.height - borderWidth),
-        cornerRadius = CornerRadius(CardCorner.toPx() - inset),
+        cornerRadius = CornerRadius(Corner.m.toPx() - inset),
         style = Stroke(width = borderWidth),
     )
     val stripeWidth = SwipeStripeWidth.toPx()

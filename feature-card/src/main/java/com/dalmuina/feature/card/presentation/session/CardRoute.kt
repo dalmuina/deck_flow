@@ -84,6 +84,7 @@ private val StackedCardInset = 44.dp
 private val HalfCircleRadius = 100.dp
 private val FooterSpacing = 12.dp
 private val MinSessionHeight = 640.dp
+private val MinAllDoneHeight = 480.dp
 
 @Composable
 fun CardRoute(
@@ -251,7 +252,7 @@ fun CardScreen(
                 Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .height(if (cards.isEmpty()) maxHeight else maxOf(maxHeight, MinSessionHeight)),
+                    .height(maxOf(maxHeight, if (cards.isEmpty()) MinAllDoneHeight else MinSessionHeight)),
         ) {
             SessionHeader(
                 deckName = deckName,

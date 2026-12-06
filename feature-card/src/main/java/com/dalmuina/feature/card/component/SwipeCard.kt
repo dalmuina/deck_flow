@@ -3,7 +3,7 @@ package com.dalmuina.feature.card.component
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -39,12 +39,12 @@ fun SwipeCard(
                 .graphicsLayer {
                     rotationZ = offsetX.value / 60
                 }.pointerInput(Unit) {
-                    detectDragGestures(
-                        onDrag = { change, dragAmount ->
+                    detectHorizontalDragGestures(
+                        onHorizontalDrag = { change, dragAmount ->
                             change.consume()
 
                             scope.launch {
-                                val newOffset = offsetX.value + dragAmount.x
+                                val newOffset = offsetX.value + dragAmount
                                 offsetX.snapTo(newOffset)
                                 onDragProgress(newOffset)
                             }
