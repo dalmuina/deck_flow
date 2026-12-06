@@ -131,12 +131,7 @@ private fun DeckHeader(
                 color = titleColor,
             )
             Text(
-                text =
-                    stringResource(
-                        R.string.deck_meta,
-                        pluralStringResource(R.plurals.cards_count, deck.cardCount, deck.cardCount),
-                        deck.totalMinutes,
-                    ),
+                text = pluralStringResource(R.plurals.cards_count, deck.cardCount, deck.cardCount),
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -260,7 +255,6 @@ fun DeckSlotActivePreview() {
                     cardCount = 3,
                     isSelected = true,
                     activityNames = listOf("Stretch", "Read", "Journal"),
-                    totalMinutes = 45,
                 ),
             onEdit = {},
             onDeckSelected = {},
@@ -280,7 +274,6 @@ fun DeckSlotInactivePreview() {
                     cardCount = 2,
                     isSelected = false,
                     activityNames = listOf("Tidy up", "Plan tomorrow"),
-                    totalMinutes = 30,
                 ),
             onEdit = {},
             onDeckSelected = {},
@@ -308,7 +301,6 @@ fun DeckSlotManyActivitiesPreview() {
                             "Study",
                             "Journal",
                         ),
-                    totalMinutes = 90,
                 ),
             onEdit = {},
             onDeckSelected = {},

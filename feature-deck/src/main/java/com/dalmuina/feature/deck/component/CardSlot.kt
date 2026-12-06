@@ -125,16 +125,21 @@ fun CardSlot(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text =
-                    if (inRoutine) {
-                        stringResource(R.string.card_duration_minutes, card.duration.inWholeMinutes.toInt())
-                    } else {
-                        stringResource(R.string.not_in_routine)
-                    },
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
-                color = scheme.onSurfaceVariant,
-            )
+            val subtitle =
+                if (inRoutine) {
+                    card.description?.takeIf { it.isNotBlank() }
+                } else {
+                    stringResource(R.string.not_in_routine)
+                }
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                    color = scheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         RoutineCheck(
             checked = inRoutine,
@@ -217,7 +222,14 @@ private fun RoutineCheck(
 fun CardSlotActivePreview() {
     DeckFlowTheme {
         CardSlot(
-            card = CardUi(id = 0, name = "Reading", duration = 15L.minutes, true),
+            card =
+                CardUi(
+                    id = 0,
+                    name = "Reading",
+                    duration = 15L.minutes,
+                    isSelected = true,
+                    description = "Two chapters of the current novel, then write down a short summary of what happened",
+                ),
             position = 1,
             onEditCard = {},
             onCheckedChanged = {},

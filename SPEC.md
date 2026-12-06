@@ -28,7 +28,7 @@ The screen follows the clock: at midnight the header date, today's done cards an
 1. **Header** (replaces the shared top bar on this route): localized date, "N of M done", deck name and a progress bar (`doneCount / totalCount`). Only cards completed today count; postponed cards do not.
 2. **Cards**: the top card plus, when there is another one, a card behind it labelled "Next · name".
 3. **Top card**: streak pill (the number of consecutive days, ending today, on which that card was completed, counted from `CardHistoryEntity`; a card not yet completed today keeps its streak through yesterday, and a missed full day resets it to "No streak"), description button (only when the card has a description), activity name, countdown text inside a **time ring**, play/pause and reset buttons, and **Later** / **Done** buttons that do the same as swiping left / right.
-4. **Time ring**: the arc is `remaining / total`. At `remaining == 0` the whole ring (track and arc) disappears. The timer text keeps its behaviour (overtime counts up).
+4. **Time ring**: the arc is `remaining / total`. At `remaining == 0` the whole ring (track and arc) disappears. The timer text keeps its behaviour (overtime counts up). The card duration is not shown under the timer; only in overtime an "Overtime" label appears below it.
 5. **Swipe feedback**: while dragging, the card border takes the action colour and a half circle appears behind the card on the screen edge opposite to the movement (Done, vivid green, on the left when dragging right; Later, warm orange, on the right when dragging left). Its opacity and scale follow the drag progress. No badges are drawn on the card.
 6. **Footer**: "Swipe right when done · left to do it later".
 7. **Description dialog**: "Activity" overline, name, description, Close.
@@ -54,7 +54,7 @@ Lists all available decks. The user chooses which deck is active in the study se
 **Layout**
 
 1. **Header** (replaces the shared top bar on this route): "Your routines" overline and "Decks" title. It scrolls with the list.
-2. **Deck card**: name, "N cards · M min" (M is the sum of the card durations) and one chip per activity of the deck, in routine order. Chips wrap onto several lines.
+2. **Deck card**: name, "N cards" and one chip per activity of the deck, in routine order. Chips wrap onto several lines.
 3. **Active deck**: highlighted card (tinted background, vivid border) with an **Active** pill with a check. Exactly one deck is active. Tapping the pill does nothing.
 4. **Other decks**: outlined card with a muted title and a **Start** button. Start makes that deck the active one and stays on this screen. There are no checkboxes.
 5. **Edit**: an "Edit deck" link on every card; tapping anywhere else on the card also opens the editor.
@@ -79,7 +79,7 @@ Form to create or edit a deck. The user enters the name and manages the associat
 
 1. **Header** (replaces the shared top bar on this route): back button and "Create deck" / "Update deck".
 2. **Name field** with a visible "Deck name" label.
-3. **Cards section**: a "Cards" overline with "Drag to reorder", then one row per card. Cards in the routine come first, in routine order. Each row shows its position in the list (starting at 1), the card name, "15 min" (the card duration) or "Not in today's routine", and a check that adds or removes it from the routine.
+3. **Cards section**: a "Cards" overline with "Drag to reorder", then one row per card. Cards in the routine come first, in routine order. Each row shows its position in the list (starting at 1), the card name, a second line with the card description on one line with an ellipsis (nothing when it has none) or "Not in today's routine" when the card is out of the routine, and a check that adds or removes it from the routine.
 4. **Rows**: a card in the routine is highlighted (tinted background, vivid border) and has a drag handle; the others have a plain background and cannot be dragged. Tapping a row edits the card; swiping it from start to end asks to delete it.
 5. **Empty state** (no cards exist): "No cards yet" with an icon.
 6. **New card** button floating above the navigation bar, with **Save deck** above it in `Create` mode. The list leaves room so the last row can scroll clear of both.

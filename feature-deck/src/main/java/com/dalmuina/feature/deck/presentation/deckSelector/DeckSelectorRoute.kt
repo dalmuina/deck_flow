@@ -240,7 +240,6 @@ fun DeckSelectorPreview() {
                         cardCount = 3,
                         isSelected = true,
                         activityNames = listOf("Stretch", "Read", "Journal"),
-                        totalMinutes = 45,
                     ),
                     DeckUi(
                         id = 1,
@@ -248,7 +247,6 @@ fun DeckSelectorPreview() {
                         cardCount = 2,
                         isSelected = false,
                         activityNames = listOf("Tidy up", "Plan tomorrow"),
-                        totalMinutes = 30,
                     ),
                 ),
             onEditDeck = {},
