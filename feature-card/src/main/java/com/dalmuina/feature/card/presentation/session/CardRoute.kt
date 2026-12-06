@@ -184,6 +184,7 @@ fun CardRoute(
                 totalCount = state.totalCount,
                 today = state.today,
                 todayMinutes = state.todayMinutes,
+                streakDays = state.streakDays,
                 onSwiped = { direction ->
                     when (direction) {
                         SwipeDirection.RIGHT -> {
@@ -232,6 +233,7 @@ fun CardScreen(
     totalCount: Int,
     today: LocalDate,
     todayMinutes: Int,
+    streakDays: Int,
     onSwiped: (SwipeDirection) -> Unit,
     onPlay: (Boolean) -> Unit,
     onReset: () -> Unit,
@@ -319,6 +321,7 @@ fun CardScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 card = cards.first(),
                                 timerState = timerState,
+                                streakDays = streakDays,
                                 dragOffset = { dragOffsetX },
                                 onPlay = onPlay,
                                 onReset = onReset,
@@ -464,6 +467,7 @@ fun CardScreenPreview() {
             totalCount = 4,
             today = LocalDate.of(2026, 12, 6),
             todayMinutes = 22,
+            streakDays = 7,
             onSwiped = {},
             onPlay = {},
             onReset = {},
@@ -483,6 +487,7 @@ fun CardScreenAllDonePreview() {
             totalCount = 4,
             today = LocalDate.of(2026, 12, 6),
             todayMinutes = 62,
+            streakDays = 0,
             onSwiped = {},
             onPlay = {},
             onReset = {},

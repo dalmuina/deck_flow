@@ -27,7 +27,7 @@ The screen follows the clock: at midnight the header date, today's done cards an
 
 1. **Header** (replaces the shared top bar on this route): localized date, "N of M done", deck name and a progress bar (`doneCount / totalCount`). Only cards completed today count; postponed cards do not.
 2. **Cards**: the top card plus, when there is another one, a card behind it labelled "Next · name".
-3. **Top card**: streak pill, description button (only when the card has a description), activity name, countdown text inside a **time ring**, play/pause and reset buttons, and **Later** / **Done** buttons that do the same as swiping left / right.
+3. **Top card**: streak pill (the number of consecutive days, ending today, on which that card was completed, counted from `CardHistoryEntity`; a card not yet completed today keeps its streak through yesterday, and a missed full day resets it to "No streak"), description button (only when the card has a description), activity name, countdown text inside a **time ring**, play/pause and reset buttons, and **Later** / **Done** buttons that do the same as swiping left / right.
 4. **Time ring**: the arc is `remaining / total`. At `remaining == 0` the whole ring (track and arc) disappears. The timer text keeps its behaviour (overtime counts up).
 5. **Swipe feedback**: while dragging, the card border takes the action colour and a half circle appears behind the card on the screen edge opposite to the movement (Done, vivid green, on the left when dragging right; Later, warm orange, on the right when dragging left). Its opacity and scale follow the drag progress. No badges are drawn on the card.
 6. **Footer**: "Swipe right when done · left to do it later".
@@ -43,7 +43,7 @@ The screen follows the clock: at midnight the header date, today's done cards an
 | State | `CardState` — `loading`, `name`, `cards: List<CardUi>`, `isDeckSelected`, `doneCount`, `totalCount`, `todayMinutes` |
 | Intent | `SwipeTopCard(direction, total)` |
 | ViewModels | `CardViewModel`, `TimerViewModel` |
-| Use cases | `GetTodayDeckStatsUseCase` (today's history of the deck's cards), `ObserveCurrentDayUseCase` (today's date, re-emitted at midnight) |
+| Use cases | `GetTodayDeckStatsUseCase` (today's history of the deck's cards), `GetCardStreakUseCase` (streak of the top card), `ObserveCurrentDayUseCase` (today's date, re-emitted at midnight) |
 
 ---
 
@@ -118,7 +118,7 @@ Modal dialog to create or edit an individual card, shown over the deck editor. T
 
 ### Stats — `Route.Stats` → `StatsRoute`
 
-Shows a **monthly heatmap** (GitHub contribution graph style) with the activity history for a selected card. The user can navigate between months and filter by card. Data comes from `CardHistoryEntity`.
+Shows a **monthly heatmap** (GitHub contribution graph style) with the activity history for a selected card. The user can navigate between months and filter by card. Data comes from `CardHistoryEntity`. A card that belongs to several decks appears once per deck in the card filter; this is accepted behaviour, and the filter follows routine order.
 
 **MVI**
 

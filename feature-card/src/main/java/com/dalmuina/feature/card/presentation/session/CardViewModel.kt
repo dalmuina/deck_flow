@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.dalmuina.domain.model.DFResult
 import com.dalmuina.domain.model.OnboardingHint
 import com.dalmuina.domain.usecase.CompleteCardUseCase
+import com.dalmuina.domain.usecase.GetCardStreakUseCase
 import com.dalmuina.domain.usecase.GetDeckByIdUseCase
 import com.dalmuina.domain.usecase.GetSelectedDeckUseCase
 import com.dalmuina.domain.usecase.GetTodayDeckStatsUseCase
@@ -41,6 +42,7 @@ class CardViewModel(
     getSelectedDeckUseCase: GetSelectedDeckUseCase,
     private val getDeckByIdUseCase: GetDeckByIdUseCase,
     private val getTodayDeckStatsUseCase: GetTodayDeckStatsUseCase,
+    private val getCardStreakUseCase: GetCardStreakUseCase,
     private val completeCardUseCase: CompleteCardUseCase,
     private val postponeCardUseCase: PostponeCardUseCase,
     observeHintSeenUseCase: ObserveHintSeenUseCase,
@@ -73,7 +75,7 @@ class CardViewModel(
         }
 
     // Emits 0 right away so the stats never hold back the combined UI state.
-    private val todayFlow: Flow<TodaySummary> =
+    private val minutesFlow: Flow<TodaySummary> =
         combine(
             deckFlow.map { (it as? DFResult.Success)?.data?.id }.distinctUntilChanged(),
             observeCurrentDayUseCase(),
@@ -89,6 +91,23 @@ class CardViewModel(
                         }.onStart { emit(TodaySummary(day, 0)) }
                 }
             }
+
+    // Streak of the card on top; recomputed at midnight because an untouched day can break it.
+    private val streakFlow: Flow<Int> =
+        combine(
+            _sessionCards.map { cards -> cards.firstOrNull { !it.isCompleted }?.id }.distinctUntilChanged(),
+            observeCurrentDayUseCase(),
+        ) { cardId, _ -> cardId }
+            .flatMapLatest { cardId ->
+                if (cardId == null) {
+                    flowOf(0)
+                } else {
+                    getCardStreakUseCase(cardId).map { (it as? DFResult.Success)?.data ?: 0 }
+                }
+            }
+
+    private val todayFlow: Flow<TodaySummary> =
+        combine(minutesFlow, streakFlow) { summary, streakDays -> summary.copy(streakDays = streakDays) }
 
     init {
         viewModelScope.launch {
@@ -140,6 +159,7 @@ class CardViewModel(
                         totalCount = result.data.cards.size,
                         today = today.date,
                         todayMinutes = today.minutes,
+                        streakDays = today.streakDays,
                     )
                 }
                 else -> {
@@ -210,4 +230,5 @@ class CardViewModel(
 private data class TodaySummary(
     val date: LocalDate,
     val minutes: Int,
+    val streakDays: Int = 0,
 )
