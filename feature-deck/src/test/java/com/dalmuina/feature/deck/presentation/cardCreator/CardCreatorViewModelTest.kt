@@ -36,15 +36,14 @@ class CardCreatorViewModelRobot {
     fun build(
         mode: CardCreatorMode,
         savedStateHandle: SavedStateHandle = SavedStateHandle(),
-    ) =
-        CardCreatorViewModel(
-            mode = mode,
-            saveCardUseCase = saveCardUseCase,
-            updateCardUseCase = updateCardUseCase,
-            getCardByIdUseCase = getCardByIdUseCase,
-            uiEventDispatcher = uiEventDispatcher,
-            savedStateHandle = savedStateHandle,
-        )
+    ) = CardCreatorViewModel(
+        mode = mode,
+        saveCardUseCase = saveCardUseCase,
+        updateCardUseCase = updateCardUseCase,
+        getCardByIdUseCase = getCardByIdUseCase,
+        uiEventDispatcher = uiEventDispatcher,
+        savedStateHandle = savedStateHandle,
+    )
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

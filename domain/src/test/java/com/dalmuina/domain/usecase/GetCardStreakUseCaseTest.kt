@@ -23,7 +23,13 @@ class GetCardStreakUseCaseTest {
 
     private fun day(daysAgo: Long) =
         DailyStatsDomain(
-            dayStart = LocalDate.of(2026, 12, 6).minusDays(daysAgo).atStartOfDay(zone).toInstant().toEpochMilli(),
+            dayStart =
+                LocalDate
+                    .of(2026, 12, 6)
+                    .minusDays(daysAgo)
+                    .atStartOfDay(zone)
+                    .toInstant()
+                    .toEpochMilli(),
             totalSpentMillis = 900_000L,
             completedCount = 1,
         )
