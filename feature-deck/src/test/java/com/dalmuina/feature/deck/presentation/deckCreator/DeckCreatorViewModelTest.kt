@@ -206,6 +206,28 @@ class DeckCreatorViewModelTest {
         }
 
     @Test
+    fun `when an already selected card is reported as created then it is not added again`() =
+        runTest {
+            val cards = CardDomainTestData.cards(1)
+
+            every { robot.getAllCardsUseCase() } returns
+                flowOf(
+                    success(cards),
+                )
+
+            viewModel = robot.build(DeckCreatorMode.Edit(10))
+
+            viewModel.process(DeckCreatorIntent.CardCreated(1))
+            advanceUntilIdle()
+            viewModel.process(DeckCreatorIntent.CardCreated(1))
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) {
+                robot.setDeckCardsUseCase(10, listOf(1))
+            }
+        }
+
+    @Test
     fun `when reorder then selected cards order is updated`() =
         runTest {
             val cards = CardDomainTestData.cards(1, 2, 3)

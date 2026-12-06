@@ -19,6 +19,7 @@ import io.mockk.coVerify
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -176,6 +177,25 @@ class CardCreatorViewModelTest {
 
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    @Test
+    fun `when save is requested twice then card is saved once`() =
+        runTest {
+            coEvery { robot.saveCardUseCase(any()) } coAnswers
+                {
+                    delay(100)
+                    success(7)
+                }
+
+            viewModel = robot.build(CardCreatorMode.Create)
+
+            viewModel.process(CardCreatorIntent.SaveActivity)
+            viewModel.process(CardCreatorIntent.SaveActivity)
+
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { robot.saveCardUseCase(any()) }
         }
 
     @Test

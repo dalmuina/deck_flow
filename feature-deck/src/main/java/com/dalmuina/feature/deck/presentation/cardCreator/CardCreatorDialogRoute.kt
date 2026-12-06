@@ -68,7 +68,8 @@ fun CardCreatorDialogNavRoute(
                 is CardCreatorEvent.CloseScreen -> {
                     if (!closing) {
                         closing = true
-                        if (event.cardId != null) onCardSaved(event.cardId)
+                        // Only a newly created card joins the deck; editing one must not re-add it.
+                        if (mode is CardCreatorMode.Create && event.cardId != null) onCardSaved(event.cardId)
                         onDismiss()
                     }
                 }
@@ -201,6 +202,7 @@ fun CardCreatorContent(
         ) {
             TextButton(
                 onClick = onCancel,
+                enabled = !processing,
                 modifier = Modifier.heightIn(min = ButtonMinHeight),
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
             ) {
@@ -211,7 +213,7 @@ fun CardCreatorContent(
                 modifier = Modifier.heightIn(min = ButtonMinHeight),
                 isLoading = processing,
                 text = { Text(text = stringResource(if (isEdit) R.string.save_card else R.string.add_card)) },
-                isEnable = activity.isNotEmpty(),
+                isEnable = activity.isNotEmpty() && !processing,
                 onClick = onSaved,
             )
         }
