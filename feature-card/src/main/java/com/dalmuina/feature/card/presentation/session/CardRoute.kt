@@ -30,7 +30,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -148,18 +147,22 @@ fun CardRoute(
         onDispose { activity.lifecycle.removeObserver(observer) }
     }
 
-    val prevCardId = remember { mutableStateOf<Int?>(null) }
+    // Taken from the deck, not from `cards`: the session list can be briefly empty while it is being filled.
+    val noCardLeft = !state.isDeckSelected || state.doneCount == state.totalCount
+    val timerCardId = timerState.cardId
 
-    LaunchedEffect(currentCardId, isTimerLoaded) {
-        if (!isTimerLoaded || duration <= 0L || currentCardId == null) return@LaunchedEffect
-        val shouldReset =
-            if (prevCardId.value == null) {
-                timerState.totalMillis != duration
-            } else {
-                prevCardId.value != currentCardId
+    // The timer belongs to one card: reset it when the top card changes, clear it when none is left.
+    LaunchedEffect(currentCardId, isTimerLoaded, state.loading, noCardLeft, timerCardId) {
+        if (!isTimerLoaded || state.loading) return@LaunchedEffect
+        if (currentCardId == null) {
+            if (noCardLeft && (timerCardId != null || timerState.isRunning)) {
+                timerViewModel.process(TimerIntent.Clear)
             }
-        if (shouldReset) timerViewModel.process(TimerIntent.Reset(duration, currentCardId))
-        prevCardId.value = currentCardId
+            return@LaunchedEffect
+        }
+        if (duration > 0L && timerCardId != currentCardId) {
+            timerViewModel.process(TimerIntent.Reset(duration, currentCardId))
+        }
     }
 
     when {
@@ -191,7 +194,11 @@ fun CardRoute(
                             val elapsed = if (timerState.elapsedMillis > 0L) timerState.elapsedMillis else duration
                             cardViewModel.process(CardIntent.RequestCompleteCard(elapsed))
                         }
-                        SwipeDirection.LEFT -> cardViewModel.process(CardIntent.SwipeTopCard(direction))
+                        SwipeDirection.LEFT -> {
+                            // Postponing the last card leaves none to time; the deck still counts it as pending.
+                            if (state.cards.size == 1) timerViewModel.process(TimerIntent.Clear)
+                            cardViewModel.process(CardIntent.SwipeTopCard(direction))
+                        }
                     }
                 },
                 onPlay = { isPLaying ->

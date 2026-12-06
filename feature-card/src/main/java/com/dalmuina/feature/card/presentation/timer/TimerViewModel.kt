@@ -40,6 +40,7 @@ class TimerViewModel(
             TimerIntent.Pause -> pause()
             is TimerIntent.Reset -> reset(intent.durationMillis, intent.cardId)
             TimerIntent.Sync -> syncFromPersisted()
+            TimerIntent.Clear -> clear()
         }
     }
 
@@ -78,6 +79,7 @@ class TimerViewModel(
                                 elapsedMillis = elapsed,
                                 isRunning = true,
                                 isOvertime = isOvertime,
+                                cardId = persisted.cardId,
                             )
                         endTime = persistedEndTime
                         startTicker()
@@ -96,6 +98,7 @@ class TimerViewModel(
                                 elapsedMillis = elapsed,
                                 isRunning = false,
                                 isOvertime = persisted.totalMillis in 1..elapsed,
+                                cardId = persisted.cardId,
                             )
                         endTime = null
                     }
@@ -121,6 +124,7 @@ class TimerViewModel(
                 elapsedMillis = 0L,
                 isRunning = true,
                 isOvertime = false,
+                cardId = cardId,
             )
         }
 
@@ -216,6 +220,7 @@ class TimerViewModel(
                 elapsedMillis = 0L,
                 isRunning = false,
                 isOvertime = false,
+                cardId = cardId,
             )
         }
 
@@ -228,6 +233,17 @@ class TimerViewModel(
                 elapsedMillis = 0L,
             )
         }
+    }
+
+    private fun clear() {
+        timerJob?.cancel()
+        timerJob = null
+        endTime = null
+        currentCardId = null
+
+        _timerState.value = TimerState()
+
+        viewModelScope.launch { saveTimerStateUseCase(PersistedTimerState()) }
     }
 
     private fun startTicker() {

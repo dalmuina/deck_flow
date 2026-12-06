@@ -6,6 +6,7 @@ data class TimerState(
     val isRunning: Boolean = false,
     val elapsedMillis: Long = 0L,
     val isOvertime: Boolean = false,
+    val cardId: Int? = null,
 ) {
     /**
      * Share of the time ring that is still filled: 1 at full time, 0 when there is no duration,
