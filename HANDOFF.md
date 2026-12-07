@@ -8,12 +8,12 @@ Redesign source: mock "DeckFlow redesign" (artifact `bc98e5ce-777e-4bc7-85b0-7f3
 
 | Phase | Scope | State |
 |---|---|---|
-| A | Card editor data/navigation bugs | **Done** — commit `1c96117` on branch `1.0.0/fix-card-editor-bugs` (not pushed). Reviewer PASS |
-| B | Accessibility | **Done** — commits `20f9b67` (items 1–3) and the §2.10 commit on branch `1.0.0/accessibility-fixes` (not pushed). Minutes-field label not restored (`stateDescription` already announces the value). TalkBack not verified on a device |
-| C | Gestures and layout | **Done** — branch `1.0.0/gestures-layout`, PR open. Not verified on a device (short phone scroll, landscape + keyboard, font scale 2.0). Item 6 only covered borders (`Stroke.s`) and card corner (`Corner.m`); other private dp constants left as named values |
-| D | Texts and unused strings | **Done** — branch `1.0.0/texts-cleanup`, PR open. `update_deck` is now "Actualizar mazo" / "Mettre à jour le deck" / "Deck aktualisieren". Item 4 (Activa/Active gender) left as is |
-| E | Routine behaviour (needs a product decision) | Todo |
-| F | Device verification and housekeeping | **Partly done** — branch `1.0.0/device-verification-housekeeping`. Items 3 and 4 closed (ktlint green via `.editorconfig`; A and B branches already in `develop`). Items 1 and 2 still need a human on a device (TalkBack, 360×640, font scale) |
+| A | Card editor data/navigation bugs | **Done** — commit `1c96117` on branch `1.0.0/fix-card-editor-bugs`, PR #63 merged into `develop`. Reviewer PASS |
+| B | Accessibility | **Done** — commits `20f9b67` (items 1–3) and the §2.10 commit on branch `1.0.0/accessibility-fixes`, PR #64 merged into `develop`. Minutes-field label not restored (`stateDescription` already announces the value). TalkBack not verified on a device |
+| C | Gestures and layout | **Done** — branch `1.0.0/gestures-layout`, PR #65 merged into `develop`. Not verified on a device (short phone scroll, landscape + keyboard, font scale 2.0). Item 6 only covered borders (`Stroke.s`) and card corner (`Corner.m`); other private dp constants left as named values |
+| D | Texts and unused strings | **Done** — branch `1.0.0/texts-cleanup`, PR #66 merged into `develop`. `update_deck` is now "Actualizar mazo" / "Mettre à jour le deck" / "Deck aktualisieren". Item 4 (Activa/Active gender) left as is |
+| E | Routine behaviour (needs a product decision) | **Done** — branch `1.0.0/routine-behaviour`, PR #67 merged |
+| F | Device verification and housekeeping | **Partly done** — branch `1.0.0/device-verification-housekeeping`, PR #68 merged into `develop`. Items 3 and 4 closed (ktlint green via `.editorconfig`; A and B branches already in `develop`). Items 1 and 2 still need a human on a device (TalkBack, 360×640, font scale) |
 | — | Redesign block 3 (Stats, welcome/hints, `DFTopBar`) | Out of scope here, needs its own SPEC |
 
 Recommended order: B → C → D → E → F. Start each phase on a branch from `develop` (or from the phase A branch if it is not merged yet).

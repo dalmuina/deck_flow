@@ -24,7 +24,6 @@ dependencies {
     implementation(project(":domain"))
 
     implementation(libs.datastore.preferences)
-    implementation(libs.ktor.client.core)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     implementation(platform(libs.firebase.bom))
