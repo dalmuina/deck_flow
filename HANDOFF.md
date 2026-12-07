@@ -1,83 +1,80 @@
-# HANDOFF.md — Fixing the findings left open after the redesign
+# HANDOFF.md — Release 1.0.0 is cut; work left for the closed-testing period
 
-Replaces `KNOWN_ISSUES.md` (deleted). Everything that file listed is here, grouped into phases. Work one phase at a time through the loop in `AGENTS.md` (SPEC → PLAN → CODE → REVIEW → COMMIT): Haiku for code, Reviewer Sonnet, real build verified before every commit, rows in `PROMPT_LOG.md` / `EFFICIENCY.md`, one Conventional Commit per phase. Section refs (§) point to the old KNOWN_ISSUES numbering.
+Start here in a new session. Work every item through the loop in `AGENTS.md` (SPEC → PLAN → CODE → REVIEW → COMMIT): Haiku for code, Reviewer Sonnet, real build verified before every commit, rows in `PROMPT_LOG.md` / `EFFICIENCY.md`, one Conventional Commit per change, one branch per task from `develop`.
 
-Redesign source: mock "DeckFlow redesign" (artifact `bc98e5ce-777e-4bc7-85b0-7f345d3785a2`, boards under `project/`) and theme files in `deckflow-screenshots\temas\`.
+## Where we are (2026-12-07)
 
-## Status
+| Item | State |
+|---|---|
+| `develop` | All post-redesign phases A–F merged (PRs #63–#68), timer fixes (#74), release polish + privacy policy (#75) |
+| `main` | Up to date with `develop` (PR #76, merge `ca447fc`) |
+| `release/1.0.0` | **Cut from `develop`** at `04fff74`, pushed. `versionCode 1`, `versionName 1.0.0`. This is the build for the first Play upload |
+| Signing | `keystore.properties` → `OneDrive/keys/deckflow/deckflow.jks`, alias `dalmuina`. Confirmed by the human as the right key; the first upload makes it the Play upload key |
+| Privacy policy | Live: https://dalmuina.github.io/deck_flow/privacy-policy (ES: `/privacy-policy-es`), GitHub Pages from `main` `/docs` |
+| Store listing | Untracked `play-store-listing/`: EN/ES texts, icon 512, feature graphics, 8 real screenshots per language, FGS justification, notes for Data safety (Crashlytics only) and content rating |
 
-| Phase | Scope | State |
-|---|---|---|
-| A | Card editor data/navigation bugs | **Done** — commit `1c96117` on branch `1.0.0/fix-card-editor-bugs`, PR #63 merged into `develop`. Reviewer PASS |
-| B | Accessibility | **Done** — commits `20f9b67` (items 1–3) and the §2.10 commit on branch `1.0.0/accessibility-fixes`, PR #64 merged into `develop`. Minutes-field label not restored (`stateDescription` already announces the value). TalkBack not verified on a device |
-| C | Gestures and layout | **Done** — branch `1.0.0/gestures-layout`, PR #65 merged into `develop`. Not verified on a device (short phone scroll, landscape + keyboard, font scale 2.0). Item 6 only covered borders (`Stroke.s`) and card corner (`Corner.m`); other private dp constants left as named values |
-| D | Texts and unused strings | **Done** — branch `1.0.0/texts-cleanup`, PR #66 merged into `develop`. `update_deck` is now "Actualizar mazo" / "Mettre à jour le deck" / "Deck aktualisieren". Item 4 (Activa/Active gender) left as is |
-| E | Routine behaviour (needs a product decision) | **Done** — branch `1.0.0/routine-behaviour`, PR #67 merged |
-| F | Device verification and housekeeping | **Partly done** — branch `1.0.0/device-verification-housekeeping`, PR #68 merged into `develop`. Items 3 and 4 closed (ktlint green via `.editorconfig`; A and B branches already in `develop`). Items 1 and 2 still need a human on a device (TalkBack, 360×640, font scale) |
-| — | Redesign block 3 (Stats, welcome/hints, `DFTopBar`) | Out of scope here, needs its own SPEC |
+Build the bundle from `release/1.0.0`:
 
-Recommended order: B → C → D → E → F. Start each phase on a branch from `develop` (or from the phase A branch if it is not merged yet).
+```
+./gradlew :app:bundleRelease -x uploadCrashlyticsMappingFileRelease
+```
 
----
+Upload `app/build/outputs/mapping/release/mapping.txt` to Firebase by hand (the automatic upload fails on this network because of TLS interception).
 
-## Phase A — DONE (commit `1c96117`)
+## Plan: closed testing, 14 days
 
-- §2.2 Editing a card re-added it to the deck: `CardCreatorDialogRoute` calls `onCardSaved` only in `CardCreatorMode.Create`; `DeckCreatorViewModel.onCardCreated` ignores ids already selected. Test added.
-- §2.3 Double pop: in `NavigationRoute`, the `Route.CardCreator` entry acts on `onCardSaved` / `onDismiss` only while `navigationState.currentRoute == backStackEntry`.
-- §2.4 Double tap while saving: `CardCreatorViewModel` sets `processing = true` before launching and ignores `SaveActivity` / `Cancel` while processing; Cancel and Add are disabled while processing. Test added.
-- **Still open from §2.4:** outside tap or system back while saving pops the entry through `DialogSceneStrategy`, clears the ViewModel before `CloseScreen`, and the created card can show as "Not in today's routine". Fix would need to block dismiss while `processing` (check `DialogProperties` / the strategy with Context7) or save outside `viewModelScope`.
-- Reviewer note: no test covers Edit mode skipping `onCardSaved` (it lives in a composable).
+The Play account is personal, so production access needs a closed test with **at least 12 testers opted in for 14 continuous days**, and the production access form asks how testing went and what changed with the feedback. A test with no activity is the usual reason for a rejection.
 
----
+So the backlog below is **deliberately held back for the testing period**: ship it as small tester updates (1.0.1, 1.0.2…, each with a higher `versionCode`) spread over the 14 days, mixed with whatever testers report. That keeps the test active and gives real "changes from feedback" to describe in the form.
 
-## Phase B — Accessibility (high)
+How to ship each tester update:
 
-1. **§2.1 TalkBack hides what the user typed.** `core/design-system/.../input/DFTextFieldOutlined.kt` (~l.111) sets `semantics { contentDescription = label }` on the editable field; the content description wins over the editable text, so the typed value is not read and cannot be reviewed by character or word. The visible label is also read twice. Fix: remove the modifier and render the label inside the field's `decorationBox` (as Material3 text fields do); move background, border, min height and padding into that inner box. Put the 16dp horizontal padding inside the box too, so the side strips are tappable. Check on a device with TalkBack.
-2. **§2.7** "Save deck" pill (`feature-deck/.../deckCreator/DeckCreatorRoute.kt`) has no `Role.Button`.
-3. **§4 dialog accessibility** (Routine dialogs): remove the no-op `clickable` on the dialog `Surface`s, label the scrim, restore the accessible label on the minutes field of the time-spent dialog.
-4. **§2.10 (larger, optional, can be its own task):** drag reorder and swipe-to-delete have no TalkBack alternative (custom accessibility actions).
+1. Branch from `develop`, fix, PR to `develop` (normal loop).
+2. When a group of fixes is ready: bump `versionCode` / `versionName` in `app/build.gradle.kts`, bring the changes into `release/1.0.0` (merge `develop`), build the bundle from there and upload it to the closed-testing track.
+3. Write down in the release notes and here what each update changed and which tester feedback it answers. Keep a short log for the production access form.
 
-## Phase C — Gestures and layout (medium)
+Do not start the redesign block 3 (Stats redesign, welcome/hints restyle) during the test unless testers ask for it: it is a larger change with its own SPEC.
 
-1. **§4 Vertical drag over the card does not scroll the screen on short phones.** In `feature-card/.../component/SwipeCard.kt` (import l.6, use l.42) replace `detectDragGestures` with `detectHorizontalDragGestures`; make sure the swipe feedback uses only the X axis. This edit was denied twice by the permission classifier in an earlier session: it needs explicit approval.
-2. **§4** Long card names and the "Next · name" label have no `maxLines` (add ellipsis).
-3. **§4** "All done" does not scroll on very short or landscape screens.
-4. **§2.9** Deck editor header, name field and section header do not scroll: a very long deck name or the keyboard in landscape can squeeze the list or clip the empty state. Move them into the scrolling content.
-5. **§2.8** Card dialog insets: with `decorFitsSystemWindows = false` only `imePadding()` is applied; in landscape or at font scale 2.0 it can draw under the system bars. Consider `safeDrawingPadding()`; test landscape with the keyboard open.
-6. **§4** Literal dp values in several Routine components instead of design tokens.
+## Backlog for the testing period (priority order)
 
-## Phase D — Texts (low, mechanical)
+### 1. Short screens (found while taking the store screenshots)
 
-1. **§2.5** `values-fr`: "Description (facultatif)" → "Description (facultative)"; "ex. …" is inconsistent with the other French hints ("Ex : …").
-2. **§2.6** `update_deck` is "Update deck" in English but "Edit" in es/fr/de. Align the wording in all four languages.
-3. **§3** Delete unused feature-deck strings that predate the redesign: `energy_deck`, `energy_low`, `energy_medium`, `energy_high`, `default_deck_default` (all four languages; grep first to confirm no references).
-4. **§3** es/fr "Activa" / "Active" are feminine (agree with "rutina" / "routine") while the card is a "mazo" / "deck". Kept on purpose; revisit only if it reads wrong.
+At 1080×1920 / 420 dpi (731 dp tall) the app gets cramped. `SPEC.md` asks for scroll under 640 dp only, so these are visible on common 16:9 phones:
 
-## Phase E — Routine behaviour (medium, product decision first)
+- **Routine:** the card shrinks so "Next · name" and the footer hint disappear, and the streak pill almost touches the "ACTIVITY" label (`feature-card/.../component/Cards.kt`).
+- **Stats does not scroll:** the Min/Max legend ends under the navigation bar (`feature-stats/.../StatsRoute.kt`, `HeatmapCalendar.kt`).
+- **Deck editor:** the "New card" FAB covers the last row until the list scrolls; check the bottom padding leaves room for the FAB (and "Save deck" in Create mode).
 
-1. **§4 `streakDays` is never wired from `CardRoute`** (param in `feature-card/.../component/Cards.kt` l.107), so the pill always says "No streak" (pre-existing). Needs a rule in `SPEC.md` for how a streak is computed (new use case over `CardHistoryEntity`) before coding.
-2. **§4** The Routine date and today's minutes do not roll over at midnight (recompute using the `Clock` in `:core:domain`).
-3. **§2.10** Text typed in the card dialog does not survive process death (no `SavedStateHandle`).
-4. **§3** `StatsViewModel` lists a card once per deck that contains it (existing behaviour); its activity order now follows routine order. Decide if that is acceptable.
+Verify at 1080×1920 and 360×640 (`adb shell wm size`, reset with `wm size reset`) and at font scale 1.3 / 2.0.
 
-## Phase F — Device verification and housekeeping
+### 2. Device verification still owed (old phase F)
 
-1. **§3 / §4 not verified on a device:** TalkBack announcement of the Active / Start pills (Start is exposed as a radio button, "not selected"); the activate-deck tooltip (already marked seen on the test emulator, clear app data to see it); the time-spent dialog with the keyboard open. The Active pill shows no keyboard focus highlight on purpose.
-2. **§5 Final pass on small phones:** 360×640 and large font scale on every redesigned screen — Routine, Decks, deck editor, card dialog, and Stats once it is redone.
-3. **§6 ktlint:** `./gradlew ktlintCheck` fails on pre-existing violations (composable function naming, package names with underscores, a few file/property names). CI runs `lintDebug`, not ktlint. Suggest relaxing those rules in `.editorconfig` rather than renaming.
-4. **§6** Branch `1.0.0/design-v2` was merged into `develop` (PR #62); the phase A branch `1.0.0/fix-card-editor-bugs` is not pushed.
+- TalkBack: Active / Start pills (Start is exposed as a radio button, "not selected"), typed text in `DFTextFieldOutlined`, the time-spent dialog.
+- The activate-deck tooltip (clear app data to see it), the time-spent dialog with the keyboard open.
+- 360×640 and large font scale on Routine, Decks, deck editor, card dialog and Stats.
+- Landscape with the keyboard open in the card dialog (`decorFitsSystemWindows = false`, only `imePadding()`).
 
----
+### 3. Known small bugs
 
-## Not a fix: redesign block 3 (own SPEC and plan)
+- **Card dialog dismissed while saving** (old §2.4): an outside tap or system back while `processing` pops the entry through `DialogSceneStrategy`, clears the ViewModel before `CloseScreen`, and the new card can show as "Not in today's routine". Fix: block dismiss while processing (check `DialogProperties` / the strategy with Context7) or save outside `viewModelScope`.
+- **Edit mode skips `onCardSaved`** has no test (it lives in a composable).
 
-Never started. Boards `Stats` / `Stats-dark` in the mock.
+### 4. Housekeeping (low)
 
-- **Stats:** own header, activity selector, two new summaries ("Active days", "Time this month"), new calendar and legend, vertical scroll on small screens, keep the day-tap detail. `SPEC.md` "Stats" is not updated for it.
-- **Welcome dialog and hint tooltips:** restyle with the app icon (option D); texts "New deck" / "New card" already updated. `SPEC.md` says the welcome title and body are centred: update it if the restyle changes that.
-- **Top bar leftovers:** once Stats has its own header, `DFTopBar` has no users. Remove it, the `DeckCreator` / `CardCreator` branches of `Route.titleRes()` and the `nav_title_*` strings in all four languages (already unreachable today).
+- `DataError.Network.*` in `:domain` and its mapping in `core/presentation/.../errorMappers.kt` have no producer since Ktor was removed. Remove or keep for a future network feature.
+- `.claude/skills/android-data-layer`, `android-error-handling`, `android-module-structure`, `android-di-koin` still describe Ktor and `safeNetworkCall`. Generic skills; update only if they mislead future agents.
+- Literal dp values in some Routine components instead of design tokens (old phase C item 6).
+- es/fr "Activa" / "Active" are feminine while the card is a "mazo" / "deck". Kept on purpose; revisit if testers find it odd.
 
-## Verification checklist (every phase)
+## Not for the testing period: redesign block 3 (own SPEC and plan)
 
-- `./gradlew test`, `./gradlew assembleDebug`, `./gradlew lintDebug` — all must succeed in the session before commit.
-- Manual on the emulator for the screens touched; TalkBack for Phase B.
+Boards `Stats` / `Stats-dark` in the mock "DeckFlow redesign" (artifact `bc98e5ce-777e-4bc7-85b0-7f345d3785a2`).
+
+- **Stats:** own header, activity selector, "Active days" and "Time this month" summaries, new calendar and legend, vertical scroll, keep the day-tap detail. Update `SPEC.md` "Stats" first.
+- **Welcome dialog and hint tooltips:** restyle with the app icon. `SPEC.md` says the welcome title and body are centred: update it if the restyle changes that.
+- **Top bar leftovers:** once Stats has its own header, remove `DFTopBar`, the `DeckCreator` / `CardCreator` branches of `Route.titleRes()` and the `nav_title_*` strings in all four languages.
+
+## Verification checklist (every change)
+
+- `./gradlew assembleDebug testDebugUnitTest lintDebug ktlintCheck` must succeed in the session before commit. On low memory run them separately.
+- Manual check on the emulator for the screens touched; for tester builds, install the signed release (`:app:assembleRelease`) and smoke-test it.
