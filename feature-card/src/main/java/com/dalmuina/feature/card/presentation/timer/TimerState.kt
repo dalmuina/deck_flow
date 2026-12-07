@@ -16,4 +16,12 @@ data class TimerState(
         if (totalMillis <= 0L || isOvertime || remainingMillis <= 0L) return 0f
         return (remainingMillis.toFloat() / totalMillis).coerceIn(0f, 1f)
     }
+
+    /** Millis shown on the timer: the remaining time rounded up to the second, or the overtime counting up. */
+    fun displayMillis(): Long =
+        when {
+            isOvertime -> elapsedMillis - totalMillis
+            isRunning || remainingMillis < totalMillis -> remainingMillis.roundUpToSecond()
+            else -> totalMillis
+        }
 }

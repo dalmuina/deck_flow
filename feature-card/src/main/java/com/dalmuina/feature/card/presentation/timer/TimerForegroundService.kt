@@ -77,7 +77,7 @@ class TimerForegroundService : Service() {
         }
 
         createNotificationChannel()
-        val initialText = (initialEndTimeMillis - System.currentTimeMillis()).coerceAtLeast(0L).toTimerText()
+        val initialText = (initialEndTimeMillis - System.currentTimeMillis()).coerceAtLeast(0L).roundUpToSecond().toTimerText()
         startForeground(NOTIFICATION_ID, buildNotification(isRunning = true, timeText = initialText, cardName))
 
         watchJob?.cancel()
@@ -110,7 +110,7 @@ class TimerForegroundService : Service() {
             if (state.isRunning && endTimeMillis != null) {
                 serviceScope.launch { tickWhileRunning(endTimeMillis, cardName) }
             } else {
-                notify(buildNotification(isRunning = false, timeText = state.remainingMillis.toTimerText(), cardName))
+                notify(buildNotification(isRunning = false, timeText = state.remainingMillis.roundUpToSecond().toTimerText(), cardName))
                 null
             }
     }
@@ -125,14 +125,14 @@ class TimerForegroundService : Service() {
 
             val timeText =
                 if (remaining > 0) {
-                    remaining.toTimerText()
+                    remaining.roundUpToSecond().toTimerText()
                 } else {
                     "+${(-remaining).toTimerText()}"
                 }
 
             notify(buildNotification(isRunning = true, timeText = timeText, cardName))
 
-            val nextTick = if (remaining > 0) remaining % 1000 else 1000L
+            val nextTick = if (remaining > 0) remaining % 1000 else 1000 - (-remaining % 1000)
             delay(if (nextTick > 0L) nextTick else 1000L)
         }
     }
