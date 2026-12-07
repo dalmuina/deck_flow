@@ -84,7 +84,9 @@ class TimerNotificationActionReceiver :
     private suspend fun handleComplete(context: Context) {
         val persisted = currentPersistedState() ?: return
         val cardId = persisted.cardId ?: return
-        val spentMillis = if (persisted.elapsedMillis > 0L) persisted.elapsedMillis else persisted.totalMillis
+        // A running timer has not saved its elapsed time since it was last resumed.
+        val elapsedMillis = persisted.pausedAt(System.currentTimeMillis()).elapsedMillis
+        val spentMillis = if (elapsedMillis > 0L) elapsedMillis else persisted.totalMillis
 
         completeCardUseCase(cardId, spentMillis)
         saveTimerStateUseCase(PersistedTimerState())

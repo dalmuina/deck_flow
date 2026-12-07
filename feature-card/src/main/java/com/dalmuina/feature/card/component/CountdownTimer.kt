@@ -58,12 +58,7 @@ fun ColumnScope.CountdownTimer(
     onPlay: (Boolean) -> Unit,
     onReset: () -> Unit,
 ) {
-    val displayMillis =
-        when {
-            state.isOvertime -> state.elapsedMillis - state.totalMillis
-            state.isRunning || state.remainingMillis < state.totalMillis -> state.remainingMillis
-            else -> state.totalMillis
-        }
+    val displayMillis = state.displayMillis()
     val fraction = state.ringFraction()
     val isPlaying = state.isRunning
     val colors = DeckFlowTheme.colors
@@ -140,10 +135,7 @@ fun ColumnScope.CountdownTimer(
             }
         }
         Surface(
-            onClick = {
-                onPlay(false)
-                onReset()
-            },
+            onClick = onReset,
             modifier = Modifier.size(ResetButtonSize),
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surface,

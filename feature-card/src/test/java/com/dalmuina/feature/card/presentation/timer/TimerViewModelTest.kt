@@ -10,7 +10,9 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -224,6 +226,32 @@ class TimerViewModelTest {
             runCurrent()
 
             viewModel.timerState.value.totalMillis shouldBe 20_000L
+            viewModel.isLoaded.value shouldBe true
+        }
+
+    @Test
+    fun `when a reset happens while a sync is reading then the stale read does not overwrite it`() =
+        runTest {
+            every { robot.observeTimerStateUseCase() } returns flowOf(DFResult.Success(PersistedTimerState()))
+            viewModel = robot.build()
+            runCurrent()
+
+            val readGate = CompletableDeferred<Unit>()
+            every { robot.observeTimerStateUseCase() } returns
+                flow {
+                    readGate.await()
+                    emit(DFResult.Success(PersistedTimerState()))
+                }
+            viewModel.process(TimerIntent.Sync)
+            runCurrent()
+
+            viewModel.process(TimerIntent.Reset(durationMillis = 900_000L, cardId = 5))
+            runCurrent()
+            readGate.complete(Unit)
+            runCurrent()
+
+            viewModel.timerState.value.totalMillis shouldBe 900_000L
+            viewModel.timerState.value.cardId shouldBe 5
             viewModel.isLoaded.value shouldBe true
         }
 }
