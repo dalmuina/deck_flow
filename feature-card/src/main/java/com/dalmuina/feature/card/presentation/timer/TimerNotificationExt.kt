@@ -17,6 +17,11 @@ fun Long.toTimerText(): String {
     }
 }
 
+private const val MILLIS_PER_SECOND = 1000L
+
+/** Rounds up to the whole second, so a countdown shows its full duration until a second has passed. */
+fun Long.roundUpToSecond(): Long = (this + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND * MILLIS_PER_SECOND
+
 fun Service.updateTimerNotification(
     remainingMillis: Long,
     notificationId: Int,

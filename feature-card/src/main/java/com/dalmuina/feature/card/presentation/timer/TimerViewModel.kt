@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
+private const val MILLIS_PER_SECOND = 1000L
+
 class TimerViewModel(
     private val observeTimerStateUseCase: ObserveTimerStateUseCase,
     private val saveTimerStateUseCase: SaveTimerStateUseCase,
@@ -28,6 +30,9 @@ class TimerViewModel(
     private var timerJob: Job? = null
     private var endTime: Long? = null
     private var currentCardId: Int? = null
+
+    // Bumped by every local action, so a sync that started before it does not overwrite it with a stale read.
+    private var localChanges = 0
 
     init {
         syncFromPersisted()
@@ -45,8 +50,14 @@ class TimerViewModel(
     }
 
     private fun syncFromPersisted() {
+        val changesAtStart = localChanges
         viewModelScope.launch {
-            when (val persistedResult = observeTimerStateUseCase().firstOrNull()) {
+            val persistedResult = observeTimerStateUseCase().firstOrNull()
+            if (localChanges != changesAtStart) {
+                _isLoaded.value = true
+                return@launch
+            }
+            when (persistedResult) {
                 null -> {
                     _isLoaded.value = true
                     return@launch
@@ -112,6 +123,7 @@ class TimerViewModel(
         durationMillis: Long,
         cardId: Int,
     ) {
+        localChanges++
         timerJob?.cancel()
         val now = System.currentTimeMillis()
         endTime = now + durationMillis
@@ -145,6 +157,7 @@ class TimerViewModel(
         if (_timerState.value.isRunning) return
         if (_timerState.value.totalMillis == 0L) return
 
+        localChanges++
         timerJob?.cancel()
 
         val elapsed = _timerState.value.elapsedMillis
@@ -168,6 +181,7 @@ class TimerViewModel(
     }
 
     private fun pause() {
+        localChanges++
         timerJob?.cancel()
         timerJob = null
 
@@ -208,6 +222,7 @@ class TimerViewModel(
         durationMillis: Long,
         cardId: Int,
     ) {
+        localChanges++
         timerJob?.cancel()
         timerJob = null
         endTime = null
@@ -236,6 +251,7 @@ class TimerViewModel(
     }
 
     private fun clear() {
+        localChanges++
         timerJob?.cancel()
         timerJob = null
         endTime = null
@@ -267,7 +283,7 @@ class TimerViewModel(
                         )
                     }
 
-                    delay(1000)
+                    delay(MILLIS_PER_SECOND - elapsed % MILLIS_PER_SECOND)
                 }
             }
     }
