@@ -49,7 +49,7 @@ class StatsViewModel(
         ) { result, selectedCardId ->
             when (result) {
                 is DFResult.Success -> {
-                    val allCards = result.data.flatMap { it.cards }
+                    val allCards = result.data.flatMap { it.cards }.distinctBy { it.id }
                     val activityOptions = allCards.map { it.toUi() }
 
                     val effectiveCardId =
