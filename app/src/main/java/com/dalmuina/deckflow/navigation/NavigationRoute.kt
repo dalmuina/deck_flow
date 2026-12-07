@@ -87,7 +87,7 @@ fun NavigationRoute(
 
     val resolvedStartRoute = startRoute
     if (resolvedStartRoute == null) {
-        DFLoadingCircular()
+        DFLoadingCircular(modifier = Modifier.fillMaxSize())
         return
     }
 
