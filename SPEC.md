@@ -118,7 +118,7 @@ Modal dialog to create or edit an individual card, shown over the deck editor. T
 
 ### Stats — `Route.Stats` → `StatsRoute`
 
-Shows a **monthly heatmap** (GitHub contribution graph style) with the activity history for a selected card. The user can navigate between months and filter by card. Data comes from `CardHistoryEntity`. A card that belongs to several decks appears once per deck in the card filter; this is accepted behaviour, and the filter follows routine order.
+Shows a **monthly heatmap** (GitHub contribution graph style) with the activity history for a selected card. The user can navigate between months and filter by card. Data comes from `CardHistoryEntity`. Each card appears once in the card filter, even if it belongs to several decks, at the position of its first appearance (routine order). Its heatmap adds up the activity whichever deck it was done with.
 
 **MVI**
 
