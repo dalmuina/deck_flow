@@ -7,7 +7,7 @@
     <string name="deck_active">Active</string>
     <string name="deck_start">Démarrer</string>
     <string name="deck_start_for">Démarrer %1$s</string>
-    <string name="deck_edit">Mettre à jour le deck</string>
+    <string name="deck_edit">Modifier le deck</string>
     <string name="deck_input_name_hint">Ex : Routine du matin</string>
     <string name="deck_name_label">Nom du deck</string>
     <string name="save_deck">Enregistrer le deck</string>

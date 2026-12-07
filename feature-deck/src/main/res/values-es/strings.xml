@@ -7,7 +7,7 @@
     <string name="deck_active">Activa</string>
     <string name="deck_start">Iniciar</string>
     <string name="deck_start_for">Iniciar %1$s</string>
-    <string name="deck_edit">Actualizar mazo</string>
+    <string name="deck_edit">Editar mazo</string>
     <string name="deck_input_name_hint">Ej: Rutina matutina</string>
     <string name="deck_name_label">Nombre del mazo</string>
     <string name="save_deck">Guardar mazo</string>
