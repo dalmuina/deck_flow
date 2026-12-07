@@ -58,6 +58,9 @@ interface DFDeckDao {
     @Query("SELECT * FROM decks")
     fun getAllDecksWithCards(): Flow<List<DeckWithCards>>
 
+    @Query("SELECT * FROM deck_card_cross_ref")
+    fun getAllCrossRefs(): Flow<List<DeckCardCrossEntity>>
+
     @Query(
         """
     UPDATE decks
@@ -114,6 +117,7 @@ SELECT
     c.id,
     c.name,
     c.duration,
+    c.description,
     p.completedAt,
     p.postponeAt AS postponedAt,
     x.`order`

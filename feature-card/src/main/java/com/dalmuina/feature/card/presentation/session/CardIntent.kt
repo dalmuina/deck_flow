@@ -22,4 +22,8 @@ sealed interface CardIntent {
     data object ConfirmCompletion : CardIntent
 
     data object DismissCompletion : CardIntent
+
+    data object DismissSwipeHint : CardIntent
+
+    data object SkipOnboarding : CardIntent
 }

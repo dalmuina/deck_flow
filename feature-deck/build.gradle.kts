@@ -4,6 +4,8 @@ import org.gradle.kotlin.dsl.configure
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
+    // DeckCreatorMode / CardCreatorMode are @Serializable: they travel inside navigation routes.
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ktlint)
 }
 

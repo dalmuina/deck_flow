@@ -9,6 +9,7 @@ data class DeckUi(
     val name: String,
     val cardCount: Int,
     val isSelected: Boolean,
+    val activityNames: List<String>,
 )
 
 fun DeckDomain.toUi(): DeckUi =
@@ -17,4 +18,5 @@ fun DeckDomain.toUi(): DeckUi =
         name = name,
         cardCount = cards.size,
         isSelected = false,
+        activityNames = cards.map { it.name },
     )

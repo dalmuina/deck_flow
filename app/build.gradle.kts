@@ -54,6 +54,10 @@ extensions.configure<ApplicationExtension> {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -85,6 +89,15 @@ extensions.configure<ApplicationExtension> {
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
+    }
+
+    // Generates the LocaleConfig so the app shows up in per-app language settings.
+    androidResources {
+        generateLocaleConfig = true
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
 }
 
@@ -135,4 +148,9 @@ dependencies {
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotest.assertions)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
 }

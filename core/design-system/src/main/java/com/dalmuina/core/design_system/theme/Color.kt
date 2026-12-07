@@ -2,52 +2,44 @@ package com.dalmuina.core.design_system.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Background & Surfaces
-// ─── BACKGROUND ──────────────────────────────────────────
-val BackgroundDark = Color(0xFF120A1F)
-val BackgroundLight = Color(0xFFF7F3FF)
+// DeckFlow redesign palette (light)
+val LightBackground = Color(0xFFF3F5F0)
+val LightSurface = Color(0xFFFFFFFF)
+val LightSurfaceVariant = Color(0xFFE7ECE6)
+val LightOnSurface = Color(0xFF1F2A24)
+val LightOnSurfaceVariant = Color(0xFF56635B)
+val LightPrimary = Color(0xFF1A7049)
+val LightOnPrimary = Color(0xFFFFFFFF)
+val LightPrimaryContainer = Color(0xFFD3F0E1)
+val LightCard = Color(0xFFDDF3E7)
+val LightCardBorder = Color(0xFFBCE3CD)
+val LightVivid = Color(0xFF2DB87A)
+val LightOnVivid = Color(0xFF0B2318)
+val LightWarm = Color(0xFFA0520F)
+val LightWarmContainer = Color(0xFFFCE6CF)
+val LightWarmVivid = Color(0xFFF29A45)
+val LightOnWarmVivid = Color(0xFF2E1605)
+val LightOutline = Color(0xFFDCE2DA)
 
-val SurfaceDark = Color(0xFF1F1330)
-val SurfaceLight = Color(0xFFFCFAFF)
+// DeckFlow redesign palette (dark)
+val DarkBackground = Color(0xFF121816)
+val DarkSurface = Color(0xFF1A2320)
+val DarkSurfaceVariant = Color(0xFF233029)
+val DarkOnSurface = Color(0xFFE6F0EA)
+val DarkOnSurfaceVariant = Color(0xFF9DB0A5)
+val DarkPrimary = Color(0xFF5FD39B)
+val DarkOnPrimary = Color(0xFF06210F)
+val DarkPrimaryContainer = Color(0xFF163A2A)
+val DarkCard = Color(0xFF173026)
+val DarkCardBorder = Color(0xFF23493A)
+val DarkVivid = Color(0xFF3CC786)
+val DarkOnVivid = Color(0xFF06210F)
+val DarkWarm = Color(0xFFF4AE6B)
+val DarkWarmContainer = Color(0xFF3D2918)
+val DarkWarmVivid = Color(0xFFE8913F)
+val DarkOnWarmVivid = Color(0xFF2A1405)
+val DarkOutline = Color(0xFF2A3832)
 
-val SurfaceContainerDark = Color(0xFF2D1F47)
-val SurfaceContainerLight = Color(0xFFF1E9FF)
-
-val BorderDark = Color(0xFF2A2A3E)
-val BorderLight = Color(0xFFE4D4FF)
-
-// ─── THEME ───────────────────────────────────────────────
-val PrimaryDark = Color(0xFFC4B5FD)
-val PrimaryLight = Color(0xFF7C3AED)
-
-val PrimaryContainerDark = Color(0xFF2A2A4E)
-val PrimaryContainerLight = Color(0xFFF3E8FF)
-
-val SecondaryDark = Color(0xFFFB7185)
-val SecondaryLight = Color(0xFFF43F5E)
-
-val SecondaryContainerDark = Color(0xFFE6E8F0)
-val SecondaryContainerLight = Color(0xFFFFE4E9)
-
-val TertiaryDark = Color(0xFFFBBF24)
-val TertiaryLight = Color(0xFFF59E0B)
-
-// ─── SEMÁNTICOS ──────────────────────────────────────────
-val Success = Color(0xFF10B981)
-val SuccessContainer = Color(0xFF064E3B)
-
-val Postpone = Color(0xFFF97316)
-val PostponeContainer = Color(0xFF92400E)
-
-// ─── TEXTO / ON-COLORS ───────────────────────────────────
-val OnBackgroundDark = Color(0xFFE2E8F0)
-val OnBackgroundLight = Color(0xFF1C1C1E)
-
-val OnSurfaceVariantDark = Color(0xFF94A3B8)
-val OnSurfaceVariantLight = Color(0xFF6B5A8E)
-
-val OnPrimaryDark = Color(0xFF1C1C2E)
-val OnPrimaryLight = Color(0xFFFFFFFF)
-
-val OnSecondaryContainerLight = Color(0xFF881337)
-val OnSecondaryContainerDark = Color(0xFF1C1C2E)
+// Stats heat map, level 0..4
+val LightHeat = listOf(Color(0xFFE7ECE6), Color(0xFFC6EBD7), Color(0xFF86D3AC), Color(0xFF3FB27A), Color(0xFF1A7049))
+val DarkHeat = listOf(Color(0xFF233029), Color(0xFF1C4433), Color(0xFF23704C), Color(0xFF38A872), Color(0xFF5FD39B))

@@ -41,7 +41,6 @@ Feature modules never depend on `:data` directly.
 | Database | Room |
 | Preferences | DataStore Preferences |
 | Navigation | Navigation3 |
-| Network | Ktor Client Android |
 | Coroutines | kotlinx-coroutines |
 | Annotations | KSP |
 | Crash reporting | Firebase Crashlytics |

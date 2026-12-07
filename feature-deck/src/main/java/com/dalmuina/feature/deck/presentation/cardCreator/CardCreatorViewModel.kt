@@ -1,11 +1,14 @@
 package com.dalmuina.feature.deck.presentation.cardCreator
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dalmuina.core.presentation.events.UiEvent
 import com.dalmuina.core.presentation.events.UiEventDispatcher
 import com.dalmuina.core.presentation.mappers.toUiText
 import com.dalmuina.domain.model.CardDomain
+import com.dalmuina.domain.model.FIXED_CARD_DURATION_MILLIS
+import com.dalmuina.domain.model.MAX_CARD_DESCRIPTION_LENGTH
 import com.dalmuina.domain.model.onFailure
 import com.dalmuina.domain.model.onSuccess
 import com.dalmuina.domain.usecase.GetCardByIdUseCase
@@ -18,8 +21,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.minutes
 
 class CardCreatorViewModel(
     private val mode: CardCreatorMode,
@@ -27,11 +28,19 @@ class CardCreatorViewModel(
     private val updateCardUseCase: UpdateCardUseCase,
     private val getCardByIdUseCase: GetCardByIdUseCase,
     private val uiEventDispatcher: UiEventDispatcher,
+    private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
+    // Present only when the user typed before the process was killed.
+    private val restoredName: String? = savedStateHandle[KEY_NAME]
+    private val restoredDescription: String? = savedStateHandle[KEY_DESCRIPTION]
+    private val hasRestoredInput = restoredName != null
+
     private val _uiState =
         MutableStateFlow(
             CardCreatorState(
-                loading = mode is CardCreatorMode.Edit,
+                loading = mode is CardCreatorMode.Edit && !hasRestoredInput,
+                name = restoredName.orEmpty(),
+                description = restoredDescription.orEmpty(),
             ),
         )
     val uiState: StateFlow<CardCreatorState> = _uiState.asStateFlow()
@@ -40,25 +49,19 @@ class CardCreatorViewModel(
     val events = _events.asSharedFlow()
 
     init {
-        mode.cardId?.let {
-            loadCard(it)
+        if (!hasRestoredInput) {
+            mode.cardId?.let {
+                loadCard(it)
+            }
         }
     }
 
     fun process(intent: CardCreatorIntent) {
         when (intent) {
             is CardCreatorIntent.NameChanged -> changeName(intent.value)
-            is CardCreatorIntent.TimeChanged ->
-                changeMinutes(intent.value)
-
-            CardCreatorIntent.MoreTime ->
-                adjustMinutes { it + 1 }
-
-            CardCreatorIntent.LessTime ->
-                adjustMinutes { it - 1 }
-
-            is CardCreatorIntent.SaveActivity -> saveCard()
-            CardCreatorIntent.Cancel -> cancel()
+            is CardCreatorIntent.DescriptionChanged -> changeDescription(intent.value)
+            is CardCreatorIntent.SaveActivity -> if (!_uiState.value.processing) saveCard()
+            CardCreatorIntent.Cancel -> if (!_uiState.value.processing) cancel()
         }
     }
 
@@ -75,7 +78,7 @@ class CardCreatorViewModel(
                         copy(
                             loading = false,
                             name = card.name,
-                            duration = card.durationMillis.milliseconds,
+                            description = card.description.orEmpty(),
                         )
                     }
                 }.onFailure { error ->
@@ -97,30 +100,29 @@ class CardCreatorViewModel(
                 name = value,
             )
         }
+        persistInput()
     }
 
-    private fun changeMinutes(raw: String) {
-        val filtered = raw.filter(Char::isDigit)
-        val minutes =
-            if (filtered.isBlank()) {
-                0L
-            } else {
-                filtered.toLongOrNull() ?: 0L
-            }
-        reduce { copy(duration = minutes.minutes) }
-    }
-
-    private fun adjustMinutes(transform: (Long) -> Long) {
+    private fun changeDescription(value: String) {
         reduce {
-            val currentMinutes = duration.inWholeMinutes
-            val newMinutes = transform(currentMinutes).coerceAtLeast(0)
-            copy(duration = newMinutes.minutes)
+            copy(
+                description = value.take(MAX_CARD_DESCRIPTION_LENGTH),
+            )
         }
+        persistInput()
+    }
+
+    // Both fields are saved together so an edited name cannot restore next to a blank description.
+    private fun persistInput() {
+        val state = _uiState.value
+        savedStateHandle[KEY_NAME] = state.name
+        savedStateHandle[KEY_DESCRIPTION] = state.description
     }
 
     private fun saveCard() {
+        // Set before launching so a second tap cannot slip in before the coroutine starts.
+        reduce { copy(processing = true) }
         viewModelScope.launch {
-            reduce { copy(processing = true) }
             val card = buildCard()
             val result =
                 when (mode) {
@@ -147,13 +149,14 @@ class CardCreatorViewModel(
         return CardDomain(
             id = mode.cardId ?: 0,
             name = state.name,
-            durationMillis = state.duration.inWholeMilliseconds,
+            durationMillis = FIXED_CARD_DURATION_MILLIS,
+            description = state.description.ifBlank { null },
         )
     }
 
     private fun cancel() {
+        reduce { copy(processing = true) }
         viewModelScope.launch {
-            reduce { copy(processing = true) }
             _events.emit(CardCreatorEvent.CloseScreen(null))
         }
     }
@@ -164,3 +167,6 @@ class CardCreatorViewModel(
         }
     }
 }
+
+private const val KEY_NAME = "card_creator_name"
+private const val KEY_DESCRIPTION = "card_creator_description"

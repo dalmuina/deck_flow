@@ -1,10 +1,10 @@
 <resources>
-    <string name="app_name">DeckFlow</string>
+    <string name="app_name">Just 15 minutes</string>
     <string name="home_page">Routine</string>
-    <string name="config_page">Desks</string>
+    <string name="config_page">Decks</string>
 
-    <string name="create_deck_action">Create Deck</string>
-    <string name="create_card_action">Create Card</string>
+    <string name="create_deck_action">New deck</string>
+    <string name="create_card_action">New card</string>
     <string name="select_deck_action">Select Deck</string>
 
     <string name="nav_title_cards">Cards</string>
@@ -15,4 +15,12 @@
     <string name="nav_title_deck_update">Update Deck</string>
     <string name="nav_title_card_create">Create Card</string>
     <string name="nav_title_card_update">Update Card</string>
+    <string name="onboarding_welcome_title">Welcome to Just 15 minutes</string>
+    <string name="onboarding_welcome_body">This app lets you build a deck with your routine of activities. Each task gets a 15-minute timer, but how much effort you put in is up to you. Let\'s take a look!</string>
+    <string name="onboarding_start">Show me around</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="hint_create_deck_title">Create your first deck</string>
+    <string name="hint_create_deck_body">Start here: tap New deck and give your routine a name.</string>
+    <string name="hint_create_card_title">Add your activities</string>
+    <string name="hint_create_card_body">Each card is one activity of your routine. Tap New card to add it; the deck saves automatically.</string>
 </resources>

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">DeckFlow</string>
+    <string name="app_name">Just 15 minutes</string>
     <string name="home_page">Rutina</string>
     <string name="config_page">Mazos</string>
 
-    <string name="create_deck_action">Crear mazo</string>
-    <string name="create_card_action">Crear tarjeta</string>
+    <string name="create_deck_action">Nuevo mazo</string>
+    <string name="create_card_action">Nueva tarjeta</string>
     <string name="select_deck_action">Seleccionar mazo</string>
 
     <string name="nav_title_cards">Tarjetas</string>
@@ -16,4 +16,12 @@
     <string name="nav_title_deck_update">Actualizar mazo</string>
     <string name="nav_title_card_create">Crear tarjeta</string>
     <string name="nav_title_card_update">Actualizar tarjeta</string>
+    <string name="onboarding_welcome_title">Bienvenido a Just 15 minutes</string>
+    <string name="onboarding_welcome_body">Nuestra app te permitirá crear un mazo con tu rutina de actividades. Cada tarea tendrá un temporizador de 15 minutos, pero cuánto te esfuerces depende de ti. ¡Echemos un vistazo!</string>
+    <string name="onboarding_start">Enséñame</string>
+    <string name="onboarding_skip">Omitir</string>
+    <string name="hint_create_deck_title">Crea tu primer mazo</string>
+    <string name="hint_create_deck_body">Empieza aquí: toca Nuevo mazo y ponle nombre a tu rutina.</string>
+    <string name="hint_create_card_title">Añade tus actividades</string>
+    <string name="hint_create_card_body">Cada tarjeta es una actividad de tu rutina. Toca Nueva tarjeta para añadirla; el mazo se guarda automáticamente.</string>
 </resources>

@@ -14,8 +14,18 @@ import com.dalmuina.domain.model.asEmptyResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlin.coroutines.cancellation.CancellationException
+
+/** Cards come from a junction table with no guaranteed order; sort them by their routine position. */
+private fun DeckDomain.inRoutineOrder(orderByDeckAndCard: Map<Pair<Int, Int>, Int>): DeckDomain {
+    val deckId = id
+    return copy(
+        cards =
+            cards
+                .map { card -> card.copy(order = orderByDeckAndCard[deckId to card.id]) }
+                .sortedBy { it.order ?: Int.MAX_VALUE },
+    )
+}
 
 class RoomDeckDataSource(
     private val dao: DFDeckDao,
@@ -41,15 +51,18 @@ class RoomDeckDataSource(
         }.asEmptyResult()
 
     override fun getAllDecksWithCards(): Flow<DFResult<List<DeckDomain>, DataError>> =
-        dao
-            .getAllDecksWithCards()
-            .map { entities ->
-                DFResult.Success(entities.map { it.toDomain() })
-                    as DFResult<List<DeckDomain>, DataError>
-            }.catch { e ->
-                if (e is CancellationException) throw e
-                emit(DFResult.Error(DataError.Local.Unknown(e)))
-            }
+        combine(
+            dao.getAllDecksWithCards(),
+            dao.getAllCrossRefs(),
+        ) { entities, crossRefs ->
+            val orderByDeckAndCard = crossRefs.associate { (it.deckId to it.cardId) to it.order }
+            DFResult.Success(
+                entities.map { entity -> entity.toDomain().inRoutineOrder(orderByDeckAndCard) },
+            ) as DFResult<List<DeckDomain>, DataError>
+        }.catch { e ->
+            if (e is CancellationException) throw e
+            emit(DFResult.Error(DataError.Local.Unknown(e)))
+        }
 
     override fun getDeckWithCardsById(deckId: Int): Flow<DFResult<DeckDomain, DataError>> =
         combine(

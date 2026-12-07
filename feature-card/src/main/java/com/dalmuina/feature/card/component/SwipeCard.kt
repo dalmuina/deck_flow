@@ -3,7 +3,7 @@ package com.dalmuina.feature.card.component
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -18,6 +18,9 @@ import com.dalmuina.feature.card.model.SwipeDirection
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
+/** Horizontal drag distance, in px, that commits a swipe. */
+const val SWIPE_THRESHOLD_PX = 300f
+
 @Composable
 fun SwipeCard(
     modifier: Modifier = Modifier,
@@ -27,7 +30,6 @@ fun SwipeCard(
 ) {
     val scope = rememberCoroutineScope()
     val offsetX = remember { Animatable(0f) }
-    val threshold = 300f
 
     Box(
         modifier =
@@ -37,32 +39,34 @@ fun SwipeCard(
                 .graphicsLayer {
                     rotationZ = offsetX.value / 60
                 }.pointerInput(Unit) {
-                    detectDragGestures(
-                        onDrag = { change, dragAmount ->
+                    detectHorizontalDragGestures(
+                        onHorizontalDrag = { change, dragAmount ->
                             change.consume()
 
                             scope.launch {
-                                val newOffset = offsetX.value + dragAmount.x
+                                val newOffset = offsetX.value + dragAmount
                                 offsetX.snapTo(newOffset)
                                 onDragProgress(newOffset)
                             }
                         },
                         onDragEnd = {
                             scope.launch {
-                                if (offsetX.value > threshold) {
+                                if (offsetX.value > SWIPE_THRESHOLD_PX) {
                                     offsetX.animateTo(
                                         targetValue = 1000f,
                                         animationSpec = tween(300),
+                                        block = { onDragProgress(value) },
                                     )
 
                                     onSwiped(SwipeDirection.RIGHT)
 
                                     offsetX.snapTo(0f)
                                     onDragProgress(0f)
-                                } else if (offsetX.value < -threshold) {
+                                } else if (offsetX.value < -SWIPE_THRESHOLD_PX) {
                                     offsetX.animateTo(
                                         targetValue = -1000f,
                                         animationSpec = tween(300),
+                                        block = { onDragProgress(value) },
                                     )
 
                                     onSwiped(SwipeDirection.LEFT)
@@ -73,10 +77,22 @@ fun SwipeCard(
                                     offsetX.animateTo(
                                         targetValue = 0f,
                                         animationSpec = spring(),
+                                        block = { onDragProgress(value) },
                                     )
 
                                     onDragProgress(0f)
                                 }
+                            }
+                        },
+                        onDragCancel = {
+                            scope.launch {
+                                offsetX.animateTo(
+                                    targetValue = 0f,
+                                    animationSpec = spring(),
+                                    block = { onDragProgress(value) },
+                                )
+
+                                onDragProgress(0f)
                             }
                         },
                     )

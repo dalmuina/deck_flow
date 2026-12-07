@@ -8,14 +8,20 @@ import com.dalmuina.domain.usecase.GetAllCardsUseCase
 import com.dalmuina.domain.usecase.GetAllDecksUseCase
 import com.dalmuina.domain.usecase.GetCardByIdUseCase
 import com.dalmuina.domain.usecase.GetCardStatsUseCase
+import com.dalmuina.domain.usecase.GetCardStreakUseCase
 import com.dalmuina.domain.usecase.GetDeckByIdUseCase
 import com.dalmuina.domain.usecase.GetSelectedDeckUseCase
+import com.dalmuina.domain.usecase.GetTodayDeckStatsUseCase
+import com.dalmuina.domain.usecase.MarkHintSeenUseCase
+import com.dalmuina.domain.usecase.ObserveCurrentDayUseCase
+import com.dalmuina.domain.usecase.ObserveHintSeenUseCase
 import com.dalmuina.domain.usecase.ObserveTimerStateUseCase
 import com.dalmuina.domain.usecase.PostponeCardUseCase
 import com.dalmuina.domain.usecase.SaveCardUseCase
 import com.dalmuina.domain.usecase.SaveTimerStateUseCase
 import com.dalmuina.domain.usecase.SetDeckCardsUseCase
 import com.dalmuina.domain.usecase.SetSelectedDeckUseCase
+import com.dalmuina.domain.usecase.SkipOnboardingUseCase
 import com.dalmuina.domain.usecase.UpdateCardUseCase
 import com.dalmuina.domain.usecase.UpdateDeckNameUseCase
 import kotlinx.coroutines.CoroutineDispatcher
@@ -147,6 +153,46 @@ val domainModule =
         factory {
             GetCardStatsUseCase(
                 repository = get(),
+            )
+        }
+
+        factory {
+            GetCardStreakUseCase(
+                repository = get(),
+                clock = get(),
+            )
+        }
+
+        factory {
+            GetTodayDeckStatsUseCase(
+                repository = get(),
+                clock = get(),
+            )
+        }
+
+        factory {
+            ObserveCurrentDayUseCase(
+                clock = get(),
+            )
+        }
+
+        factory {
+            ObserveHintSeenUseCase(
+                dataSource = get(),
+            )
+        }
+
+        factory {
+            MarkHintSeenUseCase(
+                repository = get(),
+                dispatcher = get(named("IO")),
+            )
+        }
+
+        factory {
+            SkipOnboardingUseCase(
+                repository = get(),
+                dispatcher = get(named("IO")),
             )
         }
     }

@@ -280,4 +280,43 @@ class RoomCardDatasourceTest {
         }
 
     // endregion
+
+    // region getDailyStatsForDeck
+
+    @Test
+    fun `getDailyStatsForDeck emits Success with mapped stats on happy path`() =
+        runTest {
+            val statsEntity = DailyStatsEntity(dayStart = 1000L, totalSpentMillis = 5000L, completedCount = 2)
+            val expectedDomain = DailyStatsDomain(dayStart = 1000L, totalSpentMillis = 5000L, completedCount = 2)
+            every { dao.getDailyStatsForDeck(any(), any(), any()) } returns flowOf(listOf(statsEntity))
+
+            datasource.getDailyStatsForDeck(deckId = 1, fromDay = 0L, toDay = 2000L).test {
+                awaitItem() shouldBe DFResult.Success(listOf(expectedDomain))
+                awaitComplete()
+            }
+        }
+
+    @Test
+    fun `getDailyStatsForDeck emits Success with empty list when no stats`() =
+        runTest {
+            every { dao.getDailyStatsForDeck(any(), any(), any()) } returns flowOf(emptyList())
+
+            datasource.getDailyStatsForDeck(deckId = 1, fromDay = 0L, toDay = 2000L).test {
+                awaitItem() shouldBe DFResult.Success(emptyList<DailyStatsDomain>())
+                awaitComplete()
+            }
+        }
+
+    @Test
+    fun `getDailyStatsForDeck emits Unknown error when flow throws`() =
+        runTest {
+            every { dao.getDailyStatsForDeck(any(), any(), any()) } returns flow { throw RuntimeException("DB error") }
+
+            datasource.getDailyStatsForDeck(deckId = 1, fromDay = 0L, toDay = 2000L).test {
+                awaitItem().shouldBeInstanceOf<DFResult.Error<DataError.Local.Unknown>>()
+                awaitComplete()
+            }
+        }
+
+    // endregion
 }

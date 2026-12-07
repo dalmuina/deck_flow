@@ -2,76 +2,63 @@ package com.dalmuina.feature.card.presentation.session
 
 import android.Manifest
 import android.os.Build
+import android.text.format.DateFormat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ripple
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.dalmuina.core.design_system.component.badge.DFBadgeSwipe
 import com.dalmuina.core.design_system.component.infoState.DFLoadingCircular
 import com.dalmuina.core.design_system.component.infoState.EmptyState
+import com.dalmuina.core.design_system.component.tooltip.DFHintTooltip
 import com.dalmuina.core.design_system.preview.DFPreview
 import com.dalmuina.core.design_system.theme.DeckFlowTheme
-import com.dalmuina.core.design_system.theme.PostponeContainer
-import com.dalmuina.core.design_system.theme.SecondaryContainerDark
-import com.dalmuina.core.design_system.theme.SuccessContainer
-import com.dalmuina.core.design_system.tokens.Corner
-import com.dalmuina.core.design_system.tokens.Dimen
-import com.dalmuina.core.design_system.tokens.IconSize
 import com.dalmuina.core.design_system.tokens.Spacing
 import com.dalmuina.feature.card.R
-import com.dalmuina.feature.card.component.CardWithTimer
-import com.dalmuina.feature.card.component.CardWithoutTimer
+import com.dalmuina.feature.card.component.ActivityCard
+import com.dalmuina.feature.card.component.AllDoneContent
+import com.dalmuina.feature.card.component.SWIPE_THRESHOLD_PX
 import com.dalmuina.feature.card.component.SwipeCard
+import com.dalmuina.feature.card.component.SwipeHalfCircle
+import com.dalmuina.feature.card.component.UpcomingCard
 import com.dalmuina.feature.card.model.CardUi
 import com.dalmuina.feature.card.model.SwipeDirection
 import com.dalmuina.feature.card.presentation.timer.TimerForegroundService
@@ -79,14 +66,30 @@ import com.dalmuina.feature.card.presentation.timer.TimerIntent
 import com.dalmuina.feature.card.presentation.timer.TimerState
 import com.dalmuina.feature.card.presentation.timer.TimerViewModel
 import org.koin.androidx.compose.koinViewModel
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+
+private val HeaderHorizontalPadding = 24.dp
+private val HeaderTopPadding = 16.dp
+private val HeaderToCardSpacing = 20.dp
+private val ProgressHeight = 4.dp
+private val ProgressCorner = 2.dp
+private val ProgressSpacing = 10.dp
+private val CardAreaHorizontalPadding = 24.dp
+private val StackedCardInset = 44.dp
+private val HalfCircleRadius = 100.dp
+private val FooterSpacing = 12.dp
+private val MinSessionHeight = 640.dp
+private val MinAllDoneHeight = 480.dp
 
 @Composable
 fun CardRoute(
     cardViewModel: CardViewModel = koinViewModel(),
     timerViewModel: TimerViewModel = koinViewModel(),
+    onSeeStats: () -> Unit = {},
 ) {
     val state by cardViewModel.uiState.collectAsStateWithLifecycle()
     val timerState by timerViewModel.timerState.collectAsStateWithLifecycle()
@@ -144,18 +147,22 @@ fun CardRoute(
         onDispose { activity.lifecycle.removeObserver(observer) }
     }
 
-    val prevCardId = remember { mutableStateOf<Int?>(null) }
+    // Taken from the deck, not from `cards`: the session list can be briefly empty while it is being filled.
+    val noCardLeft = !state.isDeckSelected || state.doneCount == state.totalCount
+    val timerCardId = timerState.cardId
 
-    LaunchedEffect(currentCardId, isTimerLoaded) {
-        if (!isTimerLoaded || duration <= 0L || currentCardId == null) return@LaunchedEffect
-        val shouldReset =
-            if (prevCardId.value == null) {
-                timerState.totalMillis != duration
-            } else {
-                prevCardId.value != currentCardId
+    // The timer belongs to one card: reset it when the top card changes, clear it when none is left.
+    LaunchedEffect(currentCardId, isTimerLoaded, state.loading, noCardLeft, timerCardId) {
+        if (!isTimerLoaded || state.loading) return@LaunchedEffect
+        if (currentCardId == null) {
+            if (noCardLeft && (timerCardId != null || timerState.isRunning)) {
+                timerViewModel.process(TimerIntent.Clear)
             }
-        if (shouldReset) timerViewModel.process(TimerIntent.Reset(duration, currentCardId))
-        prevCardId.value = currentCardId
+            return@LaunchedEffect
+        }
+        if (duration > 0L && timerCardId != currentCardId) {
+            timerViewModel.process(TimerIntent.Reset(duration, currentCardId))
+        }
     }
 
     when {
@@ -167,21 +174,31 @@ fun CardRoute(
             EmptyState(text = stringResource(R.string.no_deck_created))
         }
 
-        state.cards.isEmpty() -> {
+        state.cards.isEmpty() && state.totalCount == 0 -> {
             EmptyState(text = stringResource(R.string.no_pending_tasks))
         }
 
         else -> {
             CardScreen(
+                deckName = state.name,
                 cards = state.cards,
                 timerState = timerState,
+                doneCount = state.doneCount,
+                totalCount = state.totalCount,
+                today = state.today,
+                todayMinutes = state.todayMinutes,
+                streakDays = state.streakDays,
                 onSwiped = { direction ->
                     when (direction) {
                         SwipeDirection.RIGHT -> {
                             val elapsed = if (timerState.elapsedMillis > 0L) timerState.elapsedMillis else duration
                             cardViewModel.process(CardIntent.RequestCompleteCard(elapsed))
                         }
-                        SwipeDirection.LEFT -> cardViewModel.process(CardIntent.SwipeTopCard(direction))
+                        SwipeDirection.LEFT -> {
+                            // Postponing the last card leaves none to time; the deck still counts it as pending.
+                            if (state.cards.size == 1) timerViewModel.process(TimerIntent.Clear)
+                            cardViewModel.process(CardIntent.SwipeTopCard(direction))
+                        }
                     }
                 },
                 onPlay = { isPLaying ->
@@ -194,6 +211,10 @@ fun CardRoute(
                 onReset = {
                     currentCardId?.let { timerViewModel.process(TimerIntent.Reset(duration, it)) }
                 },
+                showSwipeHint = state.showSwipeHint,
+                onDismissSwipeHint = { cardViewModel.process(CardIntent.DismissSwipeHint) },
+                onSkipOnboarding = { cardViewModel.process(CardIntent.SkipOnboarding) },
+                onSeeStats = onSeeStats,
             )
         }
     }
@@ -212,219 +233,201 @@ fun CardRoute(
 
 @Composable
 fun CardScreen(
+    deckName: String,
     cards: List<CardUi>,
     timerState: TimerState,
+    doneCount: Int,
+    totalCount: Int,
+    today: LocalDate,
+    todayMinutes: Int,
+    streakDays: Int,
     onSwiped: (SwipeDirection) -> Unit,
     onPlay: (Boolean) -> Unit,
     onReset: () -> Unit,
+    showSwipeHint: Boolean = false,
+    onDismissSwipeHint: () -> Unit = {},
+    onSkipOnboarding: () -> Unit = {},
+    onSeeStats: () -> Unit = {},
 ) {
-    val primary = MaterialTheme.colorScheme.primary
-    val secondary = MaterialTheme.colorScheme.secondary
+    var dragOffsetX by remember { mutableFloatStateOf(0f) }
+    val dragProgress: () -> Float = { (abs(dragOffsetX) / SWIPE_THRESHOLD_PX).coerceIn(0f, 1f) }
 
-    fun brushForDepth(depth: Int): Brush =
-        when (depth % 2) {
-            0 -> Brush.verticalGradient(listOf(primary, secondary))
-            else -> Brush.verticalGradient(listOf(secondary, primary))
-        }
+    val resolveTopCard: (SwipeDirection) -> Unit = { direction ->
+        dragOffsetX = 0f
+        onSwiped(direction)
+    }
 
-    Box(
-        modifier =
-            Modifier
-                .padding(Spacing.l)
-                .fillMaxSize(),
-    ) {
-        var dragOffsetX by remember { mutableFloatStateOf(0f) }
-        val swipeProgress = (abs(dragOffsetX) / 300f).coerceIn(0f, 1f)
-        val signedProgress = (dragOffsetX / 300f).coerceIn(-1f, 1f)
-
-        val resolveTopCard: (SwipeDirection) -> Unit = { direction ->
-            dragOffsetX = 0f
-            onSwiped(direction)
-        }
-
-        cards.reversed().forEachIndexed { index, card ->
-
-            val depth = cards.size - index - 1
-            val baseScale = 1f - (depth * 0.05f)
-
-            val targetScale =
-                if (depth == 1) {
-                    baseScale + (0.05f * swipeProgress)
-                } else {
-                    baseScale
-                }
-
-            val scale by animateFloatAsState(
-                targetValue = targetScale,
-                label = "cardScale",
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .height(maxOf(maxHeight, if (cards.isEmpty()) MinAllDoneHeight else MinSessionHeight)),
+        ) {
+            SessionHeader(
+                today = today,
+                deckName = deckName,
+                doneCount = doneCount,
+                totalCount = totalCount,
             )
-
-            val baseOffset = (depth * 16).dp
-
-            val targetOffset =
-                if (depth == 1) {
-                    baseOffset * (1 - swipeProgress)
-                } else {
-                    baseOffset
-                }
-
-            val offset by animateDpAsState(
-                targetValue = targetOffset,
-                label = "cardOffset",
-            )
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceEvenly,
-            ) {
-                Spacer(modifier = Modifier.height(Dimen.m))
-                if (depth == 0) {
-                    SwipeCard(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .offset { IntOffset(x = 0, y = offset.roundToPx()) }
-                                .scale(scale),
-                        onSwiped = resolveTopCard,
-                        onDragProgress = { dragOffsetX = it },
-                    ) {
-                        SwipeCardContent(
-                            signedProgress = signedProgress,
-                            card = card,
-                            brush = brushForDepth(depth),
-                            timerState = timerState,
-                            onPlay = onPlay,
-                            onReset = onReset,
-                            onHintClick = resolveTopCard,
+            Spacer(modifier = Modifier.height(HeaderToCardSpacing))
+            if (cards.isEmpty()) {
+                AllDoneContent(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    doneCount = doneCount,
+                    todayMinutes = todayMinutes,
+                    onSeeStats = onSeeStats,
+                )
+            } else {
+                Box(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                ) {
+                    // Z-order: back card, then the swipe feedback circles, then the top card.
+                    val hasStack = cards.size > 1
+                    if (hasStack) {
+                        UpcomingCard(
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = CardAreaHorizontalPadding),
+                            name = cards[1].name,
                         )
                     }
-                } else {
-                    CardWithoutTimer(
-                        modifier = Modifier.weight(1f),
-                        card = card,
-                        brush = brushForDepth(depth),
-                    )
+
+                    // The circles reach the screen edges because the card area has no horizontal padding.
+                    val showDone by remember { derivedStateOf { dragOffsetX > 0f } }
+                    val showLater by remember { derivedStateOf { dragOffsetX < 0f } }
+                    if (showDone) {
+                        SwipeHalfCircle(
+                            modifier = Modifier.align(Alignment.CenterStart).offset(x = -HalfCircleRadius),
+                            isDone = true,
+                            progress = dragProgress,
+                        )
+                    }
+                    if (showLater) {
+                        SwipeHalfCircle(
+                            modifier = Modifier.align(Alignment.CenterEnd).offset(x = HalfCircleRadius),
+                            isDone = false,
+                            progress = dragProgress,
+                        )
+                    }
+
+                    val topCard: @Composable () -> Unit = {
+                        SwipeCard(
+                            modifier =
+                                Modifier.padding(
+                                    start = CardAreaHorizontalPadding,
+                                    end = CardAreaHorizontalPadding,
+                                    bottom = if (hasStack) StackedCardInset else 0.dp,
+                                ),
+                            onSwiped = resolveTopCard,
+                            onDragProgress = { dragOffsetX = it },
+                        ) {
+                            ActivityCard(
+                                modifier = Modifier.fillMaxSize(),
+                                card = cards.first(),
+                                timerState = timerState,
+                                streakDays = streakDays,
+                                dragOffset = { dragOffsetX },
+                                onPlay = onPlay,
+                                onReset = onReset,
+                                onLater = { resolveTopCard(SwipeDirection.LEFT) },
+                                onDone = { resolveTopCard(SwipeDirection.RIGHT) },
+                            )
+                        }
+                    }
+                    if (showSwipeHint) {
+                        DFHintTooltip(
+                            title = stringResource(R.string.hint_swipe_title),
+                            body = stringResource(R.string.hint_swipe_body),
+                            onGotIt = onDismissSwipeHint,
+                            onSkip = onSkipOnboarding,
+                        ) {
+                            topCard()
+                        }
+                    } else {
+                        topCard()
+                    }
                 }
-                Spacer(modifier = Modifier.height(Dimen.m))
+                Spacer(modifier = Modifier.height(FooterSpacing))
+                Text(
+                    text = stringResource(R.string.swipe_footer_hint),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(modifier = Modifier.height(Spacing.l))
             }
         }
     }
 }
 
 @Composable
-fun SwipeCardContent(
-    modifier: Modifier = Modifier,
-    signedProgress: Float,
-    card: CardUi,
-    brush: Brush,
-    timerState: TimerState,
-    onPlay: (Boolean) -> Unit,
-    onReset: () -> Unit,
-    onHintClick: (SwipeDirection) -> Unit,
+private fun SessionHeader(
+    today: LocalDate,
+    deckName: String,
+    doneCount: Int,
+    totalCount: Int,
 ) {
-    val leftAlphaAnimated = (-signedProgress).coerceIn(0f, 1f)
-    val rightAlphaAnimated = (signedProgress).coerceIn(0f, 1f)
-    Box(
-        modifier =
-            modifier
-                .fillMaxSize(),
-    ) {
-        CardWithTimer(
-            card = card,
-            brush = brush,
-            timerState = timerState,
-            onPlay = onPlay,
-            onReset = onReset,
-        )
-        Column(
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            Spacer(modifier = Modifier.height(60.dp))
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(all = Spacing.l),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                DFBadgeSwipe(
-                    text = stringResource(R.string.completed_level).uppercase(),
-                    strokeColor = SuccessContainer,
-                    rotation = -5f,
-                    alpha = rightAlphaAnimated,
-                )
-                DFBadgeSwipe(
-                    text = stringResource(R.string.postponed_level).uppercase(),
-                    strokeColor = PostponeContainer,
-                    rotation = 5f,
-                    alpha = leftAlphaAnimated,
-                )
-            }
-            Spacer(modifier = Modifier.weight(1f))
-            SwipeDirectionHint(
-                onHintClick = onHintClick,
-                modifier = Modifier.padding(all = Spacing.l),
-            )
+    val locale = LocalConfiguration.current.locales[0]
+    val dateText =
+        remember(locale, today) {
+            val pattern = DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM")
+            today.format(DateTimeFormatter.ofPattern(pattern, locale))
         }
-    }
-}
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val progress by animateFloatAsState(
+        targetValue = if (totalCount > 0) (doneCount.toFloat() / totalCount).coerceIn(0f, 1f) else 0f,
+        label = "sessionProgress",
+    )
 
-@Composable
-private fun SwipeDirectionHint(
-    onHintClick: (SwipeDirection) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SwipeDirectionBadge(
-            icons = listOf(Icons.AutoMirrored.Filled.ArrowBack, Icons.Default.Schedule),
-            tint = PostponeContainer,
-            contentDescription = stringResource(R.string.postponed_level),
-            onClick = { onHintClick(SwipeDirection.LEFT) },
-        )
-        SwipeDirectionBadge(
-            icons = listOf(Icons.Default.Check, Icons.AutoMirrored.Filled.ArrowForward),
-            tint = SuccessContainer,
-            contentDescription = stringResource(R.string.completed_level),
-            onClick = { onHintClick(SwipeDirection.RIGHT) },
-        )
-    }
-}
-
-@Composable
-private fun SwipeDirectionBadge(
-    icons: List<ImageVector>,
-    tint: Color,
-    contentDescription: String,
-    onClick: () -> Unit,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
         modifier =
             Modifier
-                .clip(RoundedCornerShape(Corner.m))
-                .background(SecondaryContainerDark)
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = ripple(color = tint.copy(alpha = 0.24f)),
-                    onClickLabel = contentDescription,
-                    onClick = onClick,
-                ).defaultMinSize(minHeight = Dimen.s)
-                .padding(horizontal = Spacing.m, vertical = Spacing.s),
+                .fillMaxWidth()
+                .padding(
+                    start = HeaderHorizontalPadding,
+                    top = HeaderTopPadding,
+                    end = HeaderHorizontalPadding,
+                ),
     ) {
-        icons.forEachIndexed { index, icon ->
-            if (index > 0) {
-                Spacer(modifier = Modifier.width(Spacing.xs))
-            }
-            Icon(
-                imageVector = icon,
-                contentDescription = if (index == 0) contentDescription else null,
-                tint = tint,
-                modifier = Modifier.size(IconSize.m),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = dateText,
+                style = MaterialTheme.typography.labelMedium,
+                color = muted,
+            )
+            Text(
+                text = pluralStringResource(R.plurals.session_progress, doneCount, doneCount, totalCount),
+                style = MaterialTheme.typography.labelMedium,
+                color = muted,
+            )
+        }
+        Text(
+            text = deckName,
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(modifier = Modifier.height(ProgressSpacing))
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(ProgressHeight)
+                    .clip(RoundedCornerShape(ProgressCorner))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth(progress)
+                        .height(ProgressHeight)
+                        .background(DeckFlowTheme.colors.vivid),
             )
         }
     }
@@ -435,14 +438,16 @@ private fun SwipeDirectionBadge(
 fun CardScreenPreview() {
     DeckFlowTheme {
         CardScreen(
+            deckName = "Morning routine",
             cards =
                 listOf(
                     CardUi(
                         id = 0,
                         name = "Reading",
-                        duration = 3L.minutes,
-                        isCompleted = true,
+                        duration = 15L.minutes,
+                        isCompleted = false,
                         isPostponed = false,
+                        description = "Read chapter 3 and take notes.",
                     ),
                     CardUi(
                         id = 1,
@@ -461,10 +466,35 @@ fun CardScreenPreview() {
                 ),
             timerState =
                 TimerState(
-                    totalMillis = 15000L,
-                    remainingMillis = 10000L,
+                    totalMillis = 15 * 60 * 1000L,
+                    remainingMillis = 10 * 60 * 1000L,
                     isRunning = false,
                 ),
+            doneCount = 1,
+            totalCount = 4,
+            today = LocalDate.of(2026, 12, 6),
+            todayMinutes = 22,
+            streakDays = 7,
+            onSwiped = {},
+            onPlay = {},
+            onReset = {},
+        )
+    }
+}
+
+@DFPreview
+@Composable
+fun CardScreenAllDonePreview() {
+    DeckFlowTheme {
+        CardScreen(
+            deckName = "Morning routine",
+            cards = emptyList(),
+            timerState = TimerState(),
+            doneCount = 4,
+            totalCount = 4,
+            today = LocalDate.of(2026, 12, 6),
+            todayMinutes = 62,
+            streakDays = 0,
             onSwiped = {},
             onPlay = {},
             onReset = {},

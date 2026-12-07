@@ -9,11 +9,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,26 +28,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dalmuina.core.design_system.component.button.DFButton
 import com.dalmuina.core.design_system.component.infoState.DFLoadingCircular
-import com.dalmuina.core.design_system.component.input.DFInputTimer
 import com.dalmuina.core.design_system.component.input.DFTextFieldOutlined
 import com.dalmuina.core.design_system.preview.DFPreview
 import com.dalmuina.core.design_system.theme.DeckFlowTheme
-import com.dalmuina.core.design_system.tokens.Corner
 import com.dalmuina.core.design_system.tokens.Spacing
+import com.dalmuina.domain.model.MAX_CARD_DESCRIPTION_LENGTH
 import com.dalmuina.feature.deck.R
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.minutes
 
+private val ContentTopPadding = 26.dp
+private val ContentHorizontalPadding = 24.dp
+private val ContentBottomPadding = 20.dp
+private val ButtonMinHeight = 46.dp
+
+/**
+ * Content of the card dialog. The window itself comes from `DialogSceneStrategy` in `:app`, so this composable
+ * must not open its own `Dialog`. Closing paths: outside tap and system back pop the entry through the
+ * navigator; Cancel and a successful save go through the ViewModel and then pop once.
+ */
 @Composable
 fun CardCreatorDialogNavRoute(
     mode: CardCreatorMode,
@@ -60,7 +68,8 @@ fun CardCreatorDialogNavRoute(
                 is CardCreatorEvent.CloseScreen -> {
                     if (!closing) {
                         closing = true
-                        if (event.cardId != null) onCardSaved(event.cardId)
+                        // Only a newly created card joins the deck; editing one must not re-add it.
+                        if (mode is CardCreatorMode.Create && event.cardId != null) onCardSaved(event.cardId)
                         onDismiss()
                     }
                 }
@@ -73,17 +82,15 @@ fun CardCreatorDialogNavRoute(
         processing = state.processing,
         isEdit = mode is CardCreatorMode.Edit,
         activity = state.name,
-        duration = state.duration,
+        description = state.description,
         onNameChanged = { value -> viewModel.process(CardCreatorIntent.NameChanged(value)) },
-        onTimeChanged = { value -> viewModel.process(CardCreatorIntent.TimeChanged(value)) },
-        onMoreTime = { viewModel.process(CardCreatorIntent.MoreTime) },
-        onLessTime = { viewModel.process(CardCreatorIntent.LessTime) },
+        onDescriptionChanged = { value -> viewModel.process(CardCreatorIntent.DescriptionChanged(value)) },
         onSaved = {
             if (!closing) {
                 viewModel.process(CardCreatorIntent.SaveActivity)
             }
         },
-        onDismiss = {
+        onCancel = {
             if (!closing) {
                 viewModel.process(CardCreatorIntent.Cancel)
             }
@@ -97,48 +104,38 @@ fun CardCreatorDialog(
     processing: Boolean,
     isEdit: Boolean,
     activity: String,
-    duration: Duration,
+    description: String,
     onNameChanged: (String) -> Unit,
-    onTimeChanged: (String) -> Unit,
-    onMoreTime: () -> Unit,
-    onLessTime: () -> Unit,
+    onDescriptionChanged: (String) -> Unit,
     onSaved: () -> Unit,
-    onDismiss: () -> Unit,
+    onCancel: () -> Unit,
 ) {
-    Dialog(
-        onDismissRequest = onDismiss,
+    // safeDrawingPadding keeps the dialog clear of the keyboard, system bars and cutouts; the content scrolls when it does not fit.
+    Surface(
+        modifier = Modifier.fillMaxWidth().safeDrawingPadding(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
     ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(Corner.m),
-        ) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 180.dp)
-                        .padding(Spacing.l),
-                contentAlignment = Alignment.Center,
-            ) {
-                AnimatedContent(targetState = loading) { loading ->
-                    if (loading) {
-                        DFLoadingCircular()
-                    } else {
-                        CardCreatorContent(
-                            processing = processing,
-                            isEdit = isEdit,
-                            activity = activity,
-                            duration = duration,
-                            onNameChanged = onNameChanged,
-                            onTimeChanged = onTimeChanged,
-                            onMoreTime = onMoreTime,
-                            onLessTime = onLessTime,
-                            onSaved = onSaved,
-                            onCancel = onDismiss,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
+        AnimatedContent(targetState = loading) { loading ->
+            if (loading) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    DFLoadingCircular()
                 }
+            } else {
+                CardCreatorContent(
+                    processing = processing,
+                    isEdit = isEdit,
+                    activity = activity,
+                    description = description,
+                    onNameChanged = onNameChanged,
+                    onDescriptionChanged = onDescriptionChanged,
+                    onSaved = onSaved,
+                    onCancel = onCancel,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
@@ -148,11 +145,9 @@ fun CardCreatorDialog(
 fun CardCreatorContent(
     processing: Boolean,
     activity: String,
-    duration: Duration,
+    description: String,
     onNameChanged: (String) -> Unit,
-    onTimeChanged: (String) -> Unit,
-    onMoreTime: () -> Unit,
-    onLessTime: () -> Unit,
+    onDescriptionChanged: (String) -> Unit,
     onSaved: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
@@ -162,40 +157,63 @@ fun CardCreatorContent(
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
     Column(
-        modifier = modifier,
+        modifier =
+            modifier
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    start = ContentHorizontalPadding,
+                    top = ContentTopPadding,
+                    end = ContentHorizontalPadding,
+                    bottom = ContentBottomPadding,
+                ),
         verticalArrangement = Arrangement.spacedBy(Spacing.l),
     ) {
         Text(
             text = stringResource(if (isEdit) R.string.update_card else R.string.create_card),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         DFTextFieldOutlined(
             name = activity,
             onNameChanged = onNameChanged,
             focusRequester = focusRequester,
-            placeholder = { Text(text = stringResource(R.string.card_input_name_hint)) },
+            label = stringResource(R.string.card_input_name_label),
+            placeholder = stringResource(R.string.card_input_name_hint),
+            containerColor = MaterialTheme.colorScheme.background,
         )
-        DFInputTimer(
-            value = duration,
-            onValueChanged = onTimeChanged,
-            onMoreTime = onMoreTime,
-            onLessTime = onLessTime,
+        DFTextFieldOutlined(
+            name = description,
+            onNameChanged = onDescriptionChanged,
+            label = stringResource(R.string.card_input_description_label),
+            placeholder = stringResource(R.string.card_input_description_hint),
+            containerColor = MaterialTheme.colorScheme.background,
+            maxLength = MAX_CARD_DESCRIPTION_LENGTH,
+            maxLines = 4,
+        )
+        Text(
+            text = stringResource(R.string.card_timer_note),
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            DFButton(
-                text = { Text(text = stringResource(R.string.cancel_button)) },
+            TextButton(
                 onClick = onCancel,
-            )
-            Spacer(modifier = Modifier.width(Spacing.l))
+                enabled = !processing,
+                modifier = Modifier.heightIn(min = ButtonMinHeight),
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+            ) {
+                Text(text = stringResource(R.string.cancel_button))
+            }
+            Spacer(modifier = Modifier.width(Spacing.s))
             DFButton(
+                modifier = Modifier.heightIn(min = ButtonMinHeight),
                 isLoading = processing,
-                text = { Text(text = stringResource(R.string.ok_button)) },
-                isEnable = activity.isNotEmpty() && duration.inWholeMinutes > 0,
+                text = { Text(text = stringResource(if (isEdit) R.string.save_card else R.string.add_card)) },
+                isEnable = activity.isNotEmpty() && !processing,
                 onClick = onSaved,
             )
         }
@@ -204,16 +222,14 @@ fun CardCreatorContent(
 
 @DFPreview
 @Composable
-fun CardCreatorNoTimePreview() {
+fun CardCreatorWithDescriptionPreview() {
     DeckFlowTheme {
         CardCreatorContent(
             processing = false,
             activity = "Fitness",
-            duration = 3L.minutes,
+            description = "Morning routine",
             onNameChanged = {},
-            onTimeChanged = {},
-            onMoreTime = {},
-            onLessTime = {},
+            onDescriptionChanged = {},
             onCancel = {},
             onSaved = {},
         )
@@ -227,11 +243,9 @@ fun CardCreatorButtonEnabledPreview() {
         CardCreatorContent(
             processing = true,
             activity = "Fitness",
-            duration = 24.minutes,
+            description = "",
             onNameChanged = {},
-            onTimeChanged = {},
-            onMoreTime = {},
-            onLessTime = {},
+            onDescriptionChanged = {},
             onCancel = {},
             onSaved = {},
         )
@@ -245,11 +259,26 @@ fun CardCreatorNoTitlePreview() {
         CardCreatorContent(
             processing = false,
             activity = "",
-            duration = 10.hours,
+            description = "Some description",
             onNameChanged = {},
-            onTimeChanged = {},
-            onMoreTime = {},
-            onLessTime = {},
+            onDescriptionChanged = {},
+            onCancel = {},
+            onSaved = {},
+        )
+    }
+}
+
+@DFPreview
+@Composable
+fun CardCreatorEditPreview() {
+    DeckFlowTheme {
+        CardCreatorContent(
+            processing = false,
+            isEdit = true,
+            activity = "Reading",
+            description = "20 pages of a book",
+            onNameChanged = {},
+            onDescriptionChanged = {},
             onCancel = {},
             onSaved = {},
         )

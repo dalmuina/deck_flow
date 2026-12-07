@@ -3,9 +3,6 @@
     <string name="no_deck_created">No Deck Selected</string>
     <string name="no_pending_tasks">"All cards completed 🎉"</string>
     <string name="button_start">Start</string>
-    <string name="button_stop">Stop</string>
-    <string name="completed_level">Completed ✓</string>
-    <string name="postponed_level">← Postponed</string>
     <string name="card_activity_label">Activity</string>
     <string name="timer_notification_title">In progress: %1$s</string>
     <string name="timer_notification_text">Time remaining: %1$s</string>
@@ -14,11 +11,41 @@
     <string name="timer_action_pause">Pause</string>
     <string name="timer_action_complete">Complete</string>
     <string name="completion_dialog_title">How long did you spend?</string>
-    <string name="ok_button">OK</string>
     <string name="cancel_button">Cancel</string>
-    <string name="streak_days">%1$d days in a row</string>
+    <string name="save_button">Save</string>
+    <string name="close_button">Close</string>
+    <plurals name="streak_days">
+        <item quantity="one">%1$d day in a row</item>
+        <item quantity="other">%1$d days in a row</item>
+    </plurals>
     <string name="streak_none">No streak</string>
+    <string name="card_description_show">Show description</string>
     <string name="reminder_notification_title">Pending task in %1$s</string>
     <string name="reminder_notification_text">%1$s is waiting for you</string>
     <string name="reminder_notification_channel_name">Reminders</string>
+    <string name="hint_swipe_title">Start your task</string>
+    <string name="hint_swipe_body">Tap play to start the timer. When you finish, swipe right to complete it, or left to postpone it.</string>
+    <string name="done_label">Done</string>
+    <string name="later_label">Later</string>
+    <string name="card_next_label">Next · %1$s</string>
+    <plurals name="session_progress">
+        <item quantity="one">%1$d of %2$d done</item>
+        <item quantity="other">%1$d of %2$d done</item>
+    </plurals>
+    <string name="swipe_footer_hint">Swipe right when done · left to do it later</string>
+    <string name="timer_overtime">Overtime</string>
+    <string name="timer_play_cd">Play timer</string>
+    <string name="timer_pause_cd">Pause timer</string>
+    <string name="timer_reset_cd">Reset timer</string>
+    <string name="all_done_title">All cards completed</string>
+    <plurals name="all_done_activities">
+        <item quantity="one">%1$d activity</item>
+        <item quantity="other">%1$d activities</item>
+    </plurals>
+    <plurals name="all_done_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <string name="all_done_summary">%1$s · %2$s today</string>
+    <string name="see_stats_button">See stats</string>
 </resources>

@@ -10,7 +10,9 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -133,6 +135,72 @@ class TimerViewModelTest {
         }
 
     @Test
+    fun `when reset then timer state belongs to that card`() =
+        runTest {
+            every { robot.observeTimerStateUseCase() } returns flowOf(DFResult.Success(PersistedTimerState()))
+
+            viewModel = robot.build()
+            runCurrent()
+
+            viewModel.process(TimerIntent.Reset(durationMillis = 60_000L, cardId = 7))
+            runCurrent()
+
+            viewModel.timerState.value.cardId shouldBe 7
+        }
+
+    @Test
+    fun `when restoring persisted state then timer state keeps its cardId`() =
+        runTest {
+            val persisted = PersistedTimerState(totalMillis = 10_000L, remainingMillis = 10_000L, cardId = 5)
+            every { robot.observeTimerStateUseCase() } returns flowOf(DFResult.Success(persisted))
+
+            viewModel = robot.build()
+            runCurrent()
+
+            viewModel.timerState.value.cardId shouldBe 5
+        }
+
+    @Test
+    fun `when clearing a running timer then it stops and persists an empty state`() =
+        runTest {
+            val now = System.currentTimeMillis()
+            val persisted =
+                PersistedTimerState(
+                    totalMillis = 10_000L,
+                    isRunning = true,
+                    endTimeMillis = now + 5_000L,
+                    cardId = 3,
+                )
+            every { robot.observeTimerStateUseCase() } returns flowOf(DFResult.Success(persisted))
+
+            viewModel = robot.build()
+            runCurrent()
+
+            viewModel.process(TimerIntent.Clear)
+            runCurrent()
+
+            viewModel.timerState.value shouldBe TimerState()
+            coVerify { robot.saveTimerStateUseCase(PersistedTimerState()) }
+        }
+
+    @Test
+    fun `when reset after clear then timer belongs to the new card`() =
+        runTest {
+            every { robot.observeTimerStateUseCase() } returns flowOf(DFResult.Success(PersistedTimerState()))
+
+            viewModel = robot.build()
+            runCurrent()
+
+            viewModel.process(TimerIntent.Clear)
+            viewModel.process(TimerIntent.Reset(durationMillis = 60_000L, cardId = 8))
+            runCurrent()
+
+            viewModel.timerState.value.cardId shouldBe 8
+            viewModel.timerState.value.totalMillis shouldBe 60_000L
+            coVerify { robot.saveTimerStateUseCase(match { it.cardId == 8 }) }
+        }
+
+    @Test
     fun `when Sync then re-pulls persisted state without resetting isLoaded`() =
         runTest {
             every { robot.observeTimerStateUseCase() } returns
@@ -158,6 +226,32 @@ class TimerViewModelTest {
             runCurrent()
 
             viewModel.timerState.value.totalMillis shouldBe 20_000L
+            viewModel.isLoaded.value shouldBe true
+        }
+
+    @Test
+    fun `when a reset happens while a sync is reading then the stale read does not overwrite it`() =
+        runTest {
+            every { robot.observeTimerStateUseCase() } returns flowOf(DFResult.Success(PersistedTimerState()))
+            viewModel = robot.build()
+            runCurrent()
+
+            val readGate = CompletableDeferred<Unit>()
+            every { robot.observeTimerStateUseCase() } returns
+                flow {
+                    readGate.await()
+                    emit(DFResult.Success(PersistedTimerState()))
+                }
+            viewModel.process(TimerIntent.Sync)
+            runCurrent()
+
+            viewModel.process(TimerIntent.Reset(durationMillis = 900_000L, cardId = 5))
+            runCurrent()
+            readGate.complete(Unit)
+            runCurrent()
+
+            viewModel.timerState.value.totalMillis shouldBe 900_000L
+            viewModel.timerState.value.cardId shouldBe 5
             viewModel.isLoaded.value shouldBe true
         }
 }

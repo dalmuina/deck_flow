@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_saving_card">Fehler beim Speichern der Karte</string>
+    <string name="error_constraint">Es gibt bereits eine Karte mit diesem Namen</string>
+    <string name="error_unknown">Unerwarteter Fehler</string>
+    <string name="minutes_time_label">"Zeit in Minuten"</string>
+    <string name="minutes_less_cd">Eine Minute weniger</string>
+    <string name="minutes_more_cd">Eine Minute mehr</string>
+    <string name="minutes_unit">Min.</string>
+    <string name="minutes_chip">%1$d Min.</string>
+    <plurals name="minutes_count">
+        <item quantity="one">%1$d Minute</item>
+        <item quantity="other">%1$d Minuten</item>
+    </plurals>
+    <string name="cancel_button">Abbrechen</string>
+    <string name="delete_button">Löschen</string>
+    <string name="hint_skip">Überspringen</string>
+    <string name="hint_got_it">Verstanden</string>
+</resources>

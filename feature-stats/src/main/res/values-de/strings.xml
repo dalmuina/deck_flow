@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="stats_day_labels">
+        <item>Mo</item>
+        <item>Di</item>
+        <item>Mi</item>
+        <item>Do</item>
+        <item>Fr</item>
+        <item>Sa</item>
+        <item>So</item>
+    </string-array>
+    <string name="stats_activity_label">Aktivität</string>
+    <string name="stats_previous_month">Vorheriger Monat</string>
+    <string name="stats_next_month">Nächster Monat</string>
+    <string name="stats_day_selected">Tag %1$d · %2$s</string>
+    <string name="stats_day_no_activity">Tag %1$d · Keine Aktivität</string>
+    <string name="stats_legend_min">Min</string>
+    <string name="stats_legend_max">Max</string>
+    <string name="stats_duration_hours_minutes">%1$dh %2$dmin</string>
+    <string name="stats_duration_hours">%1$dh</string>
+    <string name="stats_duration_minutes">%1$dmin</string>
+</resources>

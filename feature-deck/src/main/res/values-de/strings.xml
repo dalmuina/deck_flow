@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="decks_overline">Deine Routinen</string>
+    <string name="decks_title">Decks</string>
+    <string name="decks_empty_title">Noch keine Decks</string>
+    <string name="decks_empty_body">Ein Deck enthält die Aktivitäten einer Routine, jede mit eigenem 15-Minuten-Timer.</string>
+    <string name="deck_active">Aktiv</string>
+    <string name="deck_start">Starten</string>
+    <string name="deck_start_for">%1$s starten</string>
+    <string name="deck_edit">Deck bearbeiten</string>
+    <string name="deck_input_name_hint">z. B. Morgenroutine</string>
+    <string name="deck_name_label">Name des Decks</string>
+    <string name="save_deck">Deck speichern</string>
+    <plurals name="cards_count">
+        <item quantity="one">%1$d Karte</item>
+        <item quantity="other">%1$d Karten</item>
+    </plurals>
+    <string name="back_to_decks">Zurück zu den Decks</string>
+    <string name="create_deck">Deck erstellen</string>
+    <string name="update_deck">Deck aktualisieren</string>
+    <string name="cards_section">Karten</string>
+    <string name="drag_to_reorder">Zum Sortieren ziehen</string>
+    <string name="move_card_up">Nach oben</string>
+    <string name="move_card_down">Nach unten</string>
+    <string name="not_in_routine">Nicht in der heutigen Routine</string>
+    <string name="include_card_in_routine">%1$s in die Routine aufnehmen</string>
+    <string name="no_cards_yet">Noch keine Karten</string>
+    <string name="create_card">Neue Karte</string>
+    <string name="update_card">Karte bearbeiten</string>
+    <string name="card_input_name_label">Aktivität</string>
+    <string name="card_input_name_hint">z. B. Lesen</string>
+    <string name="card_input_description_label">Beschreibung (optional)</string>
+    <string name="card_input_description_hint">z. B. 20 Seiten eines Buchs</string>
+    <string name="card_timer_note">Jede Karte hat einen 15-Minuten-Timer.</string>
+    <string name="add_card">Karte hinzufügen</string>
+    <string name="save_card">Speichern</string>
+    <string name="cancel_button">Abbrechen</string>
+
+    <string name="delete_card_dialog_title">Karte löschen</string>
+    <string name="delete_deck_dialog_title">Deck löschen</string>
+    <string name="delete_dialog_message">Möchtest du %1$s wirklich löschen?</string>
+
+    <string name="hint_activate_deck_title">Deine Routinen</string>
+    <string name="hint_activate_deck_body">Hier werden deine Routinen gespeichert. Tippe bei der, die du machen möchtest, auf Starten.</string>
+</resources>

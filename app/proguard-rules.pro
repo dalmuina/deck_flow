@@ -3,7 +3,7 @@
 #
 # Libraries in use that ship their own consumer/R8 rules (no manual rules needed):
 #   kotlinx.serialization (META-INF/.../kotlinx-serialization-r8.pro), Room,
-#   Koin, kotlinx-coroutines, Jetpack Compose, WorkManager, Ktor.
+#   Koin, kotlinx-coroutines, Jetpack Compose, WorkManager.
 
 # --- Crashlytics: keep readable, de-obfuscatable stack traces ---
 -keepattributes SourceFile,LineNumberTable

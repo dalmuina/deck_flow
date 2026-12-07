@@ -15,23 +15,36 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.scene.DialogSceneStrategy
+import androidx.navigation3.scene.SceneStrategy
+import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import com.dalmuina.core.design_system.animation.DFAnimations
 import com.dalmuina.core.design_system.component.button.DFButtonFloating
 import com.dalmuina.core.design_system.component.infoState.DFLoadingCircular
+import com.dalmuina.core.design_system.component.tooltip.DFHintTooltip
 import com.dalmuina.core.design_system.component.topbar.DFTopBar
 import com.dalmuina.core.presentation.events.UiEvent
 import com.dalmuina.core.presentation.events.UiEventDispatcher
 import com.dalmuina.deckflow.R
 import com.dalmuina.deckflow.navigation.component.DFNavigationBar
+import com.dalmuina.deckflow.onboarding.WelcomeDialog
 import com.dalmuina.domain.model.DFResult
+import com.dalmuina.domain.model.OnboardingHint
 import com.dalmuina.domain.usecase.GetSelectedDeckUseCase
+import com.dalmuina.domain.usecase.MarkHintSeenUseCase
+import com.dalmuina.domain.usecase.ObserveHintSeenUseCase
+import com.dalmuina.domain.usecase.SkipOnboardingUseCase
 import com.dalmuina.feature.card.presentation.session.CardRoute
 import com.dalmuina.feature.deck.presentation.cardCreator.CardCreatorDialogNavRoute
 import com.dalmuina.feature.deck.presentation.cardCreator.CardCreatorMode
@@ -40,6 +53,8 @@ import com.dalmuina.feature.deck.presentation.deckCreator.DeckCreatorRoute
 import com.dalmuina.feature.deck.presentation.deckSelector.DeckSelectorRoute
 import com.dalmuina.feature.stats.presentation.StatsRoute
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 @Composable
@@ -47,6 +62,9 @@ fun NavigationRoute(
     modifier: Modifier = Modifier,
     uiEventDispatcher: UiEventDispatcher = koinInject(),
     getSelectedDeckUseCase: GetSelectedDeckUseCase = koinInject(),
+    observeHintSeenUseCase: ObserveHintSeenUseCase = koinInject(),
+    markHintSeenUseCase: MarkHintSeenUseCase = koinInject(),
+    skipOnboardingUseCase: SkipOnboardingUseCase = koinInject(),
 ) {
     var startRoute by remember { mutableStateOf<Route?>(null) }
 
@@ -55,9 +73,21 @@ fun NavigationRoute(
         startRoute = if (hasSelectedDeck) Route.Card else Route.DeckSelector
     }
 
+    // Initial value true so no dialog or hint flashes before the stored flag is read.
+    val welcomeSeen by remember {
+        observeHintSeenUseCase(OnboardingHint.Welcome).map { (it as? DFResult.Success)?.data ?: true }
+    }.collectAsStateWithLifecycle(initialValue = true)
+    val createDeckSeen by remember {
+        observeHintSeenUseCase(OnboardingHint.CreateDeck).map { (it as? DFResult.Success)?.data ?: true }
+    }.collectAsStateWithLifecycle(initialValue = true)
+    val createCardSeen by remember {
+        observeHintSeenUseCase(OnboardingHint.CreateCard).map { (it as? DFResult.Success)?.data ?: true }
+    }.collectAsStateWithLifecycle(initialValue = true)
+    val scope = rememberCoroutineScope()
+
     val resolvedStartRoute = startRoute
     if (resolvedStartRoute == null) {
-        DFLoadingCircular()
+        DFLoadingCircular(modifier = Modifier.fillMaxSize())
         return
     }
 
@@ -71,6 +101,11 @@ fun NavigationRoute(
             Navigator(navigationState)
         }
 
+    // Dialog entries (the card editor) render in a Dialog over the entry below them.
+    val sceneStrategies =
+        remember {
+            listOf<SceneStrategy<NavKey>>(DialogSceneStrategy(), SinglePaneSceneStrategy())
+        }
     val snackBarHostState = remember { SnackbarHostState() }
     val context by rememberUpdatedState(LocalContext.current)
     var createdCardId by remember { mutableStateOf<Int?>(null) }
@@ -100,11 +135,17 @@ fun NavigationRoute(
         modifier = modifier,
         topBar = {
             val currentRoute = navigationState.currentRoute
-            DFTopBar(
-                title = if (currentRoute != null) stringResource(currentRoute.titleRes()) else "",
-                showBack = currentRoute !in TOP_LEVEL_DESTINATIONS,
-                onBack = navigator::goBack,
-            )
+            if (currentRoute !is Route.Card &&
+                currentRoute !is Route.DeckSelector &&
+                currentRoute !is Route.DeckCreator &&
+                currentRoute !is Route.CardCreator
+            ) {
+                DFTopBar(
+                    title = if (currentRoute != null) stringResource(currentRoute.titleRes()) else "",
+                    showBack = currentRoute !in TOP_LEVEL_DESTINATIONS,
+                    onBack = navigator::goBack,
+                )
+            }
         },
         snackbarHost = {
             SnackbarHost(snackBarHostState)
@@ -118,9 +159,14 @@ fun NavigationRoute(
             )
         },
         floatingActionButton = {
-            FabArea(navigationState) { route ->
-                navigator.navigate(route)
-            }
+            FabArea(
+                state = navigationState,
+                navigate = { route -> navigator.navigate(route) },
+                showCreateDeckHint = welcomeSeen && !createDeckSeen,
+                showCreateCardHint = !createCardSeen,
+                onHintSeen = { hint -> scope.launch { markHintSeenUseCase(hint) } },
+                onSkipHints = { scope.launch { skipOnboardingUseCase() } },
+            )
         },
     ) { innerPadding ->
         NavDisplay(
@@ -129,12 +175,15 @@ fun NavigationRoute(
                     .fillMaxSize()
                     .padding(innerPadding),
             onBack = navigator::goBack,
+            sceneStrategies = sceneStrategies,
             entries =
                 navigationState.toEntries(
                     entryProvider =
                         entryProvider {
                             entry<Route.Card> {
-                                CardRoute()
+                                CardRoute(
+                                    onSeeStats = { navigator.navigate(Route.Stats) },
+                                )
                             }
                             entry<Route.DeckSelector> {
                                 DeckSelectorRoute(
@@ -150,6 +199,7 @@ fun NavigationRoute(
                             entry<Route.DeckCreator> { backStackEntry ->
                                 DeckCreatorRoute(
                                     mode = backStackEntry.mode,
+                                    onBack = navigator::goBack,
                                     onEditCard = { cardId ->
                                         navigator.navigate(
                                             Route.CardCreator(
@@ -159,15 +209,22 @@ fun NavigationRoute(
                                     },
                                     onCreatedCardConsumed = { createdCardId = null },
                                     createdCardId = createdCardId,
+                                    onDeckSaved = navigator::goBack,
                                 )
                             }
-                            entry<Route.CardCreator> { backStackEntry ->
+                            entry<Route.CardCreator>(
+                                metadata = DialogSceneStrategy.dialog(DialogProperties(decorFitsSystemWindows = false)),
+                            ) { backStackEntry ->
                                 CardCreatorDialogNavRoute(
                                     mode = backStackEntry.mode,
+                                    // The outside tap and system back pop this entry through the scene strategy.
+                                    // Ignore a late CloseScreen so it cannot pop the editor underneath too.
                                     onCardSaved = { cardId ->
-                                        createdCardId = cardId
+                                        if (navigationState.currentRoute == backStackEntry) createdCardId = cardId
                                     },
-                                    onDismiss = { navigator.goBack() },
+                                    onDismiss = {
+                                        if (navigationState.currentRoute == backStackEntry) navigator.goBack()
+                                    },
                                 )
                             }
                             entry<Route.Stats> {
@@ -177,12 +234,23 @@ fun NavigationRoute(
                 ),
         )
     }
+
+    if (!welcomeSeen) {
+        WelcomeDialog(
+            onStart = { scope.launch { markHintSeenUseCase(OnboardingHint.Welcome) } },
+            onSkip = { scope.launch { skipOnboardingUseCase() } },
+        )
+    }
 }
 
 @Composable
 fun FabArea(
     state: NavigationState,
     navigate: (Route) -> Unit,
+    showCreateDeckHint: Boolean = false,
+    showCreateCardHint: Boolean = false,
+    onHintSeen: (OnboardingHint) -> Unit = {},
+    onSkipHints: () -> Unit = {},
 ) {
     val showFab =
         when (state.currentRoute) {
@@ -199,16 +267,31 @@ fun FabArea(
     ) {
         when (state.currentRoute) {
             Route.DeckSelector -> {
-                DFButtonFloating(
-                    label = stringResource(R.string.create_deck_action),
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = stringResource(R.string.create_deck_action),
-                        )
-                    },
-                ) {
-                    navigate(Route.DeckCreator(DeckCreatorMode.Create))
+                val createDeckButton: @Composable () -> Unit = {
+                    DFButtonFloating(
+                        label = stringResource(R.string.create_deck_action),
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = null,
+                            )
+                        },
+                    ) {
+                        if (showCreateDeckHint) onHintSeen(OnboardingHint.CreateDeck)
+                        navigate(Route.DeckCreator(DeckCreatorMode.Create))
+                    }
+                }
+                if (showCreateDeckHint) {
+                    DFHintTooltip(
+                        title = stringResource(R.string.hint_create_deck_title),
+                        body = stringResource(R.string.hint_create_deck_body),
+                        onGotIt = { onHintSeen(OnboardingHint.CreateDeck) },
+                        onSkip = onSkipHints,
+                    ) {
+                        createDeckButton()
+                    }
+                } else {
+                    createDeckButton()
                 }
             }
 
@@ -218,7 +301,7 @@ fun FabArea(
                     icon = {
                         Icon(
                             imageVector = Icons.Default.Add,
-                            contentDescription = stringResource(R.string.select_deck_action),
+                            contentDescription = null,
                         )
                     },
                 ) {
@@ -226,20 +309,35 @@ fun FabArea(
             }
 
             is Route.DeckCreator -> {
-                DFButtonFloating(
-                    label = stringResource(R.string.create_card_action),
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = stringResource(R.string.create_card_action),
+                val createCardButton: @Composable () -> Unit = {
+                    DFButtonFloating(
+                        label = stringResource(R.string.create_card_action),
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = null,
+                            )
+                        },
+                    ) {
+                        if (showCreateCardHint) onHintSeen(OnboardingHint.CreateCard)
+                        navigate(
+                            Route.CardCreator(
+                                CardCreatorMode.Create,
+                            ),
                         )
-                    },
-                ) {
-                    navigate(
-                        Route.CardCreator(
-                            CardCreatorMode.Create,
-                        ),
-                    )
+                    }
+                }
+                if (showCreateCardHint) {
+                    DFHintTooltip(
+                        title = stringResource(R.string.hint_create_card_title),
+                        body = stringResource(R.string.hint_create_card_body),
+                        onGotIt = { onHintSeen(OnboardingHint.CreateCard) },
+                        onSkip = onSkipHints,
+                    ) {
+                        createCardButton()
+                    }
+                } else {
+                    createCardButton()
                 }
             }
 
