@@ -13,13 +13,13 @@ Start here in a new session. Work every item through the loop in `AGENTS.md` (SP
 | Privacy policy | Live: https://dalmuina.github.io/deck_flow/privacy-policy (ES: `/privacy-policy-es`), GitHub Pages from `main` `/docs` |
 | Store listing | Untracked `play-store-listing/`: EN/ES texts, icon 512, feature graphics, 8 real screenshots per language, FGS justification, notes for Data safety (Crashlytics only) and content rating |
 
-Build the bundle from `release/1.0.0`:
+Build the bundle from `release/1.0.0` and upload its R8 mapping to Crashlytics in the same run:
 
 ```
-./gradlew :app:bundleRelease -x uploadCrashlyticsMappingFileRelease
+./gradlew :app:bundleRelease :app:uploadCrashlyticsMappingFileRelease
 ```
 
-Upload `app/build/outputs/mapping/release/mapping.txt` to Firebase by hand (the automatic upload fails on this network because of TLS interception).
+Upload to Play the AAB from that same run. Each R8 run generates a new mapping file ID, so a mapping uploaded from a different build does not match the bundle and Crashlytics cannot de-obfuscate its crashes. The automatic upload worked on 2026-12-08; if it fails again (it used to fail on this network because of TLS interception), upload `app/build/outputs/mapping/release/mapping.txt` by hand, from the same build as the AAB.
 
 ## Plan: closed testing, 14 days
 
