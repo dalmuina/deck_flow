@@ -5,7 +5,7 @@ permalink: /privacy-policy
 
 # Just 15 minutes — Privacy Policy
 
-*Effective date: 7 December 2026* · [Versión en español](privacy-policy-es)
+*Effective date: 8 December 2026* · [Versión en español](privacy-policy-es)
 
 This policy explains what information the Android app **Just 15 minutes** handles and why.
 
@@ -14,7 +14,7 @@ This policy explains what information the Android app **Just 15 minutes** handle
 
 ## Summary
 
-- No account, no sign-up, no ads, no analytics.
+- No account, no sign-up, no ads, no usage analytics.
 - Everything you create in the app stays on your device.
 - The only data that leaves your device is technical crash reports, sent through Google Firebase Crashlytics so that bugs can be fixed.
 
