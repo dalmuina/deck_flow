@@ -225,3 +225,12 @@ PROMPT_LOG.md rows for that task via the "Linked task" column.
 | 2026-12-14 17:27 | Orchestrator → Reviewer (Sonnet) | Second review after the WARNING | Compact Routine | Dispatched |
 | 2026-12-14 19:52 | Reviewer → Orchestrator | Verdict PASS. Residual: the hint can overlap Play if it fits neither above nor below the timer | Compact Routine | Accepted |
 | 2026-12-14 19:52 | Human → Orchestrator | Commit and PR approved | Compact Routine | Committed |
+| 2026-12-14 20:00 | Human → Orchestrator | PR #84 merged; go on with the timer icon (S7) and the blank deck name (S8), both approved | Deck editor polish | SPEC updated |
+| 2026-12-14 20:00 | Orchestrator → Code-gen (Haiku) | Replace `AddCard` with `Timer` in the empty state; never persist a blank deck name; failing tests first | Deck editor polish | Dispatched |
+| 2026-12-14 20:11 | Code-gen (Haiku) → Orchestrator | Icon and blank-name fix done, 3 tests seen failing first; blank name checked on the emulator | Deck editor polish | Extended |
+| 2026-12-14 20:11 | Human → Orchestrator | If a name typed just before leaving is lost, fix it in this branch. Confirmed on the emulator, 3 of 3 | Deck editor polish | Accepted |
+| 2026-12-14 20:11 | Orchestrator → Code-gen (Haiku) | Save the pending deck name when the ViewModel is cleared, in an application scope; failing tests first | Deck editor polish | Dispatched |
+| 2026-12-14 20:17 | Code-gen (Haiku) → Orchestrator | Pending name saved when the ViewModel is cleared, through a new `ApplicationScope`; 6 tests, 4 seen failing first | Deck editor polish | In review |
+| 2026-12-14 20:17 | Orchestrator → Reviewer (Sonnet) | Review the uncommitted diff on 1.0.1/deck-editor-polish | Deck editor polish | Dispatched |
+| 2026-12-14 20:19 | Reviewer → Orchestrator | Verdict PASS. Note: `distinctUntilChanged` is now redundant; left as is because the name is also saved on exit | Deck editor polish | Waiting for human commit approval |
+| 2026-12-14 20:20 | Human → Orchestrator | Commit and PR approved | Deck editor polish | Committed |

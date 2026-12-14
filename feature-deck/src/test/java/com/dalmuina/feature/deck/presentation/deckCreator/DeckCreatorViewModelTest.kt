@@ -1,5 +1,6 @@
 package com.dalmuina.feature.deck.presentation.deckCreator
 
+import androidx.lifecycle.ViewModelStore
 import app.cash.turbine.test
 import com.dalmuina.core.presentation.events.UiEventDispatcher
 import com.dalmuina.core.test.data.CardDomainTestData
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -44,6 +46,7 @@ class DeckCreatorViewModelRobot {
     val getDeckByIdUseCase = mockk<GetDeckByIdUseCase>(relaxed = true)
     val deleteCardUseCase = mockk<DeleteCardUseCase>(relaxed = true)
     val uiEventDispatcher = mockk<UiEventDispatcher>(relaxed = true)
+    val applicationScope = TestScope()
 
     fun build(mode: DeckCreatorMode) =
         DeckCreatorViewModel(
@@ -55,6 +58,7 @@ class DeckCreatorViewModelRobot {
             deleteCardUseCase = deleteCardUseCase,
             setDeckCardsUseCase = setDeckCardsUseCase,
             uiEventDispatcher = uiEventDispatcher,
+            applicationScope = applicationScope,
         )
 }
 
@@ -183,6 +187,72 @@ class DeckCreatorViewModelTest {
             advanceTimeBy(1000.milliseconds)
             advanceUntilIdle()
 
+            coVerify {
+                robot.updateDeckNameUseCase(5, "New name")
+            }
+        }
+
+    @Test
+    fun `when name cleared in edit mode then updateDeckNameUseCase is never called with blank name`() =
+        runTest {
+            every { robot.getAllCardsUseCase() } returns
+                flowOf(
+                    success(emptyList()),
+                )
+
+            viewModel = robot.build(DeckCreatorMode.Edit(5))
+
+            viewModel.process(DeckCreatorIntent.NameChanged(""))
+
+            advanceTimeBy(1000.milliseconds)
+            advanceUntilIdle()
+
+            coVerify(exactly = 0) {
+                robot.updateDeckNameUseCase(any(), match<String> { it.isBlank() })
+            }
+        }
+
+    @Test
+    fun `when name is only whitespace in edit mode then updateDeckNameUseCase is never called with blank name`() =
+        runTest {
+            every { robot.getAllCardsUseCase() } returns
+                flowOf(
+                    success(emptyList()),
+                )
+
+            viewModel = robot.build(DeckCreatorMode.Edit(5))
+
+            viewModel.process(DeckCreatorIntent.NameChanged("   "))
+
+            advanceTimeBy(1000.milliseconds)
+            advanceUntilIdle()
+
+            coVerify(exactly = 0) {
+                robot.updateDeckNameUseCase(any(), match<String> { it.isBlank() })
+            }
+        }
+
+    @Test
+    fun `when name cleared then valid name typed in edit mode then the valid name is saved`() =
+        runTest {
+            every { robot.getAllCardsUseCase() } returns
+                flowOf(
+                    success(emptyList()),
+                )
+
+            viewModel = robot.build(DeckCreatorMode.Edit(5))
+
+            viewModel.process(DeckCreatorIntent.NameChanged(""))
+            advanceTimeBy(1000.milliseconds)
+            advanceUntilIdle()
+
+            viewModel.process(DeckCreatorIntent.NameChanged("New name"))
+            advanceTimeBy(1000.milliseconds)
+            advanceUntilIdle()
+
+            coVerify(exactly = 0) {
+                robot.updateDeckNameUseCase(any(), match<String> { it.isBlank() })
+            }
             coVerify {
                 robot.updateDeckNameUseCase(5, "New name")
             }
@@ -400,6 +470,126 @@ class DeckCreatorViewModelTest {
             }
 
             coVerify {
+                robot.updateDeckNameUseCase(42, "Morning routine")
+            }
+        }
+
+    private fun leaveScreen(viewModel: DeckCreatorViewModel) {
+        val store = ViewModelStore()
+        store.put("screen", viewModel)
+        store.clear()
+    }
+
+    private fun stubStoredDeckName(name: String) {
+        every { robot.getAllCardsUseCase() } returns flowOf(success(emptyList()))
+        every { robot.getDeckByIdUseCase(5) } returns
+            flowOf(success(DeckDomainTestData.deck(id = 5, name = name, cards = emptyList())))
+    }
+
+    @Test
+    fun `when debounce period passes with unchanged stored name then updateDeckNameUseCase is never called`() =
+        runTest {
+            stubStoredDeckName("Old name")
+
+            viewModel = robot.build(DeckCreatorMode.Edit(5))
+
+            advanceTimeBy(1000.milliseconds)
+            advanceUntilIdle()
+
+            coVerify(exactly = 0) {
+                robot.updateDeckNameUseCase(any(), any())
+            }
+        }
+
+    @Test
+    fun `when name typed and screen left before debounce then updateDeckNameUseCase called once with typed name`() =
+        runTest {
+            stubStoredDeckName("Old name")
+
+            viewModel = robot.build(DeckCreatorMode.Edit(5))
+            advanceUntilIdle()
+
+            viewModel.process(DeckCreatorIntent.NameChanged("New name"))
+            advanceTimeBy(500.milliseconds)
+            leaveScreen(viewModel)
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) {
+                robot.updateDeckNameUseCase(5, "New name")
+            }
+        }
+
+    @Test
+    fun `when screen left without name changes then updateDeckNameUseCase is never called`() =
+        runTest {
+            stubStoredDeckName("Old name")
+
+            viewModel = robot.build(DeckCreatorMode.Edit(5))
+            advanceUntilIdle()
+
+            leaveScreen(viewModel)
+            advanceUntilIdle()
+
+            coVerify(exactly = 0) {
+                robot.updateDeckNameUseCase(any(), any())
+            }
+        }
+
+    @Test
+    fun `when name cleared and screen left then updateDeckNameUseCase is never called with blank name`() =
+        runTest {
+            stubStoredDeckName("Old name")
+
+            viewModel = robot.build(DeckCreatorMode.Edit(5))
+            advanceUntilIdle()
+
+            viewModel.process(DeckCreatorIntent.NameChanged(""))
+            leaveScreen(viewModel)
+            advanceUntilIdle()
+
+            coVerify(exactly = 0) {
+                robot.updateDeckNameUseCase(any(), match<String> { it.isBlank() })
+            }
+        }
+
+    @Test
+    fun `when name already saved by debounce and screen left then updateDeckNameUseCase is called only once`() =
+        runTest {
+            stubStoredDeckName("Old name")
+            coEvery { robot.updateDeckNameUseCase(any(), any()) } returns DFResult.Success(Unit)
+
+            viewModel = robot.build(DeckCreatorMode.Edit(5))
+            advanceUntilIdle()
+
+            viewModel.process(DeckCreatorIntent.NameChanged("New name"))
+            advanceTimeBy(1000.milliseconds)
+            advanceUntilIdle()
+
+            leaveScreen(viewModel)
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) {
+                robot.updateDeckNameUseCase(5, "New name")
+            }
+        }
+
+    @Test
+    fun `when deck created by adding a card and name typed then screen left before debounce then name is saved`() =
+        runTest {
+            every { robot.getAllCardsUseCase() } returns flowOf(success(CardDomainTestData.cards(1)))
+            coEvery { robot.createDeckUseCase(any(), any()) } returns DFResult.Success(42)
+
+            viewModel = robot.build(DeckCreatorMode.Create)
+
+            viewModel.process(DeckCreatorIntent.SelectedCard(1))
+            advanceUntilIdle()
+
+            viewModel.process(DeckCreatorIntent.NameChanged("Morning routine"))
+            advanceTimeBy(500.milliseconds)
+            leaveScreen(viewModel)
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) {
                 robot.updateDeckNameUseCase(42, "Morning routine")
             }
         }
