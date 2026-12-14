@@ -67,8 +67,13 @@ fun DFTextFieldOutlined(
         )
     }
 
-    LaunchedEffect(name) {
-        if (textFieldValue.text != name) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+
+    // While focused, the typed text is the source of truth: `name` comes back from the ViewModel with a delay,
+    // so a stale echo would overwrite newer keystrokes.
+    LaunchedEffect(name, focused) {
+        if (!focused && textFieldValue.text != name) {
             textFieldValue =
                 textFieldValue.copy(
                     text = name,
@@ -77,8 +82,6 @@ fun DFTextFieldOutlined(
         }
     }
 
-    val interactionSource = remember { MutableInteractionSource() }
-    val focused by interactionSource.collectIsFocusedAsState()
     val colorScheme = MaterialTheme.colorScheme
 
     BasicTextField(

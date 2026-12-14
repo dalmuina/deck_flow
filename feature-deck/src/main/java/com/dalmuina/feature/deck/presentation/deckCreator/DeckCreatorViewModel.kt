@@ -130,6 +130,7 @@ class DeckCreatorViewModel(
         )
 
     private fun loadDeck(deckId: Int) {
+        var nameLoaded = false
         getDeckByIdUseCase(deckId)
             .onEach { result ->
                 when (result) {
@@ -141,7 +142,12 @@ class DeckCreatorViewModel(
                                         SelectedCard(card.id, order)
                                     }
                                 }.sortedBy { it.order }
-                        deckName.value = result.data.name
+                        // The flow re-emits on every DB change; only the first emission may set the name,
+                        // otherwise a stale stored name would overwrite what the user typed before the debounce saved it.
+                        if (!nameLoaded) {
+                            deckName.value = result.data.name
+                            nameLoaded = true
+                        }
                     }
 
                     is DFResult.Error -> {
