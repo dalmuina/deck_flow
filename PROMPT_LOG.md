@@ -211,3 +211,17 @@ PROMPT_LOG.md rows for that task via the "Linked task" column.
 | 2026-12-14 16:07 | Orchestrator → Reviewer (Sonnet) | Review the uncommitted diff on 1.0.1/fix-text-input (field, ViewModel, tests, design-system test setup) | Text input fix | Dispatched |
 | 2026-12-14 16:11 | Reviewer → Orchestrator | Verdict PASS, no required changes. Residual: focusing the deck name before the first load hides it until blur (very unlikely) | Text input fix | Waiting for human commit approval |
 | 2026-12-14 16:12 | Human → Orchestrator | Commit and PR approved; compact Routine SPEC text, timer icon (S7) and blank deck name fix (S8) approved for 1.0.1 | Text input fix | Committed |
+| 2026-12-14 16:13 | Human → Orchestrator | Compact Routine SPEC approved (S2, S3, S4 of `FEEDBACK_PLAN.md`) | Compact Routine | SPEC updated |
+| 2026-12-14 16:13 | Orchestrator → Code-gen (Haiku) | Compact Routine layout under 640dp, time text scaled to the ring, swipe hint anchored to the timer block | Compact Routine | Dispatched |
+| 2026-12-14 16:39 | Code-gen (Haiku) → Orchestrator | Compact layout done; 4 Robolectric layout tests (first seen failing); build, tests, ktlint, lint OK; no device check | Compact Routine | In review |
+| 2026-12-14 16:45 | Orchestrator → Code-gen (Haiku) | Fixes after device check: smaller height growth with large fonts, centred time text, header texts not touching, hint kept inside the system bars | Compact Routine | Dispatched |
+| 2026-12-14 17:04 | Code-gen (Haiku) → Orchestrator | Four fixes done, tests added; Orchestrator set the compact height constants to 440/150 | Compact Routine | In review |
+| 2026-12-14 17:04 | Orchestrator → Code-gen (Haiku) | Hint glued to the right screen edge: align it with the anchor; one more layout test | Compact Routine | Dispatched |
+| 2026-12-14 17:12 | Code-gen (Haiku) → Orchestrator | Hint aligned with its anchor; 420dp layout test added; build, tests, ktlint, lint OK | Compact Routine | In review |
+| 2026-12-14 17:12 | Orchestrator → Reviewer (Sonnet) | Review the uncommitted diff on 1.0.1/compact-routine (compact layout, countdown, hint position, tests, SPEC) | Compact Routine | Dispatched |
+| 2026-12-14 17:17 | Reviewer → Orchestrator | Verdict WARNING, nothing required. Confirmed on device: timer block shifts 35dp while the hint is open on tall screens. Also found on API 37: hint insets counted twice | Compact Routine | Back to Code-gen |
+| 2026-12-14 17:17 | Orchestrator → Code-gen (Haiku) | Same layout with and without the hint, real window size for the hint position, side insets, smaller minimum time size, internal test tag | Compact Routine | Dispatched |
+| 2026-12-14 17:27 | Code-gen (Haiku) → Orchestrator | Hint defects fixed with tests seen failing first; checked on API 37 (English tall screen, German 360x640dp at font 1.0 and 1.3) | Compact Routine | In review |
+| 2026-12-14 17:27 | Orchestrator → Reviewer (Sonnet) | Second review after the WARNING | Compact Routine | Dispatched |
+| 2026-12-14 19:52 | Reviewer → Orchestrator | Verdict PASS. Residual: the hint can overlap Play if it fits neither above nor below the timer | Compact Routine | Accepted |
+| 2026-12-14 19:52 | Human → Orchestrator | Commit and PR approved | Compact Routine | Committed |

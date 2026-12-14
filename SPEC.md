@@ -28,13 +28,17 @@ The screen follows the clock: at midnight the header date, today's done cards an
 1. **Header** (replaces the shared top bar on this route): localized date, "N of M done", deck name and a progress bar (`doneCount / totalCount`). Only cards completed today count; postponed cards do not.
 2. **Cards**: the top card plus, when there is another one, a card behind it labelled "Next · name".
 3. **Top card**: streak pill (the number of consecutive days, ending today, on which that card was completed, counted from `CardHistoryEntity`; a card not yet completed today keeps its streak through yesterday, and a missed full day resets it to "No streak"), description button (only when the card has a description), activity name, countdown text inside a **time ring**, play/pause and reset buttons, and **Later** / **Done** buttons that do the same as swiping left / right.
-4. **Time ring**: the arc is `remaining / total`. At `remaining == 0` the whole ring (track and arc) disappears. The timer text keeps its behaviour (overtime counts up). The countdown shows the remaining time rounded up to the whole second, so it reads 15:00 until a full second has passed and 00:00 only when the time is up. The card duration is not shown under the timer; only in overtime an "Overtime" label appears below it.
+4. **Time ring**: the arc is `remaining / total`. At `remaining == 0` the whole ring (track and arc) disappears. The timer text keeps its behaviour (overtime counts up). The countdown shows the remaining time rounded up to the whole second, so it reads 15:00 until a full second has passed and 00:00 only when the time is up. The time text scales with the ring and never touches it. The card duration is not shown under the timer; only in overtime an "Overtime" label appears below it.
 5. **Swipe feedback**: while dragging, the card border takes the action colour and a half circle appears behind the card on the screen edge opposite to the movement (Done, vivid green, on the left when dragging right; Later, warm orange, on the right when dragging left). Its opacity and scale follow the drag progress. No badges are drawn on the card.
 6. **Footer**: "Swipe right when done · left to do it later".
 7. **Description dialog**: "Activity" overline, name, description, Close.
 8. **Time spent dialog**: title, card name, minutes field with −/+ buttons, quick chips 5/10/15/30, Cancel / Save (disabled at 0).
 9. **All done** (deck has cards and none is pending): check icon, "All cards completed", number of activities and minutes spent today on the deck's cards, **See stats** button (navigates to the Stats tab).
-10. **Short screens**: when the available height is under 640dp and there is a card to show, the session scrolls vertically instead of shrinking the card, so the time ring and its text stay legible.
+10. **Compact layout**: when the available height is under 640dp and there is a card to show:
+    - Play/pause and reset are placed beside the time ring instead of below it.
+    - The ring shrinks to the space left. Margins are tighter, the activity name takes at most 2 lines, and the "Activity" overline and the footer hint are hidden.
+    - Streak, name, time, play/pause, reset, **Later** and **Done** are all visible without scrolling at 360×640dp with 3-button navigation and font scale 1.0.
+    - If the content still does not fit (large fonts), the session scrolls vertically. No element overlaps another.
 
 **MVI**
 
@@ -138,7 +142,7 @@ A welcome dialog on the first launch, then one-time hints that appear on the scr
    1. **Create Deck** — on the Decks tab "New deck" button, after the welcome dialog is dismissed with Show me around.
    2. **Create Card** — on the Deck creator FAB, the first time that screen is open.
    3. **Activate deck** — on the first deck of the Decks list, the first time the list is not empty (i.e. after the first deck is saved): routines are saved here; tap Start on the one you want to do. (The first deck is already auto-activated, so the hint does not say "activate your deck".)
-   4. **Swipe card** — on the top card of the Routine screen, the first time a deck's cards are visible: tap play to start the timer; when finished, swipe right to complete, or left to postpone.
+   4. **Swipe card** — on the top card of the Routine screen, the first time a deck's cards are visible: tap play to start the timer; when finished, swipe right to complete, or left to postpone. It never covers the play button, and its buttons stay above the system navigation bar.
 3. **Got it**, or tapping outside the tooltip, marks only that hint as seen. Tapping the anchored FAB also marks its hint as seen.
 4. **Skip** — on the welcome dialog or on any hint — marks every hint as seen; no more hints appear.
 5. Seen flags are persisted per hint in DataStore, so a hint never reappears after rotation, process death, or relaunch.
