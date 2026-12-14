@@ -5,7 +5,7 @@ permalink: /privacy-policy-es
 
 # Just 15 minutes — Política de privacidad
 
-*Fecha de entrada en vigor: 7 de diciembre de 2026* · [English version](privacy-policy)
+*Fecha de entrada en vigor: 8 de diciembre de 2026* · [English version](privacy-policy)
 
 Esta política explica qué información trata la app de Android **Just 15 minutes** y para qué.
 
@@ -14,7 +14,7 @@ Esta política explica qué información trata la app de Android **Just 15 minut
 
 ## Resumen
 
-- Sin cuenta, sin registro, sin anuncios y sin analítica.
+- Sin cuenta, sin registro, sin anuncios y sin analítica de uso.
 - Todo lo que creas en la app se queda en tu dispositivo.
 - Lo único que sale de tu dispositivo son informes técnicos de errores, enviados mediante Google Firebase Crashlytics para poder corregirlos.
 
