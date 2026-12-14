@@ -25,7 +25,9 @@ import com.dalmuina.domain.usecase.SkipOnboardingUseCase
 import com.dalmuina.domain.usecase.UpdateCardUseCase
 import com.dalmuina.domain.usecase.UpdateDeckNameUseCase
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
@@ -33,6 +35,10 @@ val domainModule =
     module {
 
         single<CoroutineDispatcher>(named("IO")) { Dispatchers.IO }
+
+        single<CoroutineScope>(named("ApplicationScope")) {
+            CoroutineScope(SupervisorJob() + get<CoroutineDispatcher>(named("IO")))
+        }
 
         factory {
             SaveCardUseCase(

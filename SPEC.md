@@ -82,10 +82,10 @@ Form to create or edit a deck. The user enters the name and manages the associat
 **Layout**
 
 1. **Header** (replaces the shared top bar on this route): back button and "Create deck" / "Update deck".
-2. **Name field** with a visible "Deck name" label.
+2. **Name field** with a visible "Deck name" label. A blank name is never saved: the deck keeps its last valid name. Leaving the screen right after typing still saves the new name.
 3. **Cards section**: a "Cards" overline with "Drag to reorder", then one row per card. Cards in the routine come first, in routine order. Each row shows its position in the list (starting at 1), the card name, a second line with the card description on one line with an ellipsis (nothing when it has none) or "Not in today's routine" when the card is out of the routine, and a check that adds or removes it from the routine.
 4. **Rows**: a card in the routine is highlighted (tinted background, vivid border) and has a drag handle; the others have a plain background and cannot be dragged. Tapping a row edits the card; swiping it from start to end asks to delete it.
-5. **Empty state** (no cards exist): "No cards yet" with an icon.
+5. **Empty state** (no cards exist): "No cards yet" with a timer icon.
 6. **New card** button floating above the navigation bar, with **Save deck** above it in `Create` mode. The list leaves room so the last row can scroll clear of both.
 
 **MVI**
