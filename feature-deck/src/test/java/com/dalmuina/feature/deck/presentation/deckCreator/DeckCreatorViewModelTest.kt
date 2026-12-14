@@ -3,12 +3,15 @@ package com.dalmuina.feature.deck.presentation.deckCreator
 import app.cash.turbine.test
 import com.dalmuina.core.presentation.events.UiEventDispatcher
 import com.dalmuina.core.test.data.CardDomainTestData
+import com.dalmuina.core.test.data.DeckDomainTestData
 import com.dalmuina.core.test.data.ErrorTestData
 import com.dalmuina.core.test.helpers.awaitLoaded
 import com.dalmuina.core.test.helpers.failure
 import com.dalmuina.core.test.helpers.success
 import com.dalmuina.core.test.rules.MainDispatcherRule
 import com.dalmuina.domain.model.DFResult
+import com.dalmuina.domain.model.DataError
+import com.dalmuina.domain.model.DeckDomain
 import com.dalmuina.domain.usecase.CreateDeckUseCase
 import com.dalmuina.domain.usecase.DeleteCardUseCase
 import com.dalmuina.domain.usecase.GetAllCardsUseCase
@@ -21,6 +24,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -182,6 +186,48 @@ class DeckCreatorViewModelTest {
             coVerify {
                 robot.updateDeckNameUseCase(5, "New name")
             }
+        }
+
+    @Test
+    fun `when deck re-emits old name after name change then keeps typed name and updates selected cards`() =
+        runTest {
+            val deckFlow =
+                MutableStateFlow<DFResult<DeckDomain, DataError>>(
+                    success(
+                        DeckDomainTestData.deck(
+                            id = 5,
+                            name = "Old name",
+                            cards = listOf(CardDomainTestData.card(id = 1, order = 0)),
+                        ),
+                    ),
+                )
+            every { robot.getAllCardsUseCase() } returns flowOf(success(CardDomainTestData.cards(1, 2)))
+            every { robot.getDeckByIdUseCase(5) } returns deckFlow
+
+            viewModel = robot.build(DeckCreatorMode.Edit(5))
+            val job = launch { viewModel.uiState.collect() }
+            advanceUntilIdle()
+
+            viewModel.process(DeckCreatorIntent.NameChanged("New name"))
+            deckFlow.value =
+                success(
+                    DeckDomainTestData.deck(
+                        id = 5,
+                        name = "Old name",
+                        cards =
+                            listOf(
+                                CardDomainTestData.card(id = 1, order = 0),
+                                CardDomainTestData.card(id = 2, order = 1),
+                            ),
+                    ),
+                )
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            state.name shouldBe "New name"
+            state.deckCard.filter { it.isSelected }.map { it.id } shouldBe listOf(1, 2)
+
+            job.cancel()
         }
 
     @Test
