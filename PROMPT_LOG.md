@@ -241,3 +241,25 @@ PROMPT_LOG.md rows for that task via the "Linked task" column.
 | 2026-12-14 20:36 | Reviewer → Orchestrator | Verdict PASS, no required changes | Stats scroll | Device check |
 | 2026-12-14 20:41 | Orchestrator | Device check: API 26 360×640dp six-week month complete, legend above the bar after scrolling; Pixel 7a everything fits and does not move | Stats scroll | Final verification |
 | 2026-12-14 20:43 | Human → Orchestrator | Commit and PR approved | Stats scroll | Committed |
+| 2026-12-14 20:54 | Human → Orchestrator | Read HANDOFF.md and continue with F1; SPEC text approved | Timer alert | SPEC.md updated with F1 |
+| 2026-12-14 20:54 | Orchestrator (PLAN) | Plan F1: alert rule in :domain, app-level lifecycle observer replacing the one in CardRoute, alert notification and wake lock in TimerForegroundService | Timer alert | Waiting for human approval |
+| 2026-12-14 21:00 | Human → Orchestrator | Plan for F1 approved, start the code | Timer alert | CODE phase |
+| 2026-12-14 21:00 | Orchestrator → Code-gen (Haiku) | Implement F1 as planned: pendingCountdownEnd rule in :domain, TimerVisibilityObserver wired in featureCardModule and MainActivity, CardRoute without service handling, alert notification and bounded wake lock in TimerForegroundService, VIBRATE/WAKE_LOCK, texts in 4 languages, tests | Timer alert | Dispatched |
+| 2026-12-14 23:01 | Code-gen (Haiku) → Orchestrator | Session was cut before the agent reported. Code and tests are all on disk; its last run (21:14) had 1 failing service test, edited afterwards and not run again | Timer alert | Orchestrator verifying |
+| 2026-12-14 23:03 | Orchestrator → Code-gen (Haiku, resumed) | Fix flaky advance() helper in both timer tests (looper lags behind the wall clock); run the timer tests 3 times, then build, unit tests, ktlint and lint | Timer alert | Dispatched |
+| 2026-12-14 23:22 | Code-gen (Haiku) → Orchestrator | Flaky helper fixed (looper idled by real elapsed time), timer tests 3 of 3 runs green, build, unit tests, ktlint and lint reported green; fixed a lint error in CardRoute | Timer alert | In review |
+| 2026-12-14 23:22 | Orchestrator → Reviewer (Sonnet) | Review the uncommitted F1 diff on 1.0.1/timer-alert | Timer alert | Dispatched |
+| 2026-12-14 23:26 | Reviewer → Orchestrator | Verdict WARNING: stale or empty card name in the alert, Doze risk to check on device, missing tests (vibration count, rotation, pause/resume, wake lock on destroy) | Timer alert | Device checks, then fixes |
+| 2026-12-14 23:26 | Orchestrator → Code-gen (Haiku, resumed) | Fix the review findings: the service looks up the card name by id (fallback titles when unknown), observer without name cache, 10 more test cases | Timer alert | Dispatched |
+| 2026-12-14 23:36 | Code-gen (Haiku) → Orchestrator | Review findings fixed, timer tests now 13 + 8, all checks reported green | Timer alert | In review |
+| 2026-12-14 23:36 | Orchestrator → Reviewer (Sonnet, resumed) | Re-review the diff after the fixes; forced Doze on API 26 did not delay the alert | Timer alert | Dispatched |
+| 2026-12-14 23:37 | Reviewer → Orchestrator | Verdict WARNING, not blocking: production code correct, two test gaps (vibration count, slow name lookup) | Timer alert | Fixing |
+| 2026-12-14 23:37 | Orchestrator → Code-gen (Haiku, resumed) | Close the two test gaps, tests only | Timer alert | Dispatched |
+| 2026-12-14 23:45 | Code-gen (Haiku) → Orchestrator | Both test gaps closed (15 service + 8 observer tests), tests only, all checks reported green | Timer alert | Device checks |
+| 2026-12-14 23:52 | Orchestrator → Code-gen (Haiku, resumed) | Device check on API 37: the in-app vibration is recorded as TOUCH usage, so it depends on the touch-feedback setting; declare notification usage, with tests | Timer alert | Dispatched |
+| 2026-12-15 00:15 | Code-gen (Haiku) → Orchestrator | Handed back unfinished (308k tokens, 23 min): vibration fix done, observer test class failing because it mixes the real clock and the Robolectric looper clock | Timer alert | Paused, proposal to the human: inject the project's java.time.Clock |
+| 2026-12-15 00:16 | Human → Orchestrator | Orchestrator writes the Clock change itself, exception to the Haiku rule (Haiku stuck too long) | Timer alert | CODE, direct edit |
+| 2026-12-15 00:21 | Orchestrator (direct edit) | Injected java.time.Clock in the observer and the service; tests use a clock tied to the looper, no real waits; 23 of 23 green, 3 runs | Timer alert | In review |
+| 2026-12-15 00:21 | Orchestrator → Reviewer (Sonnet, fresh) | Short review of the vibration usage, the Clock change and the adapted tests | Timer alert | Dispatched |
+| 2026-12-15 00:25 | Reviewer (Sonnet) → Orchestrator | Verdict PASS on the vibration usage, the Clock change and the tests | Timer alert | Final device check passed on API 26 and 37 |
+| 2026-12-15 00:25 | Human → Orchestrator | Commit and PR approved | Timer alert | Committed |

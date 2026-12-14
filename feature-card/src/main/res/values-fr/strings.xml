@@ -7,6 +7,8 @@
     <string name="timer_notification_title">En cours : %1$s</string>
     <string name="timer_notification_text">Temps restant : %1$s</string>
     <string name="timer_notification_channel_name">Minuteur</string>
+    <string name="timer_finished_notification_title">Temps écoulé : %1$s</string>
+    <string name="timer_finished_channel_name">Minuteur terminé</string>
     <string name="timer_action_play">Reprendre</string>
     <string name="timer_action_pause">Pause</string>
     <string name="timer_action_complete">Terminer</string>

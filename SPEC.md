@@ -40,6 +40,15 @@ The screen follows the clock: at midnight the header date, today's done cards an
     - Streak, name, time, play/pause, reset, **Later** and **Done** are all visible without scrolling at 360×640dp with 3-button navigation and font scale 1.0.
     - If the content still does not fit (large fonts), the session scrolls vertically. No element overlaps another.
 
+**Timer alert**
+
+When the countdown reaches 0:
+
+1. **App not visible** (another app, or screen off): one notification, "Time's up: *name*", with the phone's default notification sound and vibration, on its own "Timer finished" channel. It arrives on time with the screen off and whichever tab the user left from. Tapping it opens the app.
+2. **App visible**, on any screen: a short vibration, no notification or sound.
+3. It fires once per countdown: not while paused, and not again when resuming or leaving in overtime. Reset arms it again. The notification disappears when the user returns to the app or completes the card.
+4. Overtime keeps counting as before.
+
 **MVI**
 
 | | Class |

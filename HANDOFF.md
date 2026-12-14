@@ -2,6 +2,47 @@
 
 Start here in a new session. Work every item through the loop in `AGENTS.md` (SPEC → PLAN → CODE → REVIEW → COMMIT): Haiku for code, Reviewer Sonnet, real build verified before every commit, rows in `PROMPT_LOG.md` / `EFFICIENCY.md`, one Conventional Commit per change, one branch per task from `develop`.
 
+## Resume here: 1.0.1 in progress (2026-12-14)
+
+Full plan: `FEEDBACK_PLAN.md`, **only on the local branch `1.0.1/feedback-plan`** (3 docs commits, not pushed, not in `develop`). Read it with `git show 1.0.1/feedback-plan:FEEDBACK_PLAN.md`. The human has been asked twice whether to push it and open a PR, with no answer yet.
+
+| Item | State |
+|---|---|
+| S1 lost letters | Merged (#83) |
+| S2–S4 compact Routine and hint on short screens | Merged (#84) |
+| S7 timer icon, S8 blank deck name, name lost on quick exit | Merged (#85) |
+| S5 Stats scroll | Merged (#86) |
+| **F1 timer alert** | Done on `1.0.1/timer-alert`, PR to `develop` open. **Still owed before releasing 1.0.1:** one 15-minute run by the human on a real phone, screen off, leaving from Stats |
+| **F2 notification permission** | SPEC text below approved (2026-12-14); add it to `SPEC.md` on its own branch, after F1 |
+| T4 "press back again to exit" on the start tab | Pending; agree the behaviour at the SPEC gate |
+| T1 store texts (short description EN/ES, fr/de listings) | Pending, no code. T2 optional |
+| S6 deck editor buttons cover row checks | 1.0.2 |
+| Release | `versionCode` 2, `versionName` 1.0.1, then "How to ship each tester update" below |
+
+Open question to the human (F5): exclude the `settings` DataStore from Android backup? Recommended: yes. It stops an old timer from coming back after a reinstall; in exchange the tutorial shows again and the active deck has to be chosen again.
+
+### F1 / F2: approved SPEC text (F1 is in `SPEC.md`, F2 not yet)
+
+Already decided by the human: in the background the alert uses vibration and the phone's default sound.
+
+> **Timer alert (F1).** When the countdown reaches 0:
+> - **App not visible** (another app, or screen off): one notification, "Time's up: *name*", with the phone's default notification sound and vibration, on its own "Timer finished" channel. It arrives on time with the screen off and whichever tab the user left from. Tapping it opens the app.
+> - **App visible:** a short vibration, no notification or sound.
+> - It fires once per countdown: not while paused, and not again when resuming or leaving in overtime. Reset arms it again. It disappears when the user returns to the app or completes the card.
+> - Overtime keeps counting as before.
+>
+> **Notification permission (F2, Android 13+).** It is no longer requested on entering Routine. The first time the user presses Play without it, the timer starts and a dialog explains: "Get a notification when your 15 minutes are up." **Not now** / **Allow**. It is shown only once. If Android no longer shows its own prompt, **Allow** opens the app's notification settings. Without permission the timer works the same, but there is no alert in the background.
+
+How F1 works: `TimerVisibilityObserver` (on the `MainActivity` lifecycle) starts and stops `TimerForegroundService` and vibrates while the app is visible; the service posts the alert and holds a wake lock only until the countdown ends. Both take the injected `java.time.Clock`.
+
+For F2: the permission is requested in `CardRoute` by a `LaunchedEffect(Unit)` on entry. Version 1.0.0 asks every time, so existing testers may already have denied it for good: hence the settings fallback. Own branch from `develop`, texts in en, es, fr and de, check on `Small_Phone` (API 26) and `Pixel_7a`.
+
+Timer tests: Robolectric does not move `System.currentTimeMillis()` with the looper. Use `LooperClock` (feature-card tests), never real waits. To test short countdowns on an emulator, change `cards.duration` in the debug database; saving the card in the app sets it back to 15 minutes.
+
+Known limits, not fixed: no alert if Android kills the process in the background; `startForegroundService` in `onStop` does not catch `ForegroundServiceStartNotAllowedException` (it was already so before F1).
+
+Emulators: start them with `-no-window -no-snapshot-save -no-boot-anim -no-audio -gpu swiftshader_indirect`; `Pixel_7a` also needs `-read-only -no-snapshot-load` (it crashes with a window here). Robolectric misses popup, inset and font-scaling defects: the emulator check decides.
+
 ## Where we are (2026-12-07)
 
 | Item | State |
@@ -38,6 +79,8 @@ Do not start the redesign block 3 (Stats redesign, welcome/hints restyle) during
 ## Backlog for the testing period (priority order)
 
 ### 1. Short screens (found while taking the store screenshots)
+
+Routine (#84) and Stats (#86) are done; the deck editor item is S6, planned for 1.0.2.
 
 At 1080×1920 / 420 dpi (731 dp tall) the app gets cramped. `SPEC.md` asks for scroll under 640 dp only, so these are visible on common 16:9 phones:
 
