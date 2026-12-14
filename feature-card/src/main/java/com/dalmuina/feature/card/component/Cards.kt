@@ -44,8 +44,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dalmuina.core.design_system.component.tooltip.DFHintTooltip
 import com.dalmuina.core.design_system.preview.DFPreview
 import com.dalmuina.core.design_system.theme.DeckFlowTheme
 import com.dalmuina.core.design_system.tokens.Corner
@@ -61,8 +63,12 @@ import kotlin.time.Duration.Companion.minutes
 import com.dalmuina.core.design_system.tokens.Stroke as StrokeWidth
 
 private val CardPadding = 22.dp
+private val CompactCardPadding = 14.dp
 private val CardInfoSpacing = 14.dp
+private val CompactInfoSpacing = 8.dp
+private val TimerToPillsSpacing = 12.dp
 private val PillHeight = 52.dp
+private val CompactPillHeight = 48.dp
 private val PillHorizontalPadding = 22.dp
 private val SwipeBorderWidth = 3.dp
 private val SwipeStripeWidth = 6.dp
@@ -109,6 +115,10 @@ fun ActivityCard(
     card: CardUi,
     timerState: TimerState,
     streakDays: Int = 0,
+    compact: Boolean = false,
+    showSwipeHint: Boolean = false,
+    onDismissSwipeHint: () -> Unit = {},
+    onSkipOnboarding: () -> Unit = {},
     dragOffset: () -> Float,
     onPlay: (Boolean) -> Unit,
     onReset: () -> Unit,
@@ -134,7 +144,7 @@ fun ActivityCard(
                         vivid = colors.vivid,
                         warmVivid = colors.warmVivid,
                     )
-                }.padding(CardPadding),
+                }.padding(if (compact) CompactCardPadding else CardPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(
@@ -168,44 +178,78 @@ fun ActivityCard(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                text = stringResource(R.string.card_activity_label).uppercase(),
-                style = MaterialTheme.typography.labelSmall,
-                color = muted,
-            )
-            Spacer(modifier = Modifier.height(Spacing.s))
+            if (!compact) {
+                Text(
+                    text = stringResource(R.string.card_activity_label).uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = muted,
+                )
+                Spacer(modifier = Modifier.height(Spacing.s))
+            }
             Text(
                 text = card.name,
-                maxLines = 3,
+                maxLines = if (compact) 2 else 3,
                 overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.headlineMedium.copy(fontSize = 36.sp),
+                style =
+                    if (compact) {
+                        MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp, lineHeight = 34.sp)
+                    } else {
+                        MaterialTheme.typography.headlineMedium.copy(fontSize = 36.sp)
+                    },
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(CardInfoSpacing))
-            CountdownTimer(
-                state = timerState,
-                onPlay = onPlay,
-                onReset = onReset,
-            )
+            Spacer(modifier = Modifier.height(if (compact) CompactInfoSpacing else CardInfoSpacing))
+            // Takes the height left under the name. The swipe hint anchors to this block (ring and controls).
+            val timerModifier = Modifier.weight(1f, fill = false).fillMaxWidth()
+            if (showSwipeHint) {
+                DFHintTooltip(
+                    modifier = timerModifier,
+                    title = stringResource(R.string.hint_swipe_title),
+                    body = stringResource(R.string.hint_swipe_body),
+                    onGotIt = onDismissSwipeHint,
+                    onSkip = onSkipOnboarding,
+                ) {
+                    CountdownTimer(
+                        modifier = Modifier.fillMaxWidth(),
+                        state = timerState,
+                        onPlay = onPlay,
+                        onReset = onReset,
+                        compact = compact,
+                    )
+                }
+            } else {
+                CountdownTimer(
+                    modifier = timerModifier,
+                    state = timerState,
+                    onPlay = onPlay,
+                    onReset = onReset,
+                    compact = compact,
+                )
+            }
         }
+        Spacer(modifier = Modifier.height(TimerToPillsSpacing))
+        val pillHeight = if (compact) CompactPillHeight else PillHeight
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LaterPill(onClick = onLater)
-            DonePill(onClick = onDone)
+            LaterPill(height = pillHeight, onClick = onLater)
+            DonePill(height = pillHeight, onClick = onDone)
         }
     }
 }
 
 @Composable
-private fun LaterPill(onClick: () -> Unit) {
+private fun LaterPill(
+    height: Dp,
+    onClick: () -> Unit,
+) {
     val warm = DeckFlowTheme.colors.warm
     Surface(
         onClick = onClick,
-        modifier = Modifier.height(PillHeight),
+        modifier = Modifier.height(height),
         shape = RoundedCornerShape(percent = 50),
         color = MaterialTheme.colorScheme.surface,
         contentColor = warm,
@@ -232,11 +276,14 @@ private fun LaterPill(onClick: () -> Unit) {
 }
 
 @Composable
-private fun DonePill(onClick: () -> Unit) {
+private fun DonePill(
+    height: Dp,
+    onClick: () -> Unit,
+) {
     val onPrimary = MaterialTheme.colorScheme.onPrimary
     Surface(
         onClick = onClick,
-        modifier = Modifier.height(PillHeight),
+        modifier = Modifier.height(height),
         shape = RoundedCornerShape(percent = 50),
         color = MaterialTheme.colorScheme.primary,
         contentColor = onPrimary,
@@ -345,6 +392,37 @@ fun ActivityCardWithoutDescriptionPreview() {
                     isPostponed = false,
                 ),
             timerState = TimerState(),
+            dragOffset = { 0f },
+            onPlay = {},
+            onReset = {},
+            onLater = {},
+            onDone = {},
+        )
+    }
+}
+
+@DFPreview
+@Composable
+fun ActivityCardCompactPreview() {
+    DeckFlowTheme {
+        ActivityCard(
+            modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.l),
+            card =
+                CardUi(
+                    id = 0,
+                    name = "Reading a long activity name that wraps",
+                    duration = 15.minutes,
+                    isCompleted = false,
+                    isPostponed = false,
+                    description = "Read chapter 3 and take notes.",
+                ),
+            timerState =
+                TimerState(
+                    totalMillis = 15 * 60 * 1000L,
+                    remainingMillis = 10 * 60 * 1000L,
+                    isRunning = false,
+                ),
+            compact = true,
             dragOffset = { 0f },
             onPlay = {},
             onReset = {},
