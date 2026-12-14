@@ -124,6 +124,8 @@ Modal dialog to create or edit an individual card, shown over the deck editor. T
 
 Shows a **monthly heatmap** (GitHub contribution graph style) with the activity history for a selected card. The user can navigate between months and filter by card. Data comes from `CardHistoryEntity`. Each card appears once in the card filter, even if it belongs to several decks, at the position of its first appearance (routine order). Its heatmap adds up the activity whichever deck it was done with.
 
+**Small screens:** the whole screen scrolls vertically when it does not fit. Every week of the month is fully visible without overlapping another, months of six weeks included, and the Min/Max legend is always reachable above the navigation bar.
+
 **MVI**
 
 | | Class |

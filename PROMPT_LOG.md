@@ -234,3 +234,10 @@ PROMPT_LOG.md rows for that task via the "Linked task" column.
 | 2026-12-14 20:17 | Orchestrator → Reviewer (Sonnet) | Review the uncommitted diff on 1.0.1/deck-editor-polish | Deck editor polish | Dispatched |
 | 2026-12-14 20:19 | Reviewer → Orchestrator | Verdict PASS. Note: `distinctUntilChanged` is now redundant; left as is because the name is also saved on exit | Deck editor polish | Waiting for human commit approval |
 | 2026-12-14 20:20 | Human → Orchestrator | Commit and PR approved | Deck editor polish | Committed |
+| 2026-12-14 20:27 | Human → Orchestrator | PR #85 merged; Stats SPEC text approved (S5) | Stats scroll | SPEC updated |
+| 2026-12-14 20:27 | Orchestrator → Code-gen (Haiku) | Make the Stats screen scroll when it does not fit; layout tests first with a six-week month | Stats scroll | Dispatched |
+| 2026-12-14 20:34 | Code-gen (Haiku) → Orchestrator | `verticalScroll` added to the Stats column; 2 layout tests, the small-screen one seen failing first (weeks overlapping by 14dp) | Stats scroll | In review |
+| 2026-12-14 20:34 | Orchestrator → Reviewer (Sonnet) | Review the uncommitted diff on 1.0.1/stats-scroll | Stats scroll | Dispatched |
+| 2026-12-14 20:36 | Reviewer → Orchestrator | Verdict PASS, no required changes | Stats scroll | Device check |
+| 2026-12-14 20:41 | Orchestrator | Device check: API 26 360×640dp six-week month complete, legend above the bar after scrolling; Pixel 7a everything fits and does not move | Stats scroll | Final verification |
+| 2026-12-14 20:43 | Human → Orchestrator | Commit and PR approved | Stats scroll | Committed |
