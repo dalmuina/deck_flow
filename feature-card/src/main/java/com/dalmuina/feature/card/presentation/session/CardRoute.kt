@@ -32,7 +32,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,7 +43,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -62,7 +60,6 @@ import com.dalmuina.feature.card.component.SwipeHalfCircle
 import com.dalmuina.feature.card.component.UpcomingCard
 import com.dalmuina.feature.card.model.CardUi
 import com.dalmuina.feature.card.model.SwipeDirection
-import com.dalmuina.feature.card.presentation.timer.TimerForegroundService
 import com.dalmuina.feature.card.presentation.timer.TimerIntent
 import com.dalmuina.feature.card.presentation.timer.TimerState
 import com.dalmuina.feature.card.presentation.timer.TimerViewModel
@@ -112,8 +109,6 @@ fun CardRoute(
 
     val context = LocalContext.current
     val activity = context as ComponentActivity
-    val currentTimerState by rememberUpdatedState(timerState)
-    val currentCardName by rememberUpdatedState(state.cards.firstOrNull()?.name ?: "")
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         val notificationPermissionLauncher =
@@ -128,29 +123,7 @@ fun CardRoute(
     DisposableEffect(Unit) {
         val observer =
             LifecycleEventObserver { _, event ->
-                when (event) {
-                    Lifecycle.Event.ON_STOP -> {
-                        if (currentTimerState.isRunning) {
-                            val endTimeMillis =
-                                System.currentTimeMillis() + currentTimerState.remainingMillis
-                            ContextCompat.startForegroundService(
-                                context,
-                                TimerForegroundService.startIntent(
-                                    context,
-                                    endTimeMillis,
-                                    currentCardName,
-                                ),
-                            )
-                        }
-                    }
-
-                    Lifecycle.Event.ON_START -> {
-                        context.stopService(TimerForegroundService.stopIntent(context))
-                        timerViewModel.process(TimerIntent.Sync)
-                    }
-
-                    else -> Unit
-                }
+                if (event == Lifecycle.Event.ON_START) timerViewModel.process(TimerIntent.Sync)
             }
         activity.lifecycle.addObserver(observer)
         onDispose { activity.lifecycle.removeObserver(observer) }

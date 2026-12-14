@@ -32,3 +32,14 @@ fun PersistedTimerState.resumedAt(now: Long): PersistedTimerState {
         endTimeMillis = newEndTime,
     )
 }
+
+/**
+ * End time of a countdown that is running and has not ended before [watchedSince], or null.
+ * `elapsedMillis` is saved at the last start or resume, so a timer resumed in overtime has `elapsedMillis >= totalMillis`
+ * and is not a countdown anymore.
+ */
+fun PersistedTimerState.pendingCountdownEnd(watchedSince: Long): Long? {
+    val end = endTimeMillis ?: return null
+    val inCountdown = elapsedMillis < totalMillis
+    return if (isRunning && inCountdown && end > watchedSince) end else null
+}
