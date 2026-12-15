@@ -6,4 +6,5 @@ enum class OnboardingHint {
     CreateCard,
     ActivateDeck,
     SwipeCard,
+    NotificationPermission,
 }
