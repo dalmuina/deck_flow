@@ -17,7 +17,8 @@ Full plan: `FEEDBACK_PLAN.md`, **only on the local branch `1.0.1/feedback-plan`*
 | T4 "press back again to exit" on the start tab | Closed 2026-12-15 by the human: no change to back navigation |
 | T1 store texts (short description EN/ES, fr/de listings) | Pending, no code. T2 optional |
 | S6 deck editor buttons cover row checks | 1.0.2 |
-| Release | `versionCode` 2, `versionName` 1.0.1, then "How to ship each tester update" below |
+| N1 name limit (30 characters) | Merged (#91) |
+| Release | Version bumped to `versionCode` 2 / `versionName` 1.0.1 (2026-12-15); next: merge `develop` into `release/1.0.0`, build and upload, per "How to ship each tester update" below |
 
 **F5** (in progress on `1.0.1/exclude-settings-backup`): exclude the `settings` DataStore from Android backup? Recommended: yes. It stops an old timer from coming back after a reinstall; in exchange the tutorial shows again and the active deck has to be chosen again.
 
