@@ -161,6 +161,7 @@ A welcome dialog on the first launch, then one-time hints that appear on the scr
 3. **Got it**, or tapping outside the tooltip, marks only that hint as seen. Tapping the anchored FAB also marks its hint as seen.
 4. **Skip** — on the welcome dialog or on any hint — marks every hint as seen; no more hints appear.
 5. Seen flags are persisted per hint in DataStore, so a hint never reappears after rotation, process death, or relaunch.
+   Seen flags, the active deck and the persisted timer state live in the `settings` DataStore, which is excluded from Android backup and device transfer, so a reinstall or restore starts clean; Room data (decks, cards, history) is still backed up.
 6. All texts exist in English (`values`) and Spanish (`values-es`). There is no replay entry.
 
 Related copy change: the deck and card name placeholders read "e.g. Morning routine" / "e.g. Reading" ("Ej: Rutina matutina" / "Ej: Lectura") and are drawn in a lighter colour so they read as not yet filled in.
