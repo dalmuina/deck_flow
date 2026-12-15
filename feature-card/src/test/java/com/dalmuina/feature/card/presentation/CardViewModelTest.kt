@@ -344,6 +344,50 @@ class CardViewModelTest {
         }
 
     @Test
+    fun `when NotificationPromptShown intent then marks the permission prompt as seen`() =
+        runTest {
+            every { robot.getSelectedDeckUseCase() } returns flowOf(DFResult.Success(null))
+
+            viewModel = robot.build()
+            viewModel.process(CardIntent.NotificationPromptShown)
+
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { robot.markHintSeenUseCase(OnboardingHint.NotificationPermission) }
+        }
+
+    @Test
+    fun `when the notification prompt flag cannot be read then it counts as seen`() =
+        runTest {
+            every { robot.getSelectedDeckUseCase() } returns flowOf(DFResult.Success(null))
+            every { robot.observeHintSeenUseCase(OnboardingHint.NotificationPermission) } returns
+                flowOf(DFResult.Error(DataError.Preferences.Unknown(RuntimeException())))
+
+            viewModel = robot.build()
+
+            viewModel.notificationPromptSeen.test {
+                awaitItem() shouldBe true
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `when the notification prompt was not seen then the flag is false`() =
+        runTest {
+            every { robot.getSelectedDeckUseCase() } returns flowOf(DFResult.Success(null))
+            every { robot.observeHintSeenUseCase(OnboardingHint.NotificationPermission) } returns flowOf(DFResult.Success(false))
+
+            viewModel = robot.build()
+
+            viewModel.notificationPromptSeen.test {
+                var item = awaitItem()
+                if (item) item = awaitItem()
+                item shouldBe false
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun `when SkipOnboarding intent then skips all hints`() =
         runTest {
             every { robot.getSelectedDeckUseCase() } returns flowOf(DFResult.Success(null))

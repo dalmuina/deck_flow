@@ -50,4 +50,8 @@
     </plurals>
     <string name="all_done_summary">%1$s · %2$s today</string>
     <string name="see_stats_button">See stats</string>
+    <string name="notification_prompt_title">Allow notifications?</string>
+    <string name="notification_prompt_message">Get a notification when your 15 minutes are up.</string>
+    <string name="notification_prompt_not_now">Not now</string>
+    <string name="notification_prompt_allow">Allow</string>
 </resources>

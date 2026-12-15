@@ -1,7 +1,11 @@
 package com.dalmuina.feature.card.presentation.session
 
 import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -31,7 +35,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,9 +49,11 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dalmuina.core.design_system.component.dialog.DFDialogConfirm
 import com.dalmuina.core.design_system.component.infoState.DFLoadingCircular
 import com.dalmuina.core.design_system.component.infoState.EmptyState
 import com.dalmuina.core.design_system.preview.DFPreview
@@ -110,15 +118,18 @@ fun CardRoute(
     val context = LocalContext.current
     val activity = context as ComponentActivity
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        val notificationPermissionLauncher =
-            rememberLauncherForActivityResult(
-                ActivityResultContracts.RequestPermission(),
-            ) { /* la notificación es informativa; si se deniega, el servicio sigue activo */ }
-        LaunchedEffect(Unit) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    val promptSeen by cardViewModel.notificationPromptSeen.collectAsStateWithLifecycle()
+    var showNotificationPrompt by rememberSaveable { mutableStateOf(false) }
+    val notificationPermissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            // Android stops showing its own prompt after repeated denials: send the user to the settings instead.
+            if (!granted && !activity.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+                context.startActivity(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                )
+            }
         }
-    }
 
     DisposableEffect(Unit) {
         val observer =
@@ -188,6 +199,11 @@ fun CardRoute(
                         timerViewModel.process(TimerIntent.Pause)
                     } else {
                         timerViewModel.process(TimerIntent.Resume)
+                        // The timer starts either way; the dialog only explains the alert, once.
+                        if (!promptSeen && !hasNotificationPermission(context)) {
+                            showNotificationPrompt = true
+                            cardViewModel.process(CardIntent.NotificationPromptShown)
+                        }
                     }
                 },
                 onReset = {
@@ -201,6 +217,20 @@ fun CardRoute(
         }
     }
 
+    if (showNotificationPrompt) {
+        DFDialogConfirm(
+            title = stringResource(R.string.notification_prompt_title),
+            message = stringResource(R.string.notification_prompt_message),
+            dismissLabel = stringResource(R.string.notification_prompt_not_now),
+            confirmLabel = stringResource(R.string.notification_prompt_allow),
+            onConfirm = {
+                showNotificationPrompt = false
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            },
+            onDismiss = { showNotificationPrompt = false },
+        )
+    }
+
     state.completionPending?.let { pending ->
         CardCompletionDialog(
             pending = pending,
@@ -212,6 +242,11 @@ fun CardRoute(
         )
     }
 }
+
+private fun hasNotificationPermission(context: Context): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+        PackageManager.PERMISSION_GRANTED
 
 @Composable
 fun CardScreen(

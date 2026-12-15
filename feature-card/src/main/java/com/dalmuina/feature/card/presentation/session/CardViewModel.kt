@@ -138,6 +138,11 @@ class CardViewModel(
         }
     }
 
+    val notificationPromptSeen: StateFlow<Boolean> =
+        observeHintSeenUseCase(OnboardingHint.NotificationPermission)
+            .map { (it as? DFResult.Success)?.data ?: true }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
     val uiState: StateFlow<CardState> =
         combine(
             deckFlow,
@@ -182,6 +187,8 @@ class CardViewModel(
         when (intent) {
             is CardIntent.SwipeTopCard -> swipeTopCard(intent.direction)
             CardIntent.DismissSwipeHint -> viewModelScope.launch { markHintSeenUseCase(OnboardingHint.SwipeCard) }
+            CardIntent.NotificationPromptShown ->
+                viewModelScope.launch { markHintSeenUseCase(OnboardingHint.NotificationPermission) }
             CardIntent.SkipOnboarding -> viewModelScope.launch { skipOnboardingUseCase() }
             is CardIntent.RequestCompleteCard -> requestCompleteCard(intent.totalMillis)
             is CardIntent.ChangeCompletionTime ->

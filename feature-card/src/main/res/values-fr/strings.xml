@@ -54,4 +54,8 @@
     </plurals>
     <string name="all_done_summary">%1$s · %2$s aujourd\'hui</string>
     <string name="see_stats_button">Voir les statistiques</string>
+    <string name="notification_prompt_title">Autoriser les notifications ?</string>
+    <string name="notification_prompt_message">Recevez une notification lorsque vos 15 minutes sont écoulées.</string>
+    <string name="notification_prompt_not_now">Pas maintenant</string>
+    <string name="notification_prompt_allow">Autoriser</string>
 </resources>

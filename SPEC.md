@@ -49,6 +49,10 @@ When the countdown reaches 0:
 3. It fires once per countdown: not while paused, and not again when resuming or leaving in overtime. Reset arms it again. The notification disappears when the user returns to the app or completes the card.
 4. Overtime keeps counting as before.
 
+**Notification permission** (Android 13+)
+
+It is not requested on entering Routine. The first time the user presses Play without it, the timer starts and a dialog explains: "Get a notification when your 15 minutes are up." **Not now** / **Allow**. It is shown only once (`OnboardingHint.NotificationPermission`, persisted in DataStore; **Skip** on the tutorial does not mark it). If Android no longer shows its own prompt, **Allow** opens the app's notification settings. Without permission the timer works the same, but there is no alert in the background.
+
 **MVI**
 
 | | Class |

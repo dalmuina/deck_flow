@@ -37,7 +37,10 @@ class DataStoreOnboardingDataSource(
     override suspend fun markAllHintsSeen(): EmptyResult<DataError> =
         safePreferencesCall(logger) {
             dataStore.edit { prefs ->
-                OnboardingHint.entries.forEach { hint -> prefs[keyOf(hint)] = true }
+                // The permission prompt is not a tooltip: skipping the tutorial must not hide it.
+                OnboardingHint.entries
+                    .filter { it != OnboardingHint.NotificationPermission }
+                    .forEach { hint -> prefs[keyOf(hint)] = true }
             }
         }.asEmptyResult()
 }

@@ -263,3 +263,6 @@ PROMPT_LOG.md rows for that task via the "Linked task" column.
 | 2026-12-15 00:21 | Orchestrator → Reviewer (Sonnet, fresh) | Short review of the vibration usage, the Clock change and the adapted tests | Timer alert | Dispatched |
 | 2026-12-15 00:25 | Reviewer (Sonnet) → Orchestrator | Verdict PASS on the vibration usage, the Clock change and the tests | Timer alert | Final device check passed on API 26 and 37 |
 | 2026-12-15 00:25 | Human → Orchestrator | Commit and PR approved | Timer alert | Committed |
+| 2026-12-15 10:47 | Orchestrator → Reviewer (Sonnet, fresh) | Review the F2 diff (notification permission asked on first Play, once, settings fallback; `OnboardingHint.NotificationPermission`; `DFDialogConfirm` labels) against CLAUDE.md, ARCHITECTURE.md, SPEC.md and skills | Notification permission | Dispatched |
+| 2026-12-15 10:55 | Reviewer (Sonnet) → Orchestrator | Verdict WARNING: missing tests for the Skip exclusion in `markAllHintsSeen` and for the `notificationPromptSeen` default; long line | Notification permission | Fixed by Orchestrator (3 new tests, line wrapped); build, tests, ktlint green |
+| 2026-12-15 10:56 | Human → Orchestrator | Commit approved | Notification permission | Committed |
