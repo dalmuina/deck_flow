@@ -21,7 +21,7 @@ Status: all code merged to `develop`. Not yet bumped (`versionCode` 2, `versionN
 | F1 | Timer alert: notification with the default sound and vibration when the countdown ends in the background (screen off, any tab); short vibration while the app is open. Checked on a real phone with the screen off | Own review (the timer ended silently) | #87 |
 | F2 | Notification permission is asked on the first Play, with a one-line explanation, instead of on entering Routine; shown once, with a settings fallback | Own review | #88 |
 | F5 | The `settings` DataStore (active deck, timer, onboarding flags) is excluded from Android backup and device transfer, so a restore does not bring back an old timer | Own review | #89 |
-| N1 | Deck and activity names hold at most 30 characters (descriptions stay at 300). Names saved earlier are kept and can be shortened | Own decision | PR_NUMBER |
+| N1 | Deck and activity names hold at most 30 characters (descriptions stay at 300). Names saved earlier are kept and can be shortened | Own decision | #91 |
 | T4 | Back-to-exit confirmation: considered, **not** done. Back navigation is unchanged | Tester report | — |
 | T1 | Store listing texts (short description EN/ES, fr/de listings) | Tester report | Pending, no code |
 | T2 | Screenshots with captions | Tester report | Optional, pending |
