@@ -18,7 +18,7 @@ Full plan: `FEEDBACK_PLAN.md`, **only on the local branch `1.0.1/feedback-plan`*
 | T1 store texts (short description EN/ES, fr/de listings) | Pending, no code. T2 optional |
 | S6 deck editor buttons cover row checks | 1.0.2 |
 | N1 name limit (30 characters) | Merged (#91) |
-| Release | Version bumped to `versionCode` 2 / `versionName` 1.0.1 (2026-12-15); next: merge `develop` into `release/1.0.0`, build and upload, per "How to ship each tester update" below |
+| Release | Version bumped to `versionCode` 2 / `versionName` 1.0.1 (2026-12-15); branch `release/1.0.1` pushed; AAB uploaded to the closed track 2026-12-15 (notes in en-US and es-ES; fr/de/es-419 listings left for later, texts in the untracked `play-store-listing/`); the mapping upload works again for the human, per "How to ship each tester update" below |
 
 **F5** (in progress on `1.0.1/exclude-settings-backup`): exclude the `settings` DataStore from Android backup? Recommended: yes. It stops an old timer from coming back after a reinstall; in exchange the tutorial shows again and the active deck has to be chosen again.
 
@@ -61,7 +61,7 @@ Build the bundle from `release/1.0.0` and upload its R8 mapping to Crashlytics i
 ./gradlew :app:bundleRelease :app:uploadCrashlyticsMappingFileRelease
 ```
 
-Upload to Play the AAB from that same run. Each R8 run generates a new mapping file ID, so a mapping uploaded from a different build does not match the bundle and Crashlytics cannot de-obfuscate its crashes. The automatic upload worked on 2026-12-08; if it fails again (it used to fail on this network because of TLS interception), upload `app/build/outputs/mapping/release/mapping.txt` by hand, from the same build as the AAB.
+Upload to Play the AAB from that same run. Each R8 run generates a new mapping file ID, so a mapping uploaded from a different build does not match the bundle and Crashlytics cannot de-obfuscate its crashes. The automatic upload worked on 2026-12-08; it fails on this network because of TLS interception (`PKIX path building failed`), and the failure marks the whole bundle build as failed. On such a network build with `./gradlew :app:bundleRelease -x :app:uploadCrashlyticsMappingFileRelease`: the bundle builds and the upload is skipped. Then run `./gradlew :app:uploadCrashlyticsMappingFileRelease` without changing code in between, or from a network without interception. The Firebase console has no button for the mapping file; the other way is the Firebase CLI (`crashlytics:mappingfile:upload`).
 
 ## Plan: closed testing, 14 days
 
@@ -72,7 +72,7 @@ So the backlog below is **deliberately held back for the testing period**: ship 
 How to ship each tester update:
 
 1. Branch from `develop`, fix, PR to `develop` (normal loop).
-2. When a group of fixes is ready: bump `versionCode` / `versionName` in `app/build.gradle.kts`, bring the changes into `release/1.0.0` (merge `develop`), build the bundle from there and upload it to the closed-testing track.
+2. When a group of fixes is ready: bump `versionCode` / `versionName` in `app/build.gradle.kts`, bring the changes into a branch `release/<version>` cut from `develop` (e.g. `release/1.0.1`; `release/1.0.0` stays as the 1.0.0 cut), build the bundle from there and upload it to the closed-testing track.
 3. Write down in the release notes and here what each update changed and which tester feedback it answers. Keep a short log for the production access form.
 
 Do not start the redesign block 3 (Stats redesign, welcome/hints restyle) during the test unless testers ask for it: it is a larger change with its own SPEC.
