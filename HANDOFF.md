@@ -12,16 +12,16 @@ Full plan: `FEEDBACK_PLAN.md`, **only on the local branch `1.0.1/feedback-plan`*
 | S2–S4 compact Routine and hint on short screens | Merged (#84) |
 | S7 timer icon, S8 blank deck name, name lost on quick exit | Merged (#85) |
 | S5 Stats scroll | Merged (#86) |
-| **F1 timer alert** | Done on `1.0.1/timer-alert`, PR to `develop` open. **Still owed before releasing 1.0.1:** one 15-minute run by the human on a real phone, screen off, leaving from Stats |
-| **F2 notification permission** | SPEC text below approved (2026-12-14); add it to `SPEC.md` on its own branch, after F1 |
-| T4 "press back again to exit" on the start tab | Pending; agree the behaviour at the SPEC gate |
+| **F1 timer alert** | Merged (#87). Real-phone run (screen off, leaving from Stats) passed 2026-12-15 |
+| **F2 notification permission** | Merged (#88); text is in `SPEC.md`. Checked by the human on a real phone 2026-12-15 |
+| T4 "press back again to exit" on the start tab | Closed 2026-12-15 by the human: no change to back navigation |
 | T1 store texts (short description EN/ES, fr/de listings) | Pending, no code. T2 optional |
 | S6 deck editor buttons cover row checks | 1.0.2 |
 | Release | `versionCode` 2, `versionName` 1.0.1, then "How to ship each tester update" below |
 
-Open question to the human (F5): exclude the `settings` DataStore from Android backup? Recommended: yes. It stops an old timer from coming back after a reinstall; in exchange the tutorial shows again and the active deck has to be chosen again.
+**F5** (in progress on `1.0.1/exclude-settings-backup`): exclude the `settings` DataStore from Android backup? Recommended: yes. It stops an old timer from coming back after a reinstall; in exchange the tutorial shows again and the active deck has to be chosen again.
 
-### F1 / F2: approved SPEC text (F1 is in `SPEC.md`, F2 not yet)
+### F1 / F2: approved SPEC text (both are in `SPEC.md`)
 
 Already decided by the human: in the background the alert uses vibration and the phone's default sound.
 
