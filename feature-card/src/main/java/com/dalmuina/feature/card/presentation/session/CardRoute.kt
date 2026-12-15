@@ -1,7 +1,11 @@
 package com.dalmuina.feature.card.presentation.session
 
 import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -19,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -30,14 +35,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -46,9 +53,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dalmuina.core.design_system.component.dialog.DFDialogConfirm
 import com.dalmuina.core.design_system.component.infoState.DFLoadingCircular
 import com.dalmuina.core.design_system.component.infoState.EmptyState
-import com.dalmuina.core.design_system.component.tooltip.DFHintTooltip
 import com.dalmuina.core.design_system.preview.DFPreview
 import com.dalmuina.core.design_system.theme.DeckFlowTheme
 import com.dalmuina.core.design_system.tokens.Spacing
@@ -61,7 +68,6 @@ import com.dalmuina.feature.card.component.SwipeHalfCircle
 import com.dalmuina.feature.card.component.UpcomingCard
 import com.dalmuina.feature.card.model.CardUi
 import com.dalmuina.feature.card.model.SwipeDirection
-import com.dalmuina.feature.card.presentation.timer.TimerForegroundService
 import com.dalmuina.feature.card.presentation.timer.TimerIntent
 import com.dalmuina.feature.card.presentation.timer.TimerState
 import com.dalmuina.feature.card.presentation.timer.TimerViewModel
@@ -84,6 +90,14 @@ private val HalfCircleRadius = 100.dp
 private val FooterSpacing = 12.dp
 private val MinSessionHeight = 640.dp
 private val MinAllDoneHeight = 480.dp
+private val CompactMinHeight = 440.dp
+
+// Extra height per unit of font scale above 1: only the text grows with the font, not the rest of the layout.
+private val CompactTextAllowance = 150.dp
+private val CompactHeaderTopPadding = 8.dp
+private val CompactHeaderToCardSpacing = 12.dp
+private val CompactStackedCardInset = 36.dp
+private val CompactBottomSpacing = 8.dp
 
 @Composable
 fun CardRoute(
@@ -103,45 +117,24 @@ fun CardRoute(
 
     val context = LocalContext.current
     val activity = context as ComponentActivity
-    val currentTimerState by rememberUpdatedState(timerState)
-    val currentCardName by rememberUpdatedState(state.cards.firstOrNull()?.name ?: "")
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        val notificationPermissionLauncher =
-            rememberLauncherForActivityResult(
-                ActivityResultContracts.RequestPermission(),
-            ) { /* la notificación es informativa; si se deniega, el servicio sigue activo */ }
-        LaunchedEffect(Unit) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    val promptSeen by cardViewModel.notificationPromptSeen.collectAsStateWithLifecycle()
+    var showNotificationPrompt by rememberSaveable { mutableStateOf(false) }
+    val notificationPermissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            // Android stops showing its own prompt after repeated denials: send the user to the settings instead.
+            if (!granted && !activity.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+                context.startActivity(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                )
+            }
         }
-    }
 
     DisposableEffect(Unit) {
         val observer =
             LifecycleEventObserver { _, event ->
-                when (event) {
-                    Lifecycle.Event.ON_STOP -> {
-                        if (currentTimerState.isRunning) {
-                            val endTimeMillis =
-                                System.currentTimeMillis() + currentTimerState.remainingMillis
-                            ContextCompat.startForegroundService(
-                                context,
-                                TimerForegroundService.startIntent(
-                                    context,
-                                    endTimeMillis,
-                                    currentCardName,
-                                ),
-                            )
-                        }
-                    }
-
-                    Lifecycle.Event.ON_START -> {
-                        context.stopService(TimerForegroundService.stopIntent(context))
-                        timerViewModel.process(TimerIntent.Sync)
-                    }
-
-                    else -> Unit
-                }
+                if (event == Lifecycle.Event.ON_START) timerViewModel.process(TimerIntent.Sync)
             }
         activity.lifecycle.addObserver(observer)
         onDispose { activity.lifecycle.removeObserver(observer) }
@@ -206,6 +199,11 @@ fun CardRoute(
                         timerViewModel.process(TimerIntent.Pause)
                     } else {
                         timerViewModel.process(TimerIntent.Resume)
+                        // The timer starts either way; the dialog only explains the alert, once.
+                        if (!promptSeen && !hasNotificationPermission(context)) {
+                            showNotificationPrompt = true
+                            cardViewModel.process(CardIntent.NotificationPromptShown)
+                        }
                     }
                 },
                 onReset = {
@@ -219,6 +217,20 @@ fun CardRoute(
         }
     }
 
+    if (showNotificationPrompt) {
+        DFDialogConfirm(
+            title = stringResource(R.string.notification_prompt_title),
+            message = stringResource(R.string.notification_prompt_message),
+            dismissLabel = stringResource(R.string.notification_prompt_not_now),
+            confirmLabel = stringResource(R.string.notification_prompt_allow),
+            onConfirm = {
+                showNotificationPrompt = false
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            },
+            onDismiss = { showNotificationPrompt = false },
+        )
+    }
+
     state.completionPending?.let { pending ->
         CardCompletionDialog(
             pending = pending,
@@ -230,6 +242,11 @@ fun CardRoute(
         )
     }
 }
+
+private fun hasNotificationPermission(context: Context): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+        PackageManager.PERMISSION_GRANTED
 
 @Composable
 fun CardScreen(
@@ -258,20 +275,30 @@ fun CardScreen(
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        // Short screens use a compact layout. With large font scales the column grows and scrolls instead.
+        val compact = cards.isNotEmpty() && maxHeight < MinSessionHeight
+        val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val columnMinHeight =
+            when {
+                cards.isEmpty() -> MinAllDoneHeight
+                compact -> CompactMinHeight + CompactTextAllowance * (fontScale - 1f)
+                else -> MinSessionHeight
+            }
         Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .height(maxOf(maxHeight, if (cards.isEmpty()) MinAllDoneHeight else MinSessionHeight)),
+                    .height(maxOf(maxHeight, columnMinHeight)),
         ) {
             SessionHeader(
                 today = today,
                 deckName = deckName,
                 doneCount = doneCount,
                 totalCount = totalCount,
+                compact = compact,
             )
-            Spacer(modifier = Modifier.height(HeaderToCardSpacing))
+            Spacer(modifier = Modifier.height(if (compact) CompactHeaderToCardSpacing else HeaderToCardSpacing))
             if (cards.isEmpty()) {
                 AllDoneContent(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -313,52 +340,51 @@ fun CardScreen(
                         )
                     }
 
-                    val topCard: @Composable () -> Unit = {
-                        SwipeCard(
-                            modifier =
-                                Modifier.padding(
-                                    start = CardAreaHorizontalPadding,
-                                    end = CardAreaHorizontalPadding,
-                                    bottom = if (hasStack) StackedCardInset else 0.dp,
-                                ),
-                            onSwiped = resolveTopCard,
-                            onDragProgress = { dragOffsetX = it },
-                        ) {
-                            ActivityCard(
-                                modifier = Modifier.fillMaxSize(),
-                                card = cards.first(),
-                                timerState = timerState,
-                                streakDays = streakDays,
-                                dragOffset = { dragOffsetX },
-                                onPlay = onPlay,
-                                onReset = onReset,
-                                onLater = { resolveTopCard(SwipeDirection.LEFT) },
-                                onDone = { resolveTopCard(SwipeDirection.RIGHT) },
-                            )
-                        }
-                    }
-                    if (showSwipeHint) {
-                        DFHintTooltip(
-                            title = stringResource(R.string.hint_swipe_title),
-                            body = stringResource(R.string.hint_swipe_body),
-                            onGotIt = onDismissSwipeHint,
-                            onSkip = onSkipOnboarding,
-                        ) {
-                            topCard()
-                        }
-                    } else {
-                        topCard()
+                    SwipeCard(
+                        modifier =
+                            Modifier.padding(
+                                start = CardAreaHorizontalPadding,
+                                end = CardAreaHorizontalPadding,
+                                bottom =
+                                    when {
+                                        !hasStack -> 0.dp
+                                        compact -> CompactStackedCardInset
+                                        else -> StackedCardInset
+                                    },
+                            ),
+                        onSwiped = resolveTopCard,
+                        onDragProgress = { dragOffsetX = it },
+                    ) {
+                        ActivityCard(
+                            modifier = Modifier.fillMaxSize(),
+                            card = cards.first(),
+                            timerState = timerState,
+                            streakDays = streakDays,
+                            compact = compact,
+                            showSwipeHint = showSwipeHint,
+                            onDismissSwipeHint = onDismissSwipeHint,
+                            onSkipOnboarding = onSkipOnboarding,
+                            dragOffset = { dragOffsetX },
+                            onPlay = onPlay,
+                            onReset = onReset,
+                            onLater = { resolveTopCard(SwipeDirection.LEFT) },
+                            onDone = { resolveTopCard(SwipeDirection.RIGHT) },
+                        )
                     }
                 }
-                Spacer(modifier = Modifier.height(FooterSpacing))
-                Text(
-                    text = stringResource(R.string.swipe_footer_hint),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(modifier = Modifier.height(Spacing.l))
+                if (compact) {
+                    Spacer(modifier = Modifier.height(CompactBottomSpacing))
+                } else {
+                    Spacer(modifier = Modifier.height(FooterSpacing))
+                    Text(
+                        text = stringResource(R.string.swipe_footer_hint),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(modifier = Modifier.height(Spacing.l))
+                }
             }
         }
     }
@@ -370,6 +396,7 @@ private fun SessionHeader(
     deckName: String,
     doneCount: Int,
     totalCount: Int,
+    compact: Boolean,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val dateText =
@@ -389,7 +416,7 @@ private fun SessionHeader(
                 .fillMaxWidth()
                 .padding(
                     start = HeaderHorizontalPadding,
-                    top = HeaderTopPadding,
+                    top = if (compact) CompactHeaderTopPadding else HeaderTopPadding,
                     end = HeaderHorizontalPadding,
                 ),
     ) {
@@ -399,9 +426,11 @@ private fun SessionHeader(
         ) {
             Text(
                 text = dateText,
+                modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.labelMedium,
                 color = muted,
             )
+            Spacer(modifier = Modifier.width(Spacing.s))
             Text(
                 text = pluralStringResource(R.plurals.session_progress, doneCount, doneCount, totalCount),
                 style = MaterialTheme.typography.labelMedium,

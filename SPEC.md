@@ -28,13 +28,30 @@ The screen follows the clock: at midnight the header date, today's done cards an
 1. **Header** (replaces the shared top bar on this route): localized date, "N of M done", deck name and a progress bar (`doneCount / totalCount`). Only cards completed today count; postponed cards do not.
 2. **Cards**: the top card plus, when there is another one, a card behind it labelled "Next · name".
 3. **Top card**: streak pill (the number of consecutive days, ending today, on which that card was completed, counted from `CardHistoryEntity`; a card not yet completed today keeps its streak through yesterday, and a missed full day resets it to "No streak"), description button (only when the card has a description), activity name, countdown text inside a **time ring**, play/pause and reset buttons, and **Later** / **Done** buttons that do the same as swiping left / right.
-4. **Time ring**: the arc is `remaining / total`. At `remaining == 0` the whole ring (track and arc) disappears. The timer text keeps its behaviour (overtime counts up). The countdown shows the remaining time rounded up to the whole second, so it reads 15:00 until a full second has passed and 00:00 only when the time is up. The card duration is not shown under the timer; only in overtime an "Overtime" label appears below it.
+4. **Time ring**: the arc is `remaining / total`. At `remaining == 0` the whole ring (track and arc) disappears. The timer text keeps its behaviour (overtime counts up). The countdown shows the remaining time rounded up to the whole second, so it reads 15:00 until a full second has passed and 00:00 only when the time is up. The time text scales with the ring and never touches it. The card duration is not shown under the timer; only in overtime an "Overtime" label appears below it.
 5. **Swipe feedback**: while dragging, the card border takes the action colour and a half circle appears behind the card on the screen edge opposite to the movement (Done, vivid green, on the left when dragging right; Later, warm orange, on the right when dragging left). Its opacity and scale follow the drag progress. No badges are drawn on the card.
 6. **Footer**: "Swipe right when done · left to do it later".
 7. **Description dialog**: "Activity" overline, name, description, Close.
 8. **Time spent dialog**: title, card name, minutes field with −/+ buttons, quick chips 5/10/15/30, Cancel / Save (disabled at 0).
 9. **All done** (deck has cards and none is pending): check icon, "All cards completed", number of activities and minutes spent today on the deck's cards, **See stats** button (navigates to the Stats tab).
-10. **Short screens**: when the available height is under 640dp and there is a card to show, the session scrolls vertically instead of shrinking the card, so the time ring and its text stay legible.
+10. **Compact layout**: when the available height is under 640dp and there is a card to show:
+    - Play/pause and reset are placed beside the time ring instead of below it.
+    - The ring shrinks to the space left. Margins are tighter, the activity name takes at most 2 lines, and the "Activity" overline and the footer hint are hidden.
+    - Streak, name, time, play/pause, reset, **Later** and **Done** are all visible without scrolling at 360×640dp with 3-button navigation and font scale 1.0.
+    - If the content still does not fit (large fonts), the session scrolls vertically. No element overlaps another.
+
+**Timer alert**
+
+When the countdown reaches 0:
+
+1. **App not visible** (another app, or screen off): one notification, "Time's up: *name*", with the phone's default notification sound and vibration, on its own "Timer finished" channel. It arrives on time with the screen off and whichever tab the user left from. Tapping it opens the app.
+2. **App visible**, on any screen: a short vibration, no notification or sound.
+3. It fires once per countdown: not while paused, and not again when resuming or leaving in overtime. Reset arms it again. The notification disappears when the user returns to the app or completes the card.
+4. Overtime keeps counting as before.
+
+**Notification permission** (Android 13+)
+
+It is not requested on entering Routine. The first time the user presses Play without it, the timer starts and a dialog explains: "Get a notification when your 15 minutes are up." **Not now** / **Allow**. It is shown only once (`OnboardingHint.NotificationPermission`, persisted in DataStore; **Skip** on the tutorial does not mark it). If Android no longer shows its own prompt, **Allow** opens the app's notification settings. Without permission the timer works the same, but there is no alert in the background.
 
 **MVI**
 
@@ -78,10 +95,10 @@ Form to create or edit a deck. The user enters the name and manages the associat
 **Layout**
 
 1. **Header** (replaces the shared top bar on this route): back button and "Create deck" / "Update deck".
-2. **Name field** with a visible "Deck name" label.
+2. **Name field** with a visible "Deck name" label. A blank name is never saved: the deck keeps its last valid name. Leaving the screen right after typing still saves the new name. The name holds at most 30 characters: the field stops accepting more.
 3. **Cards section**: a "Cards" overline with "Drag to reorder", then one row per card. Cards in the routine come first, in routine order. Each row shows its position in the list (starting at 1), the card name, a second line with the card description on one line with an ellipsis (nothing when it has none) or "Not in today's routine" when the card is out of the routine, and a check that adds or removes it from the routine.
 4. **Rows**: a card in the routine is highlighted (tinted background, vivid border) and has a drag handle; the others have a plain background and cannot be dragged. Tapping a row edits the card; swiping it from start to end asks to delete it.
-5. **Empty state** (no cards exist): "No cards yet" with an icon.
+5. **Empty state** (no cards exist): "No cards yet" with a timer icon.
 6. **New card** button floating above the navigation bar, with **Save deck** above it in `Create` mode. The list leaves room so the last row can scroll clear of both.
 
 **MVI**
@@ -100,7 +117,7 @@ Modal dialog to create or edit an individual card, shown over the deck editor. T
 **Layout**
 
 1. Title "New card" / "Edit card".
-2. "Activity" field and "Description (optional)" field, each with a visible label.
+2. "Activity" field and "Description (optional)" field, each with a visible label. The name holds at most 30 characters and the description at most 300: the fields stop accepting more.
 3. Note: "Every card gets a 15-minute timer."
 4. **Cancel**, and **Add card** (`Create`) or **Save** (`Edit`), disabled while the name is empty.
 5. The content scrolls if it does not fit (small screens, keyboard open).
@@ -120,6 +137,8 @@ Modal dialog to create or edit an individual card, shown over the deck editor. T
 
 Shows a **monthly heatmap** (GitHub contribution graph style) with the activity history for a selected card. The user can navigate between months and filter by card. Data comes from `CardHistoryEntity`. Each card appears once in the card filter, even if it belongs to several decks, at the position of its first appearance (routine order). Its heatmap adds up the activity whichever deck it was done with.
 
+**Small screens:** the whole screen scrolls vertically when it does not fit. Every week of the month is fully visible without overlapping another, months of six weeks included, and the Min/Max legend is always reachable above the navigation bar.
+
 **MVI**
 
 | | Class |
@@ -138,10 +157,11 @@ A welcome dialog on the first launch, then one-time hints that appear on the scr
    1. **Create Deck** — on the Decks tab "New deck" button, after the welcome dialog is dismissed with Show me around.
    2. **Create Card** — on the Deck creator FAB, the first time that screen is open.
    3. **Activate deck** — on the first deck of the Decks list, the first time the list is not empty (i.e. after the first deck is saved): routines are saved here; tap Start on the one you want to do. (The first deck is already auto-activated, so the hint does not say "activate your deck".)
-   4. **Swipe card** — on the top card of the Routine screen, the first time a deck's cards are visible: tap play to start the timer; when finished, swipe right to complete, or left to postpone.
+   4. **Swipe card** — on the top card of the Routine screen, the first time a deck's cards are visible: tap play to start the timer; when finished, swipe right to complete, or left to postpone. It never covers the play button, and its buttons stay above the system navigation bar.
 3. **Got it**, or tapping outside the tooltip, marks only that hint as seen. Tapping the anchored FAB also marks its hint as seen.
 4. **Skip** — on the welcome dialog or on any hint — marks every hint as seen; no more hints appear.
 5. Seen flags are persisted per hint in DataStore, so a hint never reappears after rotation, process death, or relaunch.
+   Seen flags, the active deck and the persisted timer state live in the `settings` DataStore, which is excluded from Android backup and device transfer, so a reinstall or restore starts clean; Room data (decks, cards, history) is still backed up.
 6. All texts exist in English (`values`) and Spanish (`values-es`). There is no replay entry.
 
 Related copy change: the deck and card name placeholders read "e.g. Morning routine" / "e.g. Reading" ("Ej: Rutina matutina" / "Ej: Lectura") and are drawn in a lighter colour so they read as not yet filled in.
@@ -164,6 +184,12 @@ Related copy change: the deck and card name placeholders read "e.g. Morning rout
 4. Regional variants of the other languages (e.g. `fr-CA`, `de-AT`, `es-MX`) resolve to their base language.
 5. The `LocaleConfig` is generated by AGP (`generateLocaleConfig`, `res/resources.properties` with `unqualifiedResLocale=en-US`), so the app appears in Android 13+ per-app language settings.
 6. Resolution is covered by Robolectric unit tests in `:app` that load strings under each locale qualifier.
+
+---
+
+## Text limits
+
+Deck and card names hold at most 30 characters (`MAX_NAME_LENGTH`); card descriptions at most 300 (`MAX_CARD_DESCRIPTION_LENGTH`). Text saved before the limit existed is kept as it is, and can be shortened but not lengthened.
 
 ---
 

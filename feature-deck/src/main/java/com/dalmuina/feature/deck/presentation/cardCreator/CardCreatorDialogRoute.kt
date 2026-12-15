@@ -38,6 +38,7 @@ import com.dalmuina.core.design_system.preview.DFPreview
 import com.dalmuina.core.design_system.theme.DeckFlowTheme
 import com.dalmuina.core.design_system.tokens.Spacing
 import com.dalmuina.domain.model.MAX_CARD_DESCRIPTION_LENGTH
+import com.dalmuina.domain.model.MAX_NAME_LENGTH
 import com.dalmuina.feature.deck.R
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -180,6 +181,7 @@ fun CardCreatorContent(
             label = stringResource(R.string.card_input_name_label),
             placeholder = stringResource(R.string.card_input_name_hint),
             containerColor = MaterialTheme.colorScheme.background,
+            maxLength = MAX_NAME_LENGTH,
         )
         DFTextFieldOutlined(
             name = description,

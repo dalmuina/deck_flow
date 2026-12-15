@@ -7,6 +7,8 @@
     <string name="timer_notification_title">Läuft: %1$s</string>
     <string name="timer_notification_text">Verbleibende Zeit: %1$s</string>
     <string name="timer_notification_channel_name">Timer</string>
+    <string name="timer_finished_notification_title">Zeit abgelaufen: %1$s</string>
+    <string name="timer_finished_channel_name">Timer abgelaufen</string>
     <string name="timer_action_play">Fortsetzen</string>
     <string name="timer_action_pause">Pausieren</string>
     <string name="timer_action_complete">Abschließen</string>
@@ -48,4 +50,8 @@
     </plurals>
     <string name="all_done_summary">%1$s · %2$s heute</string>
     <string name="see_stats_button">Statistiken anzeigen</string>
+    <string name="notification_prompt_title">Benachrichtigungen erlauben?</string>
+    <string name="notification_prompt_message">Erhalte eine Benachrichtigung, wenn deine 15 Minuten vorbei sind.</string>
+    <string name="notification_prompt_not_now">Nicht jetzt</string>
+    <string name="notification_prompt_allow">Erlauben</string>
 </resources>

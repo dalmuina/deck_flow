@@ -23,7 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AddCard
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +55,7 @@ import com.dalmuina.core.design_system.component.input.DFTextFieldOutlined
 import com.dalmuina.core.design_system.preview.DFPreview
 import com.dalmuina.core.design_system.theme.DeckFlowTheme
 import com.dalmuina.core.design_system.tokens.Spacing
+import com.dalmuina.domain.model.MAX_NAME_LENGTH
 import com.dalmuina.feature.deck.R
 import com.dalmuina.feature.deck.component.CardSlot
 import com.dalmuina.feature.deck.component.SwipeToDelete
@@ -187,6 +188,7 @@ fun DeckCreatorScreen(
                     label = stringResource(R.string.deck_name_label),
                     placeholder = stringResource(R.string.deck_input_name_hint),
                     onNameChanged = onNameChanged,
+                    maxLength = MAX_NAME_LENGTH,
                 )
             }
             if (items.isEmpty()) {
@@ -319,7 +321,7 @@ private fun NoCardsYet(modifier: Modifier = Modifier) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = Icons.Filled.AddCard,
+                imageVector = Icons.Filled.Timer,
                 contentDescription = null,
                 modifier = Modifier.size(30.dp),
                 tint = MaterialTheme.colorScheme.primary,

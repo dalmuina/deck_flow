@@ -26,4 +26,6 @@ sealed interface CardIntent {
     data object DismissSwipeHint : CardIntent
 
     data object SkipOnboarding : CardIntent
+
+    data object NotificationPromptShown : CardIntent
 }

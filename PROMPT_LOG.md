@@ -205,3 +205,73 @@ PROMPT_LOG.md rows for that task via the "Linked task" column.
 | 2026-12-07 | Orchestrator → Reviewer (Sonnet) | Review uncommitted diff on 1.0.0/release-polish: start spinner centred, `deck_edit` translations, dead Ktor removal, HANDOFF status table | Release polish | Dispatched |
 | 2026-12-07 | Reviewer → Orchestrator | Verdict PASS. Nit: stale "Ktor" in `app/proguard-rules.pro` comment (fixed). Optional later: `DataError.Network` now unused | Release polish | Committed |
 | 2026-12-08 15:40 | Human → Orchestrator | Fix HANDOFF.md: the Crashlytics mapping upload now works automatically; build the bundle and upload the mapping in the same run so the mapping file ID matches the AAB | HANDOFF mapping upload | Done directly by the Orchestrator (3-line doc edit), no Code-gen or Reviewer dispatch |
+| 2026-12-14 15:57 | Human → Orchestrator | Compact Routine layout approved; start with the lost-letters bug (S1 in `FEEDBACK_PLAN.md`, branch `1.0.1/feedback-plan`); note the credit-card icon as a minor change | Text input fix | Dispatched |
+| 2026-12-14 15:57 | Orchestrator → Code-gen (Haiku) | Fix stale echo in `DFTextFieldOutlined` (no external sync while focused) and load the deck name only once in `DeckCreatorViewModel.loadDeck`; failing tests first; run build, tests, lint, ktlint | Text input fix | Dispatched |
+| 2026-12-14 16:07 | Code-gen (Haiku) → Orchestrator | Both causes fixed; 3 new tests, two of them seen failing first; build, 194 tests, ktlint and lint OK. Orchestrator removed two unused test dependencies | Text input fix | In review |
+| 2026-12-14 16:07 | Orchestrator → Reviewer (Sonnet) | Review the uncommitted diff on 1.0.1/fix-text-input (field, ViewModel, tests, design-system test setup) | Text input fix | Dispatched |
+| 2026-12-14 16:11 | Reviewer → Orchestrator | Verdict PASS, no required changes. Residual: focusing the deck name before the first load hides it until blur (very unlikely) | Text input fix | Waiting for human commit approval |
+| 2026-12-14 16:12 | Human → Orchestrator | Commit and PR approved; compact Routine SPEC text, timer icon (S7) and blank deck name fix (S8) approved for 1.0.1 | Text input fix | Committed |
+| 2026-12-14 16:13 | Human → Orchestrator | Compact Routine SPEC approved (S2, S3, S4 of `FEEDBACK_PLAN.md`) | Compact Routine | SPEC updated |
+| 2026-12-14 16:13 | Orchestrator → Code-gen (Haiku) | Compact Routine layout under 640dp, time text scaled to the ring, swipe hint anchored to the timer block | Compact Routine | Dispatched |
+| 2026-12-14 16:39 | Code-gen (Haiku) → Orchestrator | Compact layout done; 4 Robolectric layout tests (first seen failing); build, tests, ktlint, lint OK; no device check | Compact Routine | In review |
+| 2026-12-14 16:45 | Orchestrator → Code-gen (Haiku) | Fixes after device check: smaller height growth with large fonts, centred time text, header texts not touching, hint kept inside the system bars | Compact Routine | Dispatched |
+| 2026-12-14 17:04 | Code-gen (Haiku) → Orchestrator | Four fixes done, tests added; Orchestrator set the compact height constants to 440/150 | Compact Routine | In review |
+| 2026-12-14 17:04 | Orchestrator → Code-gen (Haiku) | Hint glued to the right screen edge: align it with the anchor; one more layout test | Compact Routine | Dispatched |
+| 2026-12-14 17:12 | Code-gen (Haiku) → Orchestrator | Hint aligned with its anchor; 420dp layout test added; build, tests, ktlint, lint OK | Compact Routine | In review |
+| 2026-12-14 17:12 | Orchestrator → Reviewer (Sonnet) | Review the uncommitted diff on 1.0.1/compact-routine (compact layout, countdown, hint position, tests, SPEC) | Compact Routine | Dispatched |
+| 2026-12-14 17:17 | Reviewer → Orchestrator | Verdict WARNING, nothing required. Confirmed on device: timer block shifts 35dp while the hint is open on tall screens. Also found on API 37: hint insets counted twice | Compact Routine | Back to Code-gen |
+| 2026-12-14 17:17 | Orchestrator → Code-gen (Haiku) | Same layout with and without the hint, real window size for the hint position, side insets, smaller minimum time size, internal test tag | Compact Routine | Dispatched |
+| 2026-12-14 17:27 | Code-gen (Haiku) → Orchestrator | Hint defects fixed with tests seen failing first; checked on API 37 (English tall screen, German 360x640dp at font 1.0 and 1.3) | Compact Routine | In review |
+| 2026-12-14 17:27 | Orchestrator → Reviewer (Sonnet) | Second review after the WARNING | Compact Routine | Dispatched |
+| 2026-12-14 19:52 | Reviewer → Orchestrator | Verdict PASS. Residual: the hint can overlap Play if it fits neither above nor below the timer | Compact Routine | Accepted |
+| 2026-12-14 19:52 | Human → Orchestrator | Commit and PR approved | Compact Routine | Committed |
+| 2026-12-14 20:00 | Human → Orchestrator | PR #84 merged; go on with the timer icon (S7) and the blank deck name (S8), both approved | Deck editor polish | SPEC updated |
+| 2026-12-14 20:00 | Orchestrator → Code-gen (Haiku) | Replace `AddCard` with `Timer` in the empty state; never persist a blank deck name; failing tests first | Deck editor polish | Dispatched |
+| 2026-12-14 20:11 | Code-gen (Haiku) → Orchestrator | Icon and blank-name fix done, 3 tests seen failing first; blank name checked on the emulator | Deck editor polish | Extended |
+| 2026-12-14 20:11 | Human → Orchestrator | If a name typed just before leaving is lost, fix it in this branch. Confirmed on the emulator, 3 of 3 | Deck editor polish | Accepted |
+| 2026-12-14 20:11 | Orchestrator → Code-gen (Haiku) | Save the pending deck name when the ViewModel is cleared, in an application scope; failing tests first | Deck editor polish | Dispatched |
+| 2026-12-14 20:17 | Code-gen (Haiku) → Orchestrator | Pending name saved when the ViewModel is cleared, through a new `ApplicationScope`; 6 tests, 4 seen failing first | Deck editor polish | In review |
+| 2026-12-14 20:17 | Orchestrator → Reviewer (Sonnet) | Review the uncommitted diff on 1.0.1/deck-editor-polish | Deck editor polish | Dispatched |
+| 2026-12-14 20:19 | Reviewer → Orchestrator | Verdict PASS. Note: `distinctUntilChanged` is now redundant; left as is because the name is also saved on exit | Deck editor polish | Waiting for human commit approval |
+| 2026-12-14 20:20 | Human → Orchestrator | Commit and PR approved | Deck editor polish | Committed |
+| 2026-12-14 20:27 | Human → Orchestrator | PR #85 merged; Stats SPEC text approved (S5) | Stats scroll | SPEC updated |
+| 2026-12-14 20:27 | Orchestrator → Code-gen (Haiku) | Make the Stats screen scroll when it does not fit; layout tests first with a six-week month | Stats scroll | Dispatched |
+| 2026-12-14 20:34 | Code-gen (Haiku) → Orchestrator | `verticalScroll` added to the Stats column; 2 layout tests, the small-screen one seen failing first (weeks overlapping by 14dp) | Stats scroll | In review |
+| 2026-12-14 20:34 | Orchestrator → Reviewer (Sonnet) | Review the uncommitted diff on 1.0.1/stats-scroll | Stats scroll | Dispatched |
+| 2026-12-14 20:36 | Reviewer → Orchestrator | Verdict PASS, no required changes | Stats scroll | Device check |
+| 2026-12-14 20:41 | Orchestrator | Device check: API 26 360×640dp six-week month complete, legend above the bar after scrolling; Pixel 7a everything fits and does not move | Stats scroll | Final verification |
+| 2026-12-14 20:43 | Human → Orchestrator | Commit and PR approved | Stats scroll | Committed |
+| 2026-12-14 20:54 | Human → Orchestrator | Read HANDOFF.md and continue with F1; SPEC text approved | Timer alert | SPEC.md updated with F1 |
+| 2026-12-14 20:54 | Orchestrator (PLAN) | Plan F1: alert rule in :domain, app-level lifecycle observer replacing the one in CardRoute, alert notification and wake lock in TimerForegroundService | Timer alert | Waiting for human approval |
+| 2026-12-14 21:00 | Human → Orchestrator | Plan for F1 approved, start the code | Timer alert | CODE phase |
+| 2026-12-14 21:00 | Orchestrator → Code-gen (Haiku) | Implement F1 as planned: pendingCountdownEnd rule in :domain, TimerVisibilityObserver wired in featureCardModule and MainActivity, CardRoute without service handling, alert notification and bounded wake lock in TimerForegroundService, VIBRATE/WAKE_LOCK, texts in 4 languages, tests | Timer alert | Dispatched |
+| 2026-12-14 23:01 | Code-gen (Haiku) → Orchestrator | Session was cut before the agent reported. Code and tests are all on disk; its last run (21:14) had 1 failing service test, edited afterwards and not run again | Timer alert | Orchestrator verifying |
+| 2026-12-14 23:03 | Orchestrator → Code-gen (Haiku, resumed) | Fix flaky advance() helper in both timer tests (looper lags behind the wall clock); run the timer tests 3 times, then build, unit tests, ktlint and lint | Timer alert | Dispatched |
+| 2026-12-14 23:22 | Code-gen (Haiku) → Orchestrator | Flaky helper fixed (looper idled by real elapsed time), timer tests 3 of 3 runs green, build, unit tests, ktlint and lint reported green; fixed a lint error in CardRoute | Timer alert | In review |
+| 2026-12-14 23:22 | Orchestrator → Reviewer (Sonnet) | Review the uncommitted F1 diff on 1.0.1/timer-alert | Timer alert | Dispatched |
+| 2026-12-14 23:26 | Reviewer → Orchestrator | Verdict WARNING: stale or empty card name in the alert, Doze risk to check on device, missing tests (vibration count, rotation, pause/resume, wake lock on destroy) | Timer alert | Device checks, then fixes |
+| 2026-12-14 23:26 | Orchestrator → Code-gen (Haiku, resumed) | Fix the review findings: the service looks up the card name by id (fallback titles when unknown), observer without name cache, 10 more test cases | Timer alert | Dispatched |
+| 2026-12-14 23:36 | Code-gen (Haiku) → Orchestrator | Review findings fixed, timer tests now 13 + 8, all checks reported green | Timer alert | In review |
+| 2026-12-14 23:36 | Orchestrator → Reviewer (Sonnet, resumed) | Re-review the diff after the fixes; forced Doze on API 26 did not delay the alert | Timer alert | Dispatched |
+| 2026-12-14 23:37 | Reviewer → Orchestrator | Verdict WARNING, not blocking: production code correct, two test gaps (vibration count, slow name lookup) | Timer alert | Fixing |
+| 2026-12-14 23:37 | Orchestrator → Code-gen (Haiku, resumed) | Close the two test gaps, tests only | Timer alert | Dispatched |
+| 2026-12-14 23:45 | Code-gen (Haiku) → Orchestrator | Both test gaps closed (15 service + 8 observer tests), tests only, all checks reported green | Timer alert | Device checks |
+| 2026-12-14 23:52 | Orchestrator → Code-gen (Haiku, resumed) | Device check on API 37: the in-app vibration is recorded as TOUCH usage, so it depends on the touch-feedback setting; declare notification usage, with tests | Timer alert | Dispatched |
+| 2026-12-15 00:15 | Code-gen (Haiku) → Orchestrator | Handed back unfinished (308k tokens, 23 min): vibration fix done, observer test class failing because it mixes the real clock and the Robolectric looper clock | Timer alert | Paused, proposal to the human: inject the project's java.time.Clock |
+| 2026-12-15 00:16 | Human → Orchestrator | Orchestrator writes the Clock change itself, exception to the Haiku rule (Haiku stuck too long) | Timer alert | CODE, direct edit |
+| 2026-12-15 00:21 | Orchestrator (direct edit) | Injected java.time.Clock in the observer and the service; tests use a clock tied to the looper, no real waits; 23 of 23 green, 3 runs | Timer alert | In review |
+| 2026-12-15 00:21 | Orchestrator → Reviewer (Sonnet, fresh) | Short review of the vibration usage, the Clock change and the adapted tests | Timer alert | Dispatched |
+| 2026-12-15 00:25 | Reviewer (Sonnet) → Orchestrator | Verdict PASS on the vibration usage, the Clock change and the tests | Timer alert | Final device check passed on API 26 and 37 |
+| 2026-12-15 00:25 | Human → Orchestrator | Commit and PR approved | Timer alert | Committed |
+| 2026-12-15 10:47 | Orchestrator → Reviewer (Sonnet, fresh) | Review the F2 diff (notification permission asked on first Play, once, settings fallback; `OnboardingHint.NotificationPermission`; `DFDialogConfirm` labels) against CLAUDE.md, ARCHITECTURE.md, SPEC.md and skills | Notification permission | Dispatched |
+| 2026-12-15 10:55 | Reviewer (Sonnet) → Orchestrator | Verdict WARNING: missing tests for the Skip exclusion in `markAllHintsSeen` and for the `notificationPromptSeen` default; long line | Notification permission | Fixed by Orchestrator (3 new tests, line wrapped); build, tests, ktlint green |
+| 2026-12-15 10:56 | Human → Orchestrator | Commit approved | Notification permission | Committed |
+| 2026-12-15 11:27 | Orchestrator → Reviewer (Sonnet, fresh) | Review the F5 diff (exclude the `settings` DataStore file from cloud backup, device transfer and legacy full backup in `backup_rules.xml` / `data_extraction_rules.xml`; HANDOFF refresh) against CLAUDE.md, ARCHITECTURE.md, SPEC.md | Settings backup exclusion | Dispatched |
+| 2026-12-15 11:35 | Reviewer (Sonnet) → Orchestrator | Verdict WARNING: XML, paths and manifest wiring correct; asks for a build run (done earlier: assembleDebug exit 0) and one SPEC.md line on backup behaviour, to add after human approval | Settings backup exclusion | Awaiting human decision; not committed |
+| 2026-12-15 11:40 | Human → Orchestrator | WARNING accepted; SPEC line approved; commit approved | Settings backup exclusion | Committed |
+| 2026-12-15 12:10 | Human → Orchestrator | Commit, push and PR approved for TESTING_LOG.md and README.md | Docs | Committed |
+| 2026-12-15 12:40 | Orchestrator → Reviewer (Sonnet, fresh) | Review the name length limit diff (MAX_NAME_LENGTH = 30 on deck and card name fields, DFTextFieldOutlined lets over-long saved text be shortened, SPEC lines and Text limits section, 2 new tests) against CLAUDE.md, ARCHITECTURE.md, SPEC.md, skills | Name length limit | Dispatched |
+| 2026-12-15 12:48 | Reviewer (Sonnet) → Orchestrator | Verdict WARNING, no required changes: shortening rule never lengthens over-limit text and never leaves the user stuck; IME composition untested (same as the description limit); optional tests for a shrinking paste still over the limit and a same-length replacement | Name length limit | Awaiting human decision; not committed |
+| 2026-12-15 12:55 | Human → Orchestrator | WARNING accepted; two optional tests added; commit and PR approved | Name length limit | Committed |
+| 2026-12-15 13:10 | Human → Orchestrator | Bump the version to 1.0.1 | Version bump | In progress |
+| 2026-12-15 13:15 | Human → Orchestrator | Commit, push and PR approved for the version bump | Version bump | Committed |

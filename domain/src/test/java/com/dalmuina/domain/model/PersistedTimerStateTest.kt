@@ -60,4 +60,39 @@ class PersistedTimerStateTest {
 
         resumed shouldBe state
     }
+
+    @Test
+    fun `when pendingCountdownEnd while running then returns endTimeMillis`() {
+        val state = PersistedTimerState(totalMillis = 5_000L, elapsedMillis = 0L, isRunning = true, endTimeMillis = 15_000L)
+
+        state.pendingCountdownEnd(watchedSince = 10_000L) shouldBe 15_000L
+    }
+
+    @Test
+    fun `when pendingCountdownEnd while paused then returns null`() {
+        val state = PersistedTimerState(totalMillis = 5_000L, elapsedMillis = 3_000L, isRunning = false, endTimeMillis = null)
+
+        state.pendingCountdownEnd(watchedSince = 0L) shouldBe null
+    }
+
+    @Test
+    fun `when pendingCountdownEnd resumed in overtime then returns null`() {
+        val state = PersistedTimerState(totalMillis = 5_000L, elapsedMillis = 6_000L, isRunning = true, endTimeMillis = 9_000L)
+
+        state.pendingCountdownEnd(watchedSince = 0L) shouldBe null
+    }
+
+    @Test
+    fun `when pendingCountdownEnd ended before watchedSince then returns null`() {
+        val state = PersistedTimerState(totalMillis = 5_000L, elapsedMillis = 0L, isRunning = true, endTimeMillis = 15_000L)
+
+        state.pendingCountdownEnd(watchedSince = 15_000L) shouldBe null
+    }
+
+    @Test
+    fun `when pendingCountdownEnd started again after a previous countdown ended then returns the new end`() {
+        val restarted = PersistedTimerState(totalMillis = 5_000L, elapsedMillis = 0L, isRunning = true, endTimeMillis = 30_000L)
+
+        restarted.pendingCountdownEnd(watchedSince = 20_000L) shouldBe 30_000L
+    }
 }

@@ -16,6 +16,7 @@ import com.dalmuina.domain.usecase.SetDeckCardsUseCase
 import com.dalmuina.domain.usecase.UpdateDeckNameUseCase
 import com.dalmuina.feature.deck.model.CardUi
 import com.dalmuina.feature.deck.model.toUi
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -43,6 +45,7 @@ class DeckCreatorViewModel(
     private val deleteCardUseCase: DeleteCardUseCase,
     private val setDeckCardsUseCase: SetDeckCardsUseCase,
     private val uiEventDispatcher: UiEventDispatcher,
+    private val applicationScope: CoroutineScope,
 ) : ViewModel() {
     companion object {
         private const val FALLBACK_DECK_NAME = "Deck name"
@@ -55,6 +58,7 @@ class DeckCreatorViewModel(
     private val deckName = MutableStateFlow("")
     private val cardPendingDelete = MutableStateFlow<CardUi?>(null)
     private val resolvedDeckId = MutableStateFlow(mode.deckId)
+    private var lastSavedName: String? = null
     private val _events = MutableSharedFlow<DeckCreatorEvent>()
     val events = _events.asSharedFlow()
 
@@ -82,12 +86,28 @@ class DeckCreatorViewModel(
         @OptIn(FlowPreview::class)
         deckName
             .debounce(DELAY_PROCESS_INPUT.milliseconds)
+            // A blank name is never persisted: the deck keeps its last valid stored name.
+            // An unchanged name is not rewritten.
+            .filter { it.isNotBlank() && it != lastSavedName }
             .distinctUntilChanged()
             .onEach { name ->
                 resolvedDeckId.value?.let { deckId ->
                     updateDeckNameUseCase(deckId, name)
+                        .onSuccess { lastSavedName = name }
                 }
             }.launchIn(viewModelScope)
+    }
+
+    override fun onCleared() {
+        // viewModelScope is already cancelled here, so a name still waiting for the debounce is saved in the application scope.
+        val deckId = resolvedDeckId.value
+        val name = deckName.value
+        if (deckId != null && name.isNotBlank() && name != lastSavedName) {
+            applicationScope.launch {
+                updateDeckNameUseCase(deckId, name)
+            }
+        }
+        super.onCleared()
     }
 
     val uiState: StateFlow<DeckCreatorState> =
@@ -130,6 +150,7 @@ class DeckCreatorViewModel(
         )
 
     private fun loadDeck(deckId: Int) {
+        var nameLoaded = false
         getDeckByIdUseCase(deckId)
             .onEach { result ->
                 when (result) {
@@ -141,7 +162,13 @@ class DeckCreatorViewModel(
                                         SelectedCard(card.id, order)
                                     }
                                 }.sortedBy { it.order }
-                        deckName.value = result.data.name
+                        // The flow re-emits on every DB change; only the first emission may set the name,
+                        // otherwise a stale stored name would overwrite what the user typed before the debounce saved it.
+                        if (!nameLoaded) {
+                            deckName.value = result.data.name
+                            lastSavedName = result.data.name
+                            nameLoaded = true
+                        }
                     }
 
                     is DFResult.Error -> {
@@ -176,9 +203,12 @@ class DeckCreatorViewModel(
         viewModelScope.launch {
             val deckId = resolvedDeckId.value
             if (deckId == null) {
-                createDeckUseCase(deckName.value.ifBlank { FALLBACK_DECK_NAME }, cardIds)
-                    .onSuccess { newDeckId -> resolvedDeckId.value = newDeckId }
-                    .onFailure { error ->
+                val name = deckName.value.ifBlank { FALLBACK_DECK_NAME }
+                createDeckUseCase(name, cardIds)
+                    .onSuccess { newDeckId ->
+                        resolvedDeckId.value = newDeckId
+                        lastSavedName = name
+                    }.onFailure { error ->
                         uiEventDispatcher.dispatch(
                             UiEvent.ShowSnackBar(error.toUiText()),
                         )
@@ -192,9 +222,12 @@ class DeckCreatorViewModel(
     private fun saveDeck() {
         val deckId = resolvedDeckId.value ?: return
         viewModelScope.launch {
-            updateDeckNameUseCase(deckId, deckName.value)
-                .onSuccess { _events.emit(DeckCreatorEvent.DeckSaved) }
-                .onFailure { error ->
+            val name = deckName.value
+            updateDeckNameUseCase(deckId, name)
+                .onSuccess {
+                    lastSavedName = name
+                    _events.emit(DeckCreatorEvent.DeckSaved)
+                }.onFailure { error ->
                     uiEventDispatcher.dispatch(
                         UiEvent.ShowSnackBar(error.toUiText()),
                     )

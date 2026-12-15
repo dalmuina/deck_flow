@@ -27,6 +27,8 @@ fun DFDialogConfirm(
     modifier: Modifier = Modifier,
     title: String,
     message: String,
+    dismissLabel: String = stringResource(R.string.cancel_button),
+    confirmLabel: String = stringResource(R.string.delete_button),
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -56,12 +58,12 @@ fun DFDialogConfirm(
                     horizontalArrangement = Arrangement.End,
                 ) {
                     DFButton(
-                        text = { Text(text = stringResource(R.string.cancel_button)) },
+                        text = { Text(text = dismissLabel) },
                         onClick = onDismiss,
                     )
                     Spacer(modifier = Modifier.width(Spacing.l))
                     DFButton(
-                        text = { Text(text = stringResource(R.string.delete_button)) },
+                        text = { Text(text = confirmLabel) },
                         onClick = onConfirm,
                     )
                 }
