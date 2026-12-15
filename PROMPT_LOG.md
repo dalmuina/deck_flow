@@ -275,3 +275,4 @@ PROMPT_LOG.md rows for that task via the "Linked task" column.
 | 2026-12-15 12:55 | Human → Orchestrator | WARNING accepted; two optional tests added; commit and PR approved | Name length limit | Committed |
 | 2026-12-15 13:10 | Human → Orchestrator | Bump the version to 1.0.1 | Version bump | In progress |
 | 2026-12-15 13:15 | Human → Orchestrator | Commit, push and PR approved for the version bump | Version bump | Committed |
+| 2026-12-15 14:50 | Human → Orchestrator | Build the AAB from release/1.0.1 without the Crashlytics upload, try the mapping upload, put the HANDOFF changes in develop | Release 1.0.1 | In progress |
