@@ -87,7 +87,8 @@ fun DFTextFieldOutlined(
     BasicTextField(
         value = textFieldValue,
         onValueChange = {
-            if (maxLength == null || it.text.length <= maxLength) {
+            // Text saved before the limit existed may be longer: it can always be shortened.
+            if (maxLength == null || it.text.length <= maxLength || it.text.length < textFieldValue.text.length) {
                 textFieldValue = it
                 onNameChanged(it.text)
             }

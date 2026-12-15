@@ -55,6 +55,7 @@ import com.dalmuina.core.design_system.component.input.DFTextFieldOutlined
 import com.dalmuina.core.design_system.preview.DFPreview
 import com.dalmuina.core.design_system.theme.DeckFlowTheme
 import com.dalmuina.core.design_system.tokens.Spacing
+import com.dalmuina.domain.model.MAX_NAME_LENGTH
 import com.dalmuina.feature.deck.R
 import com.dalmuina.feature.deck.component.CardSlot
 import com.dalmuina.feature.deck.component.SwipeToDelete
@@ -187,6 +188,7 @@ fun DeckCreatorScreen(
                     label = stringResource(R.string.deck_name_label),
                     placeholder = stringResource(R.string.deck_input_name_hint),
                     onNameChanged = onNameChanged,
+                    maxLength = MAX_NAME_LENGTH,
                 )
             }
             if (items.isEmpty()) {

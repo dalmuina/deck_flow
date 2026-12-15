@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,6 +49,57 @@ class DFTextFieldOutlinedTest {
         composeRule.waitForIdle()
 
         field.assertTextEquals("ab")
+    }
+
+    @Test
+    fun whenTextExceedsMaxLength_fieldRejectsIt() {
+        composeRule.setContent {
+            DFTextFieldOutlined(name = "", onNameChanged = {}, maxLength = 5)
+        }
+        val field = composeRule.onNode(hasSetTextAction())
+
+        field.performTextInput("abcde")
+        field.performTextInput("f")
+
+        field.assertTextEquals("abcde")
+    }
+
+    @Test
+    fun whenSavedTextIsLongerThanMaxLength_itCanBeShortenedButNotLengthened() {
+        composeRule.setContent {
+            DFTextFieldOutlined(name = "abcdefgh", onNameChanged = {}, maxLength = 5)
+        }
+        val field = composeRule.onNode(hasSetTextAction())
+
+        field.performTextReplacement("abcdefg")
+        field.assertTextEquals("abcdefg")
+
+        field.performTextReplacement("abcdefgh")
+        field.assertTextEquals("abcdefg")
+    }
+
+    @Test
+    fun whenSavedTextIsLongerThanMaxLength_aShorterTextStillOverTheLimitIsAccepted() {
+        composeRule.setContent {
+            DFTextFieldOutlined(name = "abcdefgh", onNameChanged = {}, maxLength = 5)
+        }
+        val field = composeRule.onNode(hasSetTextAction())
+
+        field.performTextReplacement("abcdef")
+
+        field.assertTextEquals("abcdef")
+    }
+
+    @Test
+    fun whenSavedTextIsLongerThanMaxLength_aSameLengthReplacementIsRejected() {
+        composeRule.setContent {
+            DFTextFieldOutlined(name = "abcdefgh", onNameChanged = {}, maxLength = 5)
+        }
+        val field = composeRule.onNode(hasSetTextAction())
+
+        field.performTextReplacement("vwxyzabc")
+
+        field.assertTextEquals("abcdefgh")
     }
 
     @Test
