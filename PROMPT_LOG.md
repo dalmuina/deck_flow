@@ -273,3 +273,5 @@ PROMPT_LOG.md rows for that task via the "Linked task" column.
 | 2026-12-15 12:40 | Orchestrator → Reviewer (Sonnet, fresh) | Review the name length limit diff (MAX_NAME_LENGTH = 30 on deck and card name fields, DFTextFieldOutlined lets over-long saved text be shortened, SPEC lines and Text limits section, 2 new tests) against CLAUDE.md, ARCHITECTURE.md, SPEC.md, skills | Name length limit | Dispatched |
 | 2026-12-15 12:48 | Reviewer (Sonnet) → Orchestrator | Verdict WARNING, no required changes: shortening rule never lengthens over-limit text and never leaves the user stuck; IME composition untested (same as the description limit); optional tests for a shrinking paste still over the limit and a same-length replacement | Name length limit | Awaiting human decision; not committed |
 | 2026-12-15 12:55 | Human → Orchestrator | WARNING accepted; two optional tests added; commit and PR approved | Name length limit | Committed |
+| 2026-12-15 13:10 | Human → Orchestrator | Bump the version to 1.0.1 | Version bump | In progress |
+| 2026-12-15 13:15 | Human → Orchestrator | Commit, push and PR approved for the version bump | Version bump | Committed |

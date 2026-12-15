@@ -10,7 +10,7 @@ Keep this file current: add a row when a change merges, and fill the release dat
 
 ## 1.0.1
 
-Status: all code merged to `develop`. Not yet bumped (`versionCode` 2, `versionName` 1.0.1) nor uploaded. Upload date: ______
+Status: all code merged to `develop`; version bumped to `versionCode` 2, `versionName` 1.0.1. Not yet uploaded. Upload date: ______
 
 | Item | Change | Source | PR |
 |---|---|---|---|
