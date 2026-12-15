@@ -18,7 +18,7 @@ Full plan: `FEEDBACK_PLAN.md`, **only on the local branch `1.0.1/feedback-plan`*
 | T1 store texts (short description EN/ES, fr/de listings) | Pending, no code. T2 optional |
 | S6 deck editor buttons cover row checks | 1.0.2 |
 | N1 name limit (30 characters) | Merged (#91) |
-| Release | Version bumped to `versionCode` 2 / `versionName` 1.0.1 (2026-12-15); branch `release/1.0.1` pushed (2026-12-15); next: build, upload the AAB and the mapping by hand, per "How to ship each tester update" below |
+| Release | Version bumped to `versionCode` 2 / `versionName` 1.0.1 (2026-12-15); branch `release/1.0.1` pushed; AAB uploaded to the closed track 2026-12-15 (notes in en-US and es-ES; fr/de/es-419 listings left for later, texts in the untracked `play-store-listing/`); the mapping upload works again for the human, per "How to ship each tester update" below |
 
 **F5** (in progress on `1.0.1/exclude-settings-backup`): exclude the `settings` DataStore from Android backup? Recommended: yes. It stops an old timer from coming back after a reinstall; in exchange the tutorial shows again and the active deck has to be chosen again.
 

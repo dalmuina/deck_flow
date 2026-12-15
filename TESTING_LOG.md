@@ -10,7 +10,7 @@ Keep this file current: add a row when a change merges, and fill the release dat
 
 ## 1.0.1
 
-Status: all code merged to `develop`; version bumped to `versionCode` 2, `versionName` 1.0.1. Not yet uploaded. Upload date: ______
+Status: all code merged to `develop`; version bumped to `versionCode` 2, `versionName` 1.0.1. Uploaded to the closed track on 2026-12-15 (build from `release/1.0.1`, release notes in en-US and es-ES only). Crashlytics mapping: upload failed on the build network that day; the human has since fixed the upload.
 
 | Item | Change | Source | PR |
 |---|---|---|---|

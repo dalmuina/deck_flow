@@ -276,3 +276,4 @@ PROMPT_LOG.md rows for that task via the "Linked task" column.
 | 2026-12-15 13:10 | Human → Orchestrator | Bump the version to 1.0.1 | Version bump | In progress |
 | 2026-12-15 13:15 | Human → Orchestrator | Commit, push and PR approved for the version bump | Version bump | Committed |
 | 2026-12-15 14:50 | Human → Orchestrator | Build the AAB from release/1.0.1 without the Crashlytics upload, try the mapping upload, put the HANDOFF changes in develop | Release 1.0.1 | In progress |
+| 2026-12-15 15:20 | Human → Orchestrator | Write the en-US / es-ES release notes to a paste file; close what must go to develop (TESTING_LOG upload date, HANDOFF state) | Release 1.0.1 | Committed on the PR #93 branch |
